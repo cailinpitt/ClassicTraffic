@@ -4,7 +4,6 @@ const _ = require('lodash');
 const argv = require('minimist')(process.argv.slice(2));
 
 const numImagesPerVideoOptions = [150, 300, 450, 600, 750, 900];
-const CAMERAS_PER_PAGE = 10;
 
 const TIMES_SQUARE_PAGE_URL = 'https://www.earthcam.com/usa/newyork/timessquare/index.php';
 
@@ -98,100 +97,50 @@ class NewYorkBot extends TrafficBot {
       : '-rw_timeout 15000000';
   }
 
-  async getSession() { return this.get511DotSession('https://511ny.org/cctv'); }
-
+  // 511NY moved to the CARS platform (Nov 2026): the whole camera list now comes
+  // from one public JSON endpoint, like Colorado/Indiana/Minnesota. Views are
+  // WMP (HLS video) or STILL_IMAGE.
   async fetchCameras(options = {}) {
     console.log('Fetching cameras from New York DOT...');
 
     try {
-      const session = await this.getSession();
-
-      const apiHeaders = {
-        '__requestverificationtoken': session.token,
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'Cookie': session.cookies,
-        'X-Requested-With': 'XMLHttpRequest',
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36',
-      };
-
-      const makeQuery = (start, length) => ({
-        columns: [
-          { data: null, name: '' },
-          { name: 'sortOrder', s: true },
-          { name: 'region', s: true },
-          { name: 'county', s: true },
-          { name: 'roadway', s: true },
-          { name: 'location' },
-          { data: 6, name: '' },
-        ],
-        order: [
-          { column: 1, dir: 'asc' },
-          { column: 4, dir: 'asc' },
-        ],
-        start,
-        length,
-        search: { value: options.search || '' },
+      const response = await Axios.get('https://nysdottg.carsprogram.org/cameras_v1/api/cameras', {
+        headers: {
+          'Accept': 'application/json',
+          'Origin': 'https://511ny.org',
+          'Referer': 'https://511ny.org/',
+          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36',
+        },
+        timeout: 30000,
       });
 
-      const makeUrl = (query) =>
-        `https://511ny.org/List/GetData/Cameras?query=${encodeURIComponent(JSON.stringify(query))}&lang=en-US`;
-
-      let response;
-      let includeFixed = !!options.limit; // search/highway path: include and let caller filter
-      if (options.limit) {
-        response = await Axios.get(makeUrl(makeQuery(0, options.limit)), { headers: apiHeaders });
-      } else {
-        // Fetch one record to get the total count
-        const countResponse = await Axios.get(makeUrl(makeQuery(0, 1)), { headers: apiHeaders });
-        const totalCameras = countResponse.data.recordsTotal;
-        console.log(`Total cameras: ${totalCameras} (+ ${TIMES_SQUARE_CAMERAS.length} fixed)`);
-
-        // Treat the fixed list as a virtual page so each fixed camera has the same
-        // per-run odds as any NY-DOT camera, instead of dominating a 10-cam page.
-        const grandTotal = totalCameras + TIMES_SQUARE_CAMERAS.length;
-        if (Math.random() < TIMES_SQUARE_CAMERAS.length / grandTotal) {
-          console.log(`Returning ${TIMES_SQUARE_CAMERAS.length} fixed cameras`);
-          return [...TIMES_SQUARE_CAMERAS];
-        }
-
-        const maxPage = Math.ceil(totalCameras / CAMERAS_PER_PAGE);
-        const randomStart = Math.floor(Math.random() * maxPage) * CAMERAS_PER_PAGE;
-        console.log(`Fetching page at offset ${randomStart}...`);
-        response = await Axios.get(makeUrl(makeQuery(randomStart, CAMERAS_PER_PAGE)), { headers: apiHeaders });
-      }
-
-      const data = response.data;
-      console.log(`Fetched ${data.data.length} cameras`);
-
-      const cameras = data.data
-        .filter(cam => {
-          const img = cam.images && cam.images[0];
-          return img && !img.disabled && !img.blocked;
-        })
+      const cameras = (response.data || [])
+        .filter(cam => cam.public && cam.active !== false && cam.views && cam.views.length > 0 && cam.views[0].url)
         .map(cam => {
-          const img = cam.images[0];
-          const coordMatch = cam.latLng?.geography?.wellKnownText?.match(
-            /POINT \(([^ ]+) ([^ ]+)\)/
-          );
-          const longitude = coordMatch ? parseFloat(coordMatch[1]) : 0;
-          const latitude = coordMatch ? parseFloat(coordMatch[2]) : 0;
-          const hasVideo = !!(img.videoUrl && !img.videoDisabled);
-
+          const view = cam.views[0];
           return {
             id: cam.id,
-            name: cam.location || cam.roadway,
-            url: hasVideo ? img.videoUrl : `https://511ny.org${img.imageUrl}`,
-            hasVideo,
-            latitude,
-            longitude,
+            name: cam.name || view.name,
+            url: view.url,
+            hasVideo: view.type === 'WMP',
+            latitude: cam.location?.latitude || 0,
+            longitude: cam.location?.longitude || 0,
           };
         });
 
-      if (includeFixed) cameras.push(...TIMES_SQUARE_CAMERAS);
+      // Highway search (road trip): return everything and let the caller
+      // filter by name, fixed cameras included.
+      if (options.search || options.limit) return [...cameras, ...TIMES_SQUARE_CAMERAS];
+
+      // Give each fixed camera the same per-run odds as any NYSDOT camera.
+      const grandTotal = cameras.length + TIMES_SQUARE_CAMERAS.length;
+      if (Math.random() < TIMES_SQUARE_CAMERAS.length / grandTotal) {
+        console.log(`Returning ${TIMES_SQUARE_CAMERAS.length} fixed cameras`);
+        return [...TIMES_SQUARE_CAMERAS];
+      }
+
       const videoCount = cameras.filter(c => c.hasVideo).length;
-      const imageCount = cameras.filter(c => !c.hasVideo).length;
-      console.log(`${cameras.length} cameras (${videoCount} video, ${imageCount} image-only)`);
+      console.log(`${cameras.length} cameras (${videoCount} video, ${cameras.length - videoCount} image-only)`);
       return cameras;
     } catch (error) {
       console.error('Error fetching New York cameras:', error.message);
@@ -268,7 +217,7 @@ class NewYorkBot extends TrafficBot {
 
       if (this.chosenCamera.hasVideo) {
         const duration = _.sample(TrafficBot.DEFAULT_DURATION_OPTIONS);
-        await this.downloadVideoSegment(duration);
+        await this.captureVideoWithRetries(cameras, duration);
       } else {
         const numImages = this.getNumImages();
         console.log(`Downloading ${numImages} images every ${this.delayBetweenImageFetches / 1000}s...`);

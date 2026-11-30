@@ -150,7 +150,7 @@ class HawaiiBot extends TrafficBot {
 
       if (this.chosenCamera.hasVideo) {
         const duration = _.sample(durationOptions);
-        await this.downloadVideoSegment(duration);
+        await this.captureVideoWithRetries(cameras, duration);
       } else {
         const numImages = this.getNumImages();
         console.log(`Downloading ${numImages} images every 2min...`);

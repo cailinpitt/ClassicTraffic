@@ -376,7 +376,7 @@ class IllinoisBot extends TrafficBot {
 
       if (this.chosenCamera.hasVideo) {
         const duration = argv.duration ? parseInt(argv.duration) : _.sample(TrafficBot.DEFAULT_DURATION_OPTIONS);
-        await this.downloadVideoSegment(duration);
+        await this.captureVideoWithRetries(cameras, duration);
       } else {
         const numImages = this.getNumImages();
         console.log(`Downloading ${numImages} images every ${this.delayBetweenImageFetches / 1000}s...`);

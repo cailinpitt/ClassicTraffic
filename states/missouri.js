@@ -17,6 +17,13 @@ class MissouriBot extends TrafficBot {
     });
   }
 
+  // MoDOT's tisvc CameraStream URLs (~40% of cameras) return 403 unless the
+  // request carries the Traveler map's Referer/Origin, as the browser sends.
+  // The other hosts ignore the headers.
+  getCaptureFlags() {
+    return '-rw_timeout 15000000 -headers "Referer: https://traveler.modot.org/map/\\r\\nOrigin: https://traveler.modot.org\\r\\n"';
+  }
+
   async fetchCameras() {
     console.log('Fetching cameras from MoDOT...');
 
@@ -111,8 +118,13 @@ class MissouriBot extends TrafficBot {
 
       this.startTime = new Date();
 
-      const duration = _.sample(TrafficBot.DEFAULT_DURATION_OPTIONS);
-      await this.downloadVideoSegment(duration);
+      const duration = !_.isUndefined(argv.duration)
+        ? parseInt(argv.duration, 10)
+        : _.sample(TrafficBot.DEFAULT_DURATION_OPTIONS);
+      // Several MoDOT stream hosts go down for long stretches (sfs02/04/07
+      // serve ~28% of cameras), and a dead stream fails within seconds, so
+      // allow more attempts than the default.
+      await this.captureVideoWithRetries(cameras, duration, 6);
 
       this.endTime = new Date();
 

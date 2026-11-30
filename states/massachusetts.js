@@ -202,8 +202,8 @@ class MassachusettsBot extends TrafficBot {
 
       this.startTime = new Date();
 
-      const duration = _.sample(durationOptions);
-      await this.downloadVideoSegment(duration);
+      const duration = !_.isUndefined(argv.duration) ? parseInt(argv.duration, 10) : _.sample(durationOptions);
+      await this.captureVideoWithRetries(cameras, duration);
 
       this.endTime = new Date();
 

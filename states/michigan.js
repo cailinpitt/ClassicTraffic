@@ -27,7 +27,7 @@ class MichiganBot extends TrafficBot {
     console.log('Fetching cameras from MiDrive...');
 
     try {
-      const response = await Axios.get('https://mdotjboss.state.mi.us/MiDrive//camera/list', {
+      const response = await Axios.get('https://mdotjboss.state.mi.us/MiDrive/camera/list', {
         headers: {
           'Accept': 'application/json',
           'Referer': 'https://mdotjboss.state.mi.us/MiDrive/cameras',

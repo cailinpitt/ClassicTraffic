@@ -172,7 +172,7 @@ class NewJerseyBot extends TrafficBot {
       this.startTime = new Date();
 
       const duration = _.sample(TrafficBot.DEFAULT_DURATION_OPTIONS);
-      await this.downloadVideoSegment(duration);
+      await this.captureVideoWithRetries(cameras, duration);
 
       this.endTime = new Date();
 

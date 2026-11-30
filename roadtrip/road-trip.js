@@ -154,7 +154,25 @@ async function captureState(stateName, BotClass, highway, duration, excludeIds) 
     }
     await bot.createVideo();
   } else {
-    await bot.downloadVideoSegment(duration);
+    // A dead stream shouldn't drop the whole state from the thread: try up to
+    // two more video cameras on the same highway before giving up.
+    const tried = new Set([String(camera.id)]);
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await bot.downloadVideoSegment(duration);
+        break;
+      } catch (err) {
+        if (attempt >= 3) throw err;
+        const next = await bot.findCameraOnHighway(highway, { excludeIds: [...excludeIds, ...tried] });
+        if (!next || !shouldCaptureVideo(bot, next)) throw err;
+        console.log(`[${stateName}] Stream failed for ${bot.chosenCamera.name} (${String(err.message).split('\n')[0].slice(0, 100)}), trying ${next.name}...`);
+        bot.cleanup();
+        bot.chosenCamera = next;
+        tried.add(String(next.id));
+        bot.ensureAssetDir();
+        bot.startTime = new Date();
+      }
+    }
   }
 
   bot.endTime = new Date();

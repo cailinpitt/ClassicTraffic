@@ -182,7 +182,7 @@ class CaliforniaBot extends TrafficBot {
 
       if (isVideo) {
         const duration = _.sample(TrafficBot.DEFAULT_DURATION_OPTIONS);
-        await this.downloadVideoSegment(duration);
+        await this.captureVideoWithRetries(cameras, duration);
       } else {
         const numImages = this.getNumImages();
         console.log(`Downloading traffic camera images. ${numImages} images...`);

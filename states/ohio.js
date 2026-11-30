@@ -107,7 +107,7 @@ class OhioBot extends TrafficBot {
           this.ensureAssetDir();
           this.startTime = new Date();
           const duration = argv.duration ? parseInt(argv.duration) : _.sample(videoDurationOptions);
-          await this.downloadVideoSegment(duration);
+          await this.captureVideoWithRetries(cameras, duration);
           this.endTime = new Date();
 
           if (argv['dry-run']) {

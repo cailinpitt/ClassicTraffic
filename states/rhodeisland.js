@@ -28,31 +28,46 @@ class RhodeIslandBot extends TrafficBot {
   // is sent as the Referer.
   getCaptureFlags() { return '-rw_timeout 15000000 -headers "Referer: https://www.dot.ri.gov/\\r\\n"'; }
 
+  // Wowza playlists need a short-lived hdnts token, which RIDOT's page fetches
+  // per view from /includes/getStreamUrl.php. Sign the chosen camera right
+  // before capture; only the top-level playlist is signed, so a long capture
+  // outlives the token fine.
+  async getVideoUrl() {
+    const cam = this.chosenCamera;
+    const response = await Axios.get('https://www.dot.ri.gov/includes/getStreamUrl.php', {
+      params: { path: cam.path, _: Date.now() },
+      headers: {
+        'Referer': cam.referer || 'https://www.dot.ri.gov/travel/',
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36',
+      },
+      timeout: 15000,
+    });
+    if (!response.data?.url) throw new Error(`RIDOT did not return a signed URL for ${cam.id}`);
+    return response.data.url;
+  }
+
+  // RIDOT pages list each camera as
+  //   <li><a id="camNNN" class="open-player" ...><img ... alt="Camera at ..."></a>NAME<img src="img/LIVE_STREAM...
+  // with a click handler that passes an unsigned Wowza path to
+  // openSignedVideoPopup('/1/<a>/<b>/hls/live/playlist.m3u8'). The page signs it
+  // on demand via /includes/getStreamUrl.php (see getVideoUrl).
   parseCamerasFromHtml(html) {
     const cameras = [];
-    const urlRegex = /openVideoPopup2\('(https:\/\/cdn3\.wowza\.com\/[^']+\.m3u8)'\)/g;
-    // Match name between </a> and either <img src="img/LIVE_STREAM or </li>, handling extra </a> tags
-    const nameRegex = /<\/a>([^<]*(?:<\/a>)?[^<]*?)(?:<img\s+src="img\/LIVE_STREAM|<\/li>)/g;
-
-    const urls = [];
-    const names = [];
-
+    const names = new Map();
+    const nameRegex = /<a id="(cam\d+)" class="open-player"[^>]*>[\s\S]*?<\/a>([^<]*)/g;
+    const pathRegex = /getElementById\("(cam\d+)"\)[\s\S]{0,200}?openSignedVideoPopup\('([^']+\.m3u8)'\)/g;
     let match;
-    while ((match = urlRegex.exec(html)) !== null) {
-      urls.push(match[1]);
-    }
     while ((match = nameRegex.exec(html)) !== null) {
-      const name = match[1].replace(/<\/a>/g, '').trim();
-      if (name) names.push(name);
+      const name = match[2].replace(/&amp;/g, '&').trim();
+      if (name) names.set(match[1], name);
     }
-
-    const count = Math.min(names.length, urls.length);
-    for (let i = 0; i < count; i++) {
-      cameras.push({ name: names[i], url: urls[i] });
+    while ((match = pathRegex.exec(html)) !== null) {
+      const [, elId, path] = match;
+      cameras.push({ name: names.get(elId) || elId, path });
     }
-
     return cameras;
   }
+
 
   async fetchCameras() {
     console.log('Fetching cameras from RIDOT...');
@@ -71,12 +86,15 @@ class RhodeIslandBot extends TrafficBot {
 
         const parsed = this.parseCamerasFromHtml(response.data);
         for (const cam of parsed) {
-          if (!seen.has(cam.url)) {
-            seen.add(cam.url);
+          if (!seen.has(cam.path)) {
+            seen.add(cam.path);
             cameras.push({
-              id: cam.url.split('/')[4],
+              // '/1/<stream>/<key>/hls/live/playlist.m3u8' -> '<stream>', stable per camera
+              id: cam.path.split('/')[2],
               name: cam.name,
-              url: cam.url,
+              path: cam.path,
+              url: `https://cdn3.wowza.com${cam.path}`,
+              referer: pageUrl,
               latitude: 0,
               longitude: 0,
             });
@@ -154,8 +172,8 @@ class RhodeIslandBot extends TrafficBot {
 
       this.startTime = new Date();
 
-      const duration = _.sample(TrafficBot.DEFAULT_DURATION_OPTIONS);
-      await this.downloadVideoSegment(duration);
+      const duration = !_.isUndefined(argv.duration) ? parseInt(argv.duration, 10) : _.sample(TrafficBot.DEFAULT_DURATION_OPTIONS);
+      await this.captureVideoWithRetries(cameras, duration);
 
       this.endTime = new Date();
 

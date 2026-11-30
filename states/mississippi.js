@@ -200,7 +200,7 @@ class MississippiBot extends TrafficBot {
       this.startTime = new Date();
 
       const duration = _.sample(durationOptions);
-      await this.downloadVideoSegment(duration);
+      await this.captureVideoWithRetries(cameras, duration);
 
       this.endTime = new Date();
 

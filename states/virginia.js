@@ -22,7 +22,7 @@ class VirginiaBot extends TrafficBot {
     console.log('Fetching cameras from VDOT...');
 
     try {
-      const response = await Axios.get('https://511.vdot.virginia.gov/services/map/layers/map/cams', {
+      const response = await Axios.get('https://511.vdot.virginia.gov/services/511/map/layers/map/cams', {
         headers: {
           'Referer': 'https://511.vdot.virginia.gov/',
           'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36',
@@ -119,8 +119,8 @@ class VirginiaBot extends TrafficBot {
 
       this.startTime = new Date();
 
-      const duration = _.sample(durationOptions);
-      await this.downloadVideoSegment(duration);
+      const duration = !_.isUndefined(argv.duration) ? parseInt(argv.duration, 10) : _.sample(durationOptions);
+      await this.captureVideoWithRetries(cameras, duration);
 
       this.endTime = new Date();
 

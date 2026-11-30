@@ -246,6 +246,37 @@ class TrafficBot {
    * @param {number} duration - Capture duration in seconds
    * @returns {Promise<void>}
    */
+  /**
+   * Capture video from this.chosenCamera, and on a dead or failing stream move
+   * on to another camera (up to maxAttempts) instead of failing the run. For
+   * state bots that override run(); TrafficBot.run() has its own equivalent.
+   * Skips retries when a specific camera was requested with --id.
+   * @param {Camera[]} cameras - pool to pick replacements from
+   * @param {number} duration - seconds to record
+   */
+  async captureVideoWithRetries(cameras, duration, maxAttempts = 3) {
+    const attempts = _.isUndefined(argv.id) ? maxAttempts : 1;
+    const tried = new Set([String(this.chosenCamera.id)]);
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      try {
+        await this.downloadVideoSegment(duration);
+        return;
+      } catch (e) {
+        // Only video cameras can replace a failed stream (some states mix in image-only ones).
+        const next = _.sample(cameras.filter(c => c.hasVideo !== false && !tried.has(String(c.id))));
+        if (attempt === attempts || !next) throw e;
+        console.log(`Stream failed for ${this.chosenCamera.id} (${String(e.message).split('\n')[0].slice(0, 120)}), trying another camera...`);
+        this.cleanup();
+        this.chosenCamera = next;
+        tried.add(String(next.id));
+        this.saveRecentCameraId(next.id);
+        console.log(`ID ${next.id}: ${next.name}`);
+        this.ensureAssetDir();
+        this.startTime = new Date();
+      }
+    }
+  }
+
   async downloadVideoSegment(duration) {
     this.getSetpts(duration);
     console.log(`Recording ${duration}s of video from ${this.chosenCamera.name} at ${this.videoSpeedFactor}x...`);
@@ -438,6 +469,14 @@ class TrafficBot {
     let currentDelay = this.delayBetweenImageFetches;
     const maxDelay = this.delayBetweenImageFetches * 4;
     const collectionStart = Date.now();
+    // Duplicate backoff can stretch intervals up to 4x, which used to push slow
+    // image states past run-bot.sh's timeout (getTimeout) so the run was killed
+    // with nothing posted. Stop collecting in time to encode and post instead.
+    const POST_BUFFER_MS = 15 * 60 * 1000;
+    const collectionCapMs = Math.min(
+      this.maxImageCollectionMs,
+      Math.max(10 * 60 * 1000, this.getTimeout() * 1000 - POST_BUFFER_MS),
+    );
 
     for (let i = 0; i < numImages; i++) {
       const countBefore = this.uniqueImageCount;
@@ -453,6 +492,15 @@ class TrafficBot {
       }
 
       if (i >= 4 && this.shouldAbort()) {
+        // A camera that stalls after producing plenty of frames still makes a
+        // timelapse: keep what we have instead of discarding a long capture
+        // (Kentucky threw away 77-frame, 24-minute captures this way). Only
+        // cameras that are frozen from the start are abandoned.
+        const enough = Math.min(30, Math.ceil(numImages / 2));
+        if (this.uniqueImageCount >= enough) {
+          console.log(`${prefix}Camera stopped updating after ${this.uniqueImageCount} unique images; making the timelapse from those`);
+          return false;
+        }
         return true;
       }
 
@@ -467,7 +515,7 @@ class TrafficBot {
           currentDelay = Math.max(this.delayBetweenImageFetches, Math.round(currentDelay / 1.5));
         }
 
-        if (Date.now() - collectionStart + currentDelay > this.maxImageCollectionMs) {
+        if (Date.now() - collectionStart + currentDelay > collectionCapMs) {
           console.log(`${prefix}Max collection time reached after ${i + 1} images, stopping early`);
           return false;
         }
@@ -1381,7 +1429,8 @@ class TrafficBot {
             }
 
             if (aborted || this.uniqueImageCount < 2) {
-              console.log(`${prefix}Only ${this.uniqueImageCount} unique image(s) captured, skipping`);
+              // stderr, so the run telemetry in Loki says why it failed.
+              console.error(`${prefix}Only ${this.uniqueImageCount} unique image(s) captured, skipping`);
               if (threadCount === 1) process.exitCode = 1;
               continue;
             }
