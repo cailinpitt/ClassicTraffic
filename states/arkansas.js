@@ -18,7 +18,11 @@ class ArkansasBot extends TrafficBot {
   }
 
   getCaptureFlags() { return '-rw_timeout 15000000 -headers "Referer: https://www.idrivearkansas.com/\\r\\n"'; }
-  async getVideoUrl() { return this.getTokenizedUrl(this.chosenCamera.url); }
+  // Most iDriveArkansas streams (cdn.idrivearkansas.com) now need a stream
+  // session minted with an AWS WAF bot-control token, which isn't usable from
+  // a bot. The cameras whose stream lives on skyvdn.com (West Memphis / I-40 /
+  // I-55, ~35) still serve plain public HLS, so use those directly.
+  async getVideoUrl() { return this.chosenCamera.url; }
 
   async fetchCameras() {
     console.log('Fetching cameras from iDriveArkansas...');
@@ -38,7 +42,7 @@ class ArkansasBot extends TrafficBot {
       const cameras = features
         .filter(f => {
           const p = f.properties;
-          return p && p.status === 'online' && p.hls_stream_protected;
+          return p && p.status === 'online' && /skyvdn\.com\//.test(p.hls_stream_protected || '');
         })
         .map(f => {
           const p = f.properties;
@@ -52,30 +56,12 @@ class ArkansasBot extends TrafficBot {
           };
         });
 
-      console.log(`Found ${cameras.length} active cameras`);
+      console.log(`Found ${cameras.length} active cameras with public streams`);
       return cameras;
     } catch (error) {
       console.error('Error fetching Arkansas cameras:', error.message);
       return [];
     }
-  }
-
-  async getTokenizedUrl(url) {
-    const response = await Axios.get(url, {
-      headers: {
-        'Referer': 'https://www.idrivearkansas.com/',
-        'Origin': 'https://www.idrivearkansas.com',
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36',
-      },
-      maxRedirects: 0,
-      validateStatus: status => status === 302,
-    });
-
-    const tokenizedUrl = response.headers.location;
-    if (!tokenizedUrl) {
-      throw new Error('No redirect URL returned from stream endpoint');
-    }
-    return tokenizedUrl;
   }
 
   async run() {
@@ -140,7 +126,7 @@ class ArkansasBot extends TrafficBot {
 
       this.startTime = new Date();
 
-      const duration = _.sample(TrafficBot.DEFAULT_DURATION_OPTIONS);
+      const duration = !_.isUndefined(argv.duration) ? parseInt(argv.duration, 10) : _.sample(TrafficBot.DEFAULT_DURATION_OPTIONS);
       await this.captureVideoWithRetries(cameras, duration);
 
       this.endTime = new Date();

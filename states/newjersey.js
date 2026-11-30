@@ -2,12 +2,8 @@ const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
 const Fs = require('fs-extra');
 const _ = require('lodash');
-const crypto = require('crypto');
 const { exec } = require('child_process');
 const argv = require('minimist')(process.argv.slice(2));
-
-const AES_KEY = 'lIo3M)_83,ALC0Wz';
-const AES_IV = '.%A}8Qvqm23jYVc9';
 
 class NewJerseyBot extends TrafficBot {
   constructor() {
@@ -19,94 +15,69 @@ class NewJerseyBot extends TrafficBot {
       delayBetweenImageFetches: 6000,
     });
 
-    this.token = null;
   }
 
-  encryptBody(plaintext) {
-    const cipher = crypto.createCipheriv('aes-128-cbc', AES_KEY, AES_IV);
-    let encrypted = cipher.update(plaintext, 'utf8', 'hex');
-    encrypted += cipher.final('hex');
-    return encrypted;
-  }
-
-  async login511() {
-    console.log('Logging in to 511nj.org...');
-    const loginBody = JSON.stringify({ username: 'public', password: '', role: 'public' });
-
-    const response = await Axios.post('https://511nj.org/account/login', {
-      encryptedData: this.encryptBody(loginBody),
-    }, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Origin': 'https://511nj.org',
-        'Referer': 'https://511nj.org/',
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36',
-      },
-    });
-
-    this.token = response.data.data
-      ? response.data.data.accessToken
-      : response.data.accessToken;
-
-    if (!this.token) {
-      throw new Error('Failed to obtain access token');
-    }
-    console.log('Authenticated');
-  }
-
-  getCaptureFlags() { return '-rw_timeout 15000000 -headers "Referer: https://511nj.org/\\r\\nOrigin: https://511nj.org\\r\\n"'; }
+  // 511nj.org now signs every API call with a per-browser key proof and gates
+  // sessions behind Cloudflare Turnstile, so it's not usable from a bot. The
+  // NJ Turnpike Authority publishes its Turnpike and Garden State Parkway
+  // cameras on a public page instead: the camera list is embedded in the page
+  // as JSON, and each camera's HLS stream is served from wink.njta.com's public
+  // path with no token.
+  getCaptureFlags() { return '-rw_timeout 15000000'; }
 
   async fetchCameras() {
-    console.log('Fetching cameras from New Jersey DOT...');
+    console.log('Fetching cameras from NJ Turnpike Authority...');
 
     try {
-      await this.login511();
-
-      const camBody = JSON.stringify({ tourId: 3 });
-
-      const response = await Axios.post('https://511nj.org/client/trafficMap/getCameraDataByTourId', {
-        encryptedData: this.encryptBody(camBody),
-      }, {
+      const response = await Axios.get('https://www.njta.gov/travel-resources/camera-list/', {
         headers: {
-          'Content-Type': 'application/json',
-          'Token': `Bearer ${this.token}`,
-          'Accept': 'application/json',
-          'Origin': 'https://511nj.org',
-          'Referer': 'https://511nj.org/camera',
+          'Accept': 'text/html',
           'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36',
         },
+        timeout: 20000,
+        responseType: 'text',
       });
 
-      const allCameras = response.data.data || [];
-      console.log(`Total cameras from API: ${allCameras.length}`);
+      const cameras = this.parseCameraList(response.data).map(cam => ({
+        id: cam.id,
+        name: cam.relative_text || `Camera ${cam.id}`,
+        url: cam.video_url,
+        latitude: parseFloat(cam.lat) || 0,
+        longitude: parseFloat(cam.lng) || 0,
+      }));
 
-      // Filter to cameras with accessible HLS streams (xcmdata host)
-      const cameras = allCameras
-        .filter(cam => {
-          const detail = cam.cameraMainDetail && cam.cameraMainDetail.find(
-            d => d.camera_use_flag === 'HLS' && d.url && d.url.includes('xcmdata')
-          );
-          return !!detail;
-        })
-        .map(cam => {
-          const detail = cam.cameraMainDetail.find(
-            d => d.camera_use_flag === 'HLS' && d.url.includes('xcmdata')
-          );
-          return {
-            id: cam.id,
-            name: `${cam.name}${cam.deviceDescription ? ' ' + cam.deviceDescription : ''}`,
-            url: detail.url,
-            latitude: parseFloat(cam.latitude) || 0,
-            longitude: parseFloat(cam.longitude) || 0,
-          };
-        });
-
-      console.log(`${cameras.length} cameras with accessible HLS streams`);
+      console.log(`Found ${cameras.length} NJTA cameras with HLS streams`);
       return cameras;
     } catch (error) {
       console.error('Error fetching New Jersey cameras:', error.message);
       return [];
     }
+  }
+
+  // The page carries several HTML-escaped JSON arrays of map markers; collect
+  // every {type: "camera"} entry with a video_url, de-duplicated by stream.
+  parseCameraList(html) {
+    const text = html
+      .replace(/&quot;/g, '"')
+      .replace(/&#0?39;/g, "'")
+      .replace(/&amp;/g, '&');
+    const byUrl = new Map();
+    const arrayRegex = /\[\{"id":\d+[\s\S]*?\}\]/g;
+    let match;
+    while ((match = arrayRegex.exec(text)) !== null) {
+      let arr;
+      try {
+        arr = JSON.parse(match[0]);
+      } catch {
+        continue;
+      }
+      for (const cam of arr) {
+        if (cam && cam.type === 'camera' && typeof cam.video_url === 'string' && cam.video_url.includes('.m3u8')) {
+          byUrl.set(cam.video_url, cam);
+        }
+      }
+    }
+    return [...byUrl.values()];
   }
 
   async run() {
@@ -171,7 +142,7 @@ class NewJerseyBot extends TrafficBot {
 
       this.startTime = new Date();
 
-      const duration = _.sample(TrafficBot.DEFAULT_DURATION_OPTIONS);
+      const duration = !_.isUndefined(argv.duration) ? parseInt(argv.duration, 10) : _.sample(TrafficBot.DEFAULT_DURATION_OPTIONS);
       await this.captureVideoWithRetries(cameras, duration);
 
       this.endTime = new Date();
