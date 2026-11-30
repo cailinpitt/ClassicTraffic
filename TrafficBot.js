@@ -262,8 +262,11 @@ class TrafficBot {
         await this.downloadVideoSegment(duration);
         return;
       } catch (e) {
-        // Only video cameras can replace a failed stream (some states mix in image-only ones).
-        const next = _.sample(cameras.filter(c => c.hasVideo !== false && !tried.has(String(c.id))));
+        // Only video cameras with a usable stream URL can replace a failed one:
+        // some states mix in image-only cameras, and some (Mississippi) list
+        // sites whose stream is resolved after selection (url: null).
+        const next = _.sample(cameras.filter(c =>
+          c.hasVideo !== false && typeof c.url === "string" && c.url.startsWith("http") && !tried.has(String(c.id))));
         if (attempt === attempts || !next) throw e;
         console.log(`Stream failed for ${this.chosenCamera.id} (${String(e.message).split('\n')[0].slice(0, 120)}), trying another camera...`);
         this.cleanup();
