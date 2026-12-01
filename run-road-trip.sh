@@ -1,6 +1,6 @@
 #!/bin/bash
 # Usage: ./run-road-trip.sh [--highway I-75] [extra args]
-# If --highway is omitted, a random highway is chosen from highways.json.
+# If --highway is omitted, road-trip.js picks the least recently attempted highway.
 # Runs a road trip with logging and Grafana Loki telemetry
 
 set -euo pipefail
@@ -21,24 +21,6 @@ for arg in "$@"; do
   fi
 done
 
-if [[ -z "$HIGHWAY" ]]; then
-  HIGHWAY=$(timeout 10 /usr/bin/node -e "
-    const Fs = require('fs');
-    const h = require('$DIR/roadtrip/highways.json');
-    const all = Object.keys(h);
-    const recentPath = '$DIR/cron/road-trip-recent-highways.json';
-    let recent = [];
-    try { recent = JSON.parse(Fs.readFileSync(recentPath, 'utf8')); } catch {}
-    const fresh = all.filter(k => !recent.includes(k));
-    const pool = fresh.length > 0 ? fresh : all;
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
-    recent = [chosen, ...recent.filter(k => k !== chosen)].slice(0, Math.floor(all.length / 2));
-    Fs.mkdirSync('$DIR/cron', { recursive: true });
-    Fs.writeFileSync(recentPath, JSON.stringify(recent));
-    console.log(chosen);
-  ")
-fi
-
 LOG_FILE="$LOG_DIR/road-trip-$(date +%Y-%m-%d).log"
 
 mkdir -p "$LOG_DIR"
@@ -57,12 +39,19 @@ read -r GRAFANA_LOKI_URL GRAFANA_USER GRAFANA_API_KEY < <(
 cd "$DIR"
 
 START_TIME=$(date +%s)
-printf "\n\n=== $(date) ===\n" >> "$LOG_FILE" 2>&1
+RUN_START="$(date)"
+printf "\n\n=== $RUN_START ===\n" >> "$LOG_FILE" 2>&1
 STDERR_FILE=$(mktemp)
 EXIT_CODE=0
 
 timeout 7200 /usr/bin/node "$DIR/roadtrip/road-trip.js" "$@" >> "$LOG_FILE" 2>"$STDERR_FILE" || EXIT_CODE=$?
 cat "$STDERR_FILE" >> "$LOG_FILE"
+
+# Report the highway road-trip.js actually chose (it picks when --highway is omitted)
+if [[ -z "$HIGHWAY" ]]; then
+  RUN_OUTPUT=$(awk -v m="=== $RUN_START ===" '$0 == m {f=1; next} f' "$LOG_FILE")
+  HIGHWAY=$(printf '%s\n' "$RUN_OUTPUT" | sed -n 's/.*Road Trip: \([^ ]*\) (.*/\1/p' | head -1)
+fi
 DURATION=$(( $(date +%s) - START_TIME ))
 
 TIMESTAMP=$(date +%s%N)

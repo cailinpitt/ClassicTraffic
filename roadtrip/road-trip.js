@@ -64,13 +64,16 @@ function saveState(state) {
   Fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
 }
 
-// Pick the highway that hasn't run for the longest time (or has never run).
+// Pick the highway that hasn't been attempted or run for the longest time (or ever).
+// Attempts count too, so a highway that keeps failing rotates out instead of
+// being picked forever.
 function pickStalestHighway(state) {
   const highwayKeys = Object.keys(highways);
   let best = null;
   let bestTs = Infinity;
+  const toTs = iso => (iso ? new Date(iso).getTime() : 0);
   for (const h of highwayKeys) {
-    const ts = state.lastRunAt?.[h] ? new Date(state.lastRunAt[h]).getTime() : 0;
+    const ts = Math.max(toTs(state.lastRunAt?.[h]), toTs(state.lastAttemptAt?.[h]));
     if (ts < bestTs) {
       bestTs = ts;
       best = h;
@@ -241,6 +244,12 @@ async function main() {
     console.log(`\n🛣️  Road Trip: ${highway} (never run)`);
   }
   console.log(`States: ${highwayConfig.states.join(', ')}\n`);
+
+  if (!argv['dry-run']) {
+    state.lastAttemptAt = state.lastAttemptAt || {};
+    state.lastAttemptAt[highway] = new Date().toISOString();
+    saveState(state);
+  }
 
   const duration = _.sample(DURATION_OPTIONS);
   console.log(`Clip duration: ${duration}s per state (4x speed = ${duration / 4}s video)\n`);
