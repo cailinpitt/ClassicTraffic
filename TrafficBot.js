@@ -781,7 +781,7 @@ class TrafficBot {
    */
   async fetchWeather(lat, lon) {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&temperature_unit=fahrenheit`;
-    const response = await fetch(url);
+    const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error(`Weather API returned ${response.status}`);
     const data = await response.json();
     const { temperature_2m: tempF, weather_code: code } = data.current;

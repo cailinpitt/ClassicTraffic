@@ -382,7 +382,11 @@ class IllinoisBot extends TrafficBot {
         console.log(`Downloading ${numImages} images every ${this.delayBetweenImageFetches / 1000}s...`);
 
         if (this.chosenCamera.latitude && this.chosenCamera.longitude) {
-          this.weatherStart = await this.fetchWeather(this.chosenCamera.latitude, this.chosenCamera.longitude);
+          try {
+            this.weatherStart = await this.fetchWeather(this.chosenCamera.latitude, this.chosenCamera.longitude);
+          } catch (err) {
+            console.log(`Weather fetch failed: ${err.message}`);
+          }
         }
 
         let currentDelay = this.delayBetweenImageFetches;
@@ -411,8 +415,12 @@ class IllinoisBot extends TrafficBot {
           }
         }
 
-        if (this.chosenCamera.latitude && this.chosenCamera.longitude) {
-          this.weatherEnd = await this.fetchWeather(this.chosenCamera.latitude, this.chosenCamera.longitude);
+        if (this.weatherStart) {
+          try {
+            this.weatherEnd = await this.fetchWeather(this.chosenCamera.latitude, this.chosenCamera.longitude);
+          } catch (err) {
+            // End weather is best-effort; no need to log failure
+          }
         }
 
         if (this.shouldAbort()) return;
