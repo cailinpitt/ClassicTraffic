@@ -24,6 +24,26 @@ class MissouriBot extends TrafficBot {
     return '-rw_timeout 15000000 -headers "Referer: https://traveler.modot.org/map/\\r\\nOrigin: https://traveler.modot.org\\r\\n"';
   }
 
+  // tisvc CameraStream URLs answer with a 303 to a tokenized Wowza playlist.
+  // ffmpeg's own redirect handling gets a 403 there, so resolve the redirect
+  // first and hand ffmpeg the final playlist URL. Other hosts pass through.
+  async getVideoUrl() {
+    const url = this.chosenCamera.url;
+    if (!url.includes('traveler.modot.org/tisvc/')) return url;
+    try {
+      const res = await Axios.get(url, {
+        headers: { 'Referer': 'https://traveler.modot.org/map/', 'Origin': 'https://traveler.modot.org' },
+        maxRedirects: 0,
+        timeout: 15000,
+        validateStatus: s => s >= 300 && s < 400,
+      });
+      if (res.headers.location) return new URL(res.headers.location, url).toString();
+    } catch (err) {
+      console.log(`Could not resolve MoDOT stream redirect: ${err.message}`);
+    }
+    return url;
+  }
+
   async fetchCameras() {
     console.log('Fetching cameras from MoDOT...');
 
