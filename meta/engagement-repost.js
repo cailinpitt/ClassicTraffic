@@ -6,7 +6,7 @@ const dryRun = !!argv['dry-run'];
 
 const LOOKBACK_DAYS = 3;
 const POST_AGE_MIN_HOURS = 6;
-const MIN_LIKES = 3;
+const MIN_LIKES = 2;
 const MAX_REPOSTS_PER_RUN = 3;
 
 function score(post) {
