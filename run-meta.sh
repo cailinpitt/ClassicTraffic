@@ -39,24 +39,40 @@ cat "$OUTPUT_FILE" >> "$LOG_FILE"
 DURATION=$(( $(date +%s) - START_TIME ))
 
 # Push run telemetry to Grafana Loki under its own job so meta runs don't skew
-# the per-state panels. "reposted" counts this run's "Reposted <state>" lines.
+# the per-state panels. Each "Reposted <state>" line also becomes one entry in
+# job=classictraffic-reposts, with the post URL and score from the candidate list.
 TIMESTAMP=$(date +%s%N)
 TS=$(($(date +%s) * 1000))
 PAYLOAD=$(/usr/bin/node -e "
   const fs = require('fs');
   const out = fs.readFileSync('$OUTPUT_FILE', 'utf8');
-  const reposted = (out.match(/^Reposted /gm) || []).length;
-  const logData = { script: '$SCRIPT', exit_code: $EXIT_CODE, duration_seconds: $DURATION, reposted, ts: $TS };
+  const candidates = {};
+  for (const m of out.matchAll(/^\s+\[([^\]]+)\] score=(\d+) \((\d+)L\/(\d+)R\/(\d+)C\) (\S+)/gm)) {
+    candidates[m[1]] = { score: +m[2], likes: +m[3], reposts: +m[4], replies: +m[5], url: m[6] };
+  }
+  const repostedStates = [...out.matchAll(/^Reposted (\S+)/gm)].map(m => m[1]);
+  const logData = {
+    script: '$SCRIPT', exit_code: $EXIT_CODE, duration_seconds: $DURATION,
+    reposted: repostedStates.length, reposted_states: repostedStates.join(', '), ts: $TS,
+  };
   if ($EXIT_CODE !== 0) {
     const raw = out.trim();
     logData.error = raw.length > 2000 ? raw.slice(-2000) : raw;
   }
-  console.log(JSON.stringify({
-    streams: [{
-      stream: { job: 'classictraffic-meta', script: '$SCRIPT' },
-      values: [['$TIMESTAMP', JSON.stringify(logData)]]
-    }]
-  }));
+  const streams = [{
+    stream: { job: 'classictraffic-meta', script: '$SCRIPT' },
+    values: [['$TIMESTAMP', JSON.stringify(logData)]]
+  }];
+  if (repostedStates.length) {
+    streams.push({
+      stream: { job: 'classictraffic-reposts' },
+      values: repostedStates.map((state, i) => [
+        String(BigInt('$TIMESTAMP') + BigInt(i)),
+        JSON.stringify({ state, ...candidates[state], ts: $TS }),
+      ]),
+    });
+  }
+  console.log(JSON.stringify({ streams }));
 ")
 rm -f "$OUTPUT_FILE"
 curl -s --max-time 30 -X POST "${GRAFANA_LOKI_URL}/loki/api/v1/push" \
