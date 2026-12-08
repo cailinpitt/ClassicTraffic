@@ -87,6 +87,10 @@ class TrafficBot {
     this.delayBetweenImageFetches = config.delayBetweenImageFetches;
     /** @type {number} Maximum ms to spend collecting images (default: no cap) */
     this.maxImageCollectionMs = config.maxImageCollectionMs || Infinity;
+    /** @type {Set<string>} MD5s of images a source serves for offline cameras */
+    this.placeholderImageHashes = new Set(config.placeholderImageHashes || []);
+    /** @type {number|null} Epoch ms by which image collection must leave time to post; set by run() */
+    this.runDeadline = null;
     /** @type {number} Target output video duration in seconds for dynamic speed calculation */
     this.targetOutputSeconds = config.targetOutputSeconds || 30;
     /** @type {number|null} Speed multiplier applied during encode (e.g. 4 for 4x), set by getSetpts() */
@@ -442,6 +446,12 @@ class TrafficBot {
 
     const hash = this.getImageHash(filePath);
 
+    if (this.placeholderImageHashes.has(hash)) {
+      console.log(`Skipping placeholder image ${index} (camera offline)`);
+      Fs.removeSync(filePath);
+      return false;
+    }
+
     if (this.imageHashes.has(hash)) {
       Fs.removeSync(filePath);
       return false;
@@ -479,12 +489,23 @@ class TrafficBot {
     const collectionCapMs = Math.min(
       this.maxImageCollectionMs,
       Math.max(10 * 60 * 1000, this.getTimeout() * 1000 - POST_BUFFER_MS),
+      // Earlier attempts on dead cameras (or earlier cameras in a thread) have
+      // already used part of the run's time.
+      this.runDeadline ? this.runDeadline - POST_BUFFER_MS - collectionStart : Infinity,
     );
 
     for (let i = 0; i < numImages; i++) {
       const countBefore = this.uniqueImageCount;
       await this.downloadImage(i);
       const wasUnique = this.uniqueImageCount > countBefore;
+
+      // A dead camera serves a placeholder (Alaska: a PNG, Michigan: a
+      // "STREAM NOT AVAILABLE" JPEG). Give up on it now rather than polling
+      // a frozen image for several minutes.
+      if (i === 0 && !wasUnique) {
+        console.log(`${prefix}Camera ${this.chosenCamera?.id} returned no usable first image`);
+        return true;
+      }
       if (wasUnique) {
         if (this.consecutiveDuplicates > 0) {
           console.log(`${prefix}${this.consecutiveDuplicates} duplicate(s) skipped`);
@@ -1287,6 +1308,9 @@ class TrafficBot {
     this.cleanupStaleAssets();
 
     const runStart = Date.now();
+    // run-bot.sh kills the process at getTimeout(); image collection (including
+    // retries on other cameras) must finish in time to encode and post.
+    this.runDeadline = runStart + this.getTimeout() * 1000;
 
     try {
       const account = keys.accounts[this.accountName];
@@ -1409,19 +1433,54 @@ class TrafficBot {
               }
             }
           } else {
-            if (this.chosenCamera.latitude !== 0 && this.chosenCamera.longitude !== 0) {
-              try {
-                this.weatherStart = await this.fetchWeather(this.chosenCamera.latitude, this.chosenCamera.longitude);
-                console.log(`${prefix}Weather: ${Math.round(this.weatherStart.tempF)}°F, ${this.weatherStart.description}`);
-              } catch (err) {
-                console.log(`${prefix}Weather fetch failed: ${err.message}`);
-              }
-            }
-
             const numImages = this.getNumImages();
-            console.log(`${prefix}Downloading ${numImages} images every ${this.delayBetweenImageFetches / 1000}s...`);
+            // A frozen or offline camera fails the run unless we move on to
+            // another one (only when auto-selecting, like the video path).
+            // Offline cameras fail on their first image within seconds, so they
+            // get a larger budget than frozen ones, which take minutes to spot.
+            const autoSelect = _.isUndefined(argv.id);
+            const maxImageAttempts = autoSelect ? 8 : 1;
+            const maxFrozenAttempts = autoSelect ? 3 : 1;
+            const MIN_RETRY_BUDGET_MS = 25 * 60 * 1000;
+            let aborted = true;
+            let frozenAttempts = 0;
 
-            const aborted = await this.collectImages(numImages, prefix);
+            for (let iAttempt = 1; ; iAttempt++) {
+              this.weatherStart = null;
+              if (this.chosenCamera.latitude !== 0 && this.chosenCamera.longitude !== 0) {
+                try {
+                  this.weatherStart = await this.fetchWeather(this.chosenCamera.latitude, this.chosenCamera.longitude);
+                  console.log(`${prefix}Weather: ${Math.round(this.weatherStart.tempF)}°F, ${this.weatherStart.description}`);
+                } catch (err) {
+                  console.log(`${prefix}Weather fetch failed: ${err.message}`);
+                }
+              }
+
+              console.log(`${prefix}Downloading ${numImages} images every ${this.delayBetweenImageFetches / 1000}s...`);
+              aborted = await this.collectImages(numImages, prefix);
+              if (!aborted && this.uniqueImageCount >= 2) break;
+              if (this.uniqueImageCount > 0) frozenAttempts++;
+              if (iAttempt >= maxImageAttempts || frozenAttempts >= maxFrozenAttempts) break;
+
+              const replacements = cameras.filter(c => !c.hasVideo && !usedCameraIds.has(String(c.id)));
+              const fresh = replacements.filter(c => !recentIds.includes(String(c.id)));
+              const next = _.sample(fresh.length > 0 ? fresh : replacements);
+              if (!next || this.runDeadline - Date.now() < MIN_RETRY_BUDGET_MS) break;
+
+              console.log(`${prefix}Only ${this.uniqueImageCount} unique image(s) from ${this.chosenCamera.id}, trying another camera...`);
+              this.cleanup();
+              this.assetDirectory = `./assets/${this.accountName}-${uuidv4()}/`;
+              this.pathToVideo = `${this.assetDirectory}camera.mp4`;
+              this.imageHashes = new Set();
+              this.uniqueImageCount = 0;
+              this.consecutiveDuplicates = 0;
+              this.chosenCamera = next;
+              usedCameraIds.add(String(next.id));
+              this.saveRecentCameraId(next.id);
+              console.log(`${prefix}ID ${next.id}: ${next.name}`);
+              this.ensureAssetDir();
+              this.startTime = new Date();
+            }
 
             if (this.weatherStart) {
               try {

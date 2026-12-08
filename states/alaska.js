@@ -4,7 +4,7 @@ const Fs = require('fs-extra');
 const _ = require('lodash');
 
 const numImagesPerVideoOptions = [15, 30, 45, 60, 75, 90];
-const CAMERAS_PER_PAGE = 10;
+const CAMERAS_PER_PAGE = 100;
 
 class AlaskaBot extends TrafficBot {
   constructor() {
@@ -59,20 +59,20 @@ class AlaskaBot extends TrafficBot {
       const makeUrl = (query) =>
         `https://511.alaska.gov/List/GetData/Cameras?query=${encodeURIComponent(JSON.stringify(query))}&lang=en-US`;
 
-      const countResponse = await Axios.get(makeUrl(makeQuery(0, 1)), { headers: apiHeaders });
-      const totalCameras = countResponse.data.recordsTotal;
-      console.log(`Total cameras: ${totalCameras}`);
+      // Fetch the whole list (the API caps pages at 100) so that when a camera
+      // turns out frozen, run() can retry from all of Alaska rather than one
+      // page of neighbouring highway cameras, which tend to be frozen together.
+      const records = [];
+      let totalCameras = Infinity;
+      while (records.length < totalCameras) {
+        const response = await Axios.get(makeUrl(makeQuery(records.length, CAMERAS_PER_PAGE)), { headers: apiHeaders });
+        totalCameras = response.data.recordsTotal;
+        if (!response.data.data.length) break;
+        records.push(...response.data.data);
+      }
+      console.log(`Fetched ${records.length}/${totalCameras} cameras`);
 
-      const maxPage = Math.ceil(totalCameras / CAMERAS_PER_PAGE);
-      const randomStart = Math.floor(Math.random() * maxPage) * CAMERAS_PER_PAGE;
-
-      console.log(`Fetching page at offset ${randomStart}...`);
-      const response = await Axios.get(makeUrl(makeQuery(randomStart, CAMERAS_PER_PAGE)), { headers: apiHeaders });
-
-      const data = response.data;
-      console.log(`Total cameras: ${data.recordsTotal}, fetched ${data.data.length} from offset ${randomStart}`);
-
-      const cameras = data.data
+      const cameras = records
         .filter(cam => {
           const img = cam.images && cam.images[0];
           return img && img.imageUrl && !img.disabled && !img.blocked;
@@ -94,7 +94,7 @@ class AlaskaBot extends TrafficBot {
           };
         });
 
-      console.log(`${cameras.length} cameras with images on this page`);
+      console.log(`${cameras.length} cameras with images`);
       return cameras;
     } catch (error) {
       console.error('Error fetching Alaska cameras:', error.message);

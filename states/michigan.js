@@ -3,7 +3,9 @@ const Axios = require('axios');
 const Fs = require('fs-extra');
 const _ = require('lodash');
 
-const numImagesPerVideoOptions = [150, 300, 450, 600, 750, 900];
+// MiDrive cameras refresh every ~35s (Detroit) to ~2 min (outstate), so polling
+// faster just trips the frozen-camera check. 40s keeps runs at ~17-90 minutes.
+const numImagesPerVideoOptions = [25, 45, 70, 90, 110, 135];
 
 class MichiganBot extends TrafficBot {
   constructor() {
@@ -12,7 +14,9 @@ class MichiganBot extends TrafficBot {
       timezone: 'America/Detroit',
       tzAbbrev: 'ET',
       framerate: 10,
-      delayBetweenImageFetches: 6000,
+      delayBetweenImageFetches: 40000,
+      // "STREAM NOT AVAILABLE" image served for offline cameras
+      placeholderImageHashes: ['46f33fb8d35f86860ccf285c027fe52e'],
       threadProbability: 0.25,
     });
   }
