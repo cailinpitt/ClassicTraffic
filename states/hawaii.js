@@ -1,6 +1,7 @@
 const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
 const _ = require('lodash');
+const { addLocations } = require('../cameraLocations.js');
 
 const durationOptions = [60, 90, 120, 180, 480, 960];
 const numImagesPerVideoOptions = [15, 30, 45];
@@ -77,6 +78,14 @@ class HawaiiBot extends TrafficBot {
       const videoCount = cameras.filter(c => c.hasVideo).length;
       const imageCount = cameras.filter(c => !c.hasVideo).length;
       console.log(`Found ${cameras.length} active cameras (${videoCount} video, ${imageCount} image-only)`);
+      await addLocations(cameras, async () => {
+        const { data: detail } = await Axios.get('http://a.cameraservice.goakamai.org/cameras/', {
+          headers: response.config.headers,
+          timeout: 30000,
+        });
+        return new Map(detail.filter(c => c.location?.coordinates)
+          .map(c => [String(c.id), [c.location.coordinates.latitude, c.location.coordinates.longitude]]));
+      });
       return cameras;
     } catch (error) {
       console.error('Error fetching Hawaii cameras:', error.message);

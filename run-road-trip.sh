@@ -47,18 +47,25 @@ EXIT_CODE=0
 timeout 7200 /usr/bin/node "$DIR/roadtrip/road-trip.js" "$@" >> "$LOG_FILE" 2>"$STDERR_FILE" || EXIT_CODE=$?
 cat "$STDERR_FILE" >> "$LOG_FILE"
 
+RUN_OUTPUT=$(awk -v m="=== $RUN_START ===" '$0 == m {f=1; next} f' "$LOG_FILE")
+
 # Report the highway road-trip.js actually chose (it picks when --highway is omitted)
 if [[ -z "$HIGHWAY" ]]; then
-  RUN_OUTPUT=$(awk -v m="=== $RUN_START ===" '$0 == m {f=1; next} f' "$LOG_FILE")
   HIGHWAY=$(printf '%s\n' "$RUN_OUTPUT" | sed -n 's/.*Road Trip: \([^ ]*\) (.*/\1/p' | head -1)
 fi
 DURATION=$(( $(date +%s) - START_TIME ))
 
 TIMESTAMP=$(date +%s%N)
 TS=$(($(date +%s) * 1000))
-PAYLOAD=$(/usr/bin/node -e "
+PAYLOAD=$(RUN_OUTPUT="$RUN_OUTPUT" /usr/bin/node -e "
   const fs = require('fs');
   const logData = { state: 'road-trip', highway: '${HIGHWAY}', exit_code: $EXIT_CODE, duration_seconds: $DURATION, ts: $TS };
+  // A thread can succeed with states missing from it
+  const out = process.env.RUN_OUTPUT;
+  const failed = [...new Set([...out.matchAll(/^\[(\w+)\] (?:Capture|Post) error/gm)].map(m => m[1]))];
+  logData.states_posted = +(out.match(/^Posted: (\d+) states/m)?.[1] ?? 0);
+  logData.states_failed = failed.length;
+  logData.failed_states = failed.join(', ');
   if ($EXIT_CODE !== 0) {
     const raw = fs.readFileSync('$STDERR_FILE', 'utf8').trim();
     // Keep both ends: the message is at the top, ffmpeg's reason at the bottom.

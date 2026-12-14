@@ -1,0 +1,36 @@
+#!/bin/bash
+# Publishes the website's data to R2. Run from cron every few minutes.
+# Needs an rclone remote for the bucket; override with RCLONE_REMOTE=remote:bucket
+
+set -uo pipefail
+
+DIR="$(cd "$(dirname "$0")" && pwd)"
+REMOTE="${RCLONE_REMOTE:-r2classictraffic:classictraffic-data}"
+LOG_DIR="$DIR/cron"
+LOG_FILE="$LOG_DIR/web-data-$(date +%Y-%m-%d).log"
+OUT="$LOG_DIR/web-data"
+
+mkdir -p "$OUT"
+exec 9>"$LOG_DIR/web-data.lock"
+flock -n 9 || exit 0
+
+publish() {
+  /usr/bin/node "$DIR/scripts/export-web-data.js" "$OUT" || return 1
+  [ -f "$OUT/latest.json" ] || return 0
+  # Past days first, so latest.json never gets ahead of them
+  timeout 120 rclone copy "$OUT/days" "$REMOTE/days" --s3-no-check-bucket \
+    --header-upload "Cache-Control: public, max-age=300" || return 1
+  timeout 120 rclone copyto "$OUT/latest.json" "$REMOTE/latest.json" --s3-no-check-bucket \
+    --header-upload "Cache-Control: public, max-age=60"
+}
+
+START_TIME=$(date +%s)
+EXIT_CODE=0
+printf "=== %s ===\n" "$(date)" >> "$LOG_FILE"
+publish >> "$LOG_FILE" 2>&1 || EXIT_CODE=$?
+
+/usr/bin/node "$DIR/scripts/loki-event.js" classictraffic-web '{}' \
+  "{\"exit_code\": $EXIT_CODE, \"duration_seconds\": $(( $(date +%s) - START_TIME ))}" >> "$LOG_FILE" 2>&1
+
+find "$LOG_DIR" -name "web-data-*.log" -mtime +7 -delete 2>/dev/null || true
+exit $EXIT_CODE

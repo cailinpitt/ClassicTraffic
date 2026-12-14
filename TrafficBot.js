@@ -9,6 +9,7 @@ const argv = require('minimist')(process.argv.slice(2));
 const crypto = require('crypto');
 const { buildPost, cleanName } = require('./postText.js');
 const { applySunMode } = require('./sunMode.js');
+const { buildRecord, saveRecord } = require('./records.js');
 const { pipeline } = require('stream/promises');
 const Axios = require('axios');
 
@@ -1144,6 +1145,27 @@ class TrafficBot {
     const postUrl = `https://bsky.app/profile/${did}/post/${rkey}`;
     this.posted = true;
     console.log(`Posted video to Bluesky successfully: ${postUrl}`);
+
+    // The post is up, so a problem recording it mustn't fail the run
+    try {
+      saveRecord(buildRecord({
+        uri: result.uri,
+        cid: result.cid,
+        state: this.accountName,
+        camera: this.chosenCamera,
+        name: titleOverride || cleanName(this.accountName, this.chosenCamera.name),
+        text: postText,
+        blob,
+        startTime: this.startTime,
+        endTime: this.endTime,
+        sunEvent: this.sunEvent,
+        tags: argv.tag ? [String(argv.tag)] : [],
+        weatherStart: this.weatherStart,
+        weatherEnd: this.weatherEnd,
+      }));
+    } catch (err) {
+      console.error(`Could not record the post: ${err.message}`);
+    }
     return { uri: result.uri, cid: result.cid };
   }
 

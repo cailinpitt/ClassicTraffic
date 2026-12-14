@@ -2,6 +2,7 @@ const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
 const _ = require('lodash');
 const { exec } = require('child_process');
+const { addLocations, savedLocations } = require('../cameraLocations.js');
 
 
 const CAMERA_PAGES = [
@@ -102,6 +103,7 @@ class RhodeIslandBot extends TrafficBot {
       }
 
       console.log(`Found ${cameras.length} unique streaming cameras`);
+      await addLocations(cameras, () => savedLocations('rhodeisland'), c => c.name);
       return cameras;
     } catch (error) {
       console.error('Error fetching Rhode Island cameras:', error.message);

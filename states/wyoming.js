@@ -2,6 +2,7 @@ const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
 const Fs = require('fs-extra');
 const _ = require('lodash');
+const { addLocations, savedLocations } = require('../cameraLocations.js');
 
 const numImagesPerVideoOptions = [10, 15, 20];
 
@@ -89,6 +90,7 @@ class WyomingBot extends TrafficBot {
 
       const cameras = Array.from(locations.values());
       console.log(`Found ${cameras.length} cameras`);
+      await addLocations(cameras, () => savedLocations('wyoming'));
       return cameras;
     } catch (error) {
       console.error('Error fetching WYDOT cameras:', error.message);

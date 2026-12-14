@@ -3,6 +3,7 @@ const Axios = require('axios');
 const Fs = require('fs-extra');
 const _ = require('lodash');
 const { exec } = require('child_process');
+const { addLocations, get511Locations } = require('../cameraLocations.js');
 
 const numImagesPerVideoOptions = [15, 30, 45, 60, 75, 90];
 
@@ -109,6 +110,7 @@ class IowaBot extends TrafficBot {
       const videoCount = cameras.filter(c => c.hasVideo).length;
       const imageCount = cameras.filter(c => !c.hasVideo).length;
       console.log(`Found ${cameras.length} cameras (${videoCount} video, ${imageCount} image-only)`);
+      await addLocations(cameras, () => get511Locations('https://511ia.org'));
       return cameras;
     } catch (error) {
       console.error('Error fetching 511 Iowa cameras:', error.message);

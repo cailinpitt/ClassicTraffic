@@ -26,11 +26,18 @@ LOG_FILE="$LOG_DIR/$LOCK_KEY-$(date +%Y-%m-%d).log"
 
 mkdir -p "$LOG_DIR"
 
+# Runs that never start are reported separately, so they don't skew run panels
+report_skip() {
+  timeout 30 /usr/bin/node "$DIR/scripts/loki-event.js" classictraffic-skips \
+    "{\"state\":\"$LOCK_KEY\"}" "{\"state\":\"$LOCK_KEY\",\"reason\":\"$1\"}" 9>&- >> "$LOG_FILE" 2>&1 || true
+}
+
 # Prevent overlapping runs: if this bot is already running, skip this invocation
 LOCKFILE="$LOG_DIR/$LOCK_KEY.lock"
 exec 9>"$LOCKFILE"
 if ! flock -n 9; then
   echo "$(date): [$$] Bot $LOCK_KEY already running, skipping" >> "$LOG_FILE"
+  report_skip locked
   exit 0
 fi
 export RUN_ID="$$"
@@ -45,6 +52,7 @@ FLAG_EXIT=0
 timeout 10 /usr/bin/node "$DIR/scripts/check-flag.js" "$STATE" 2>/dev/null || FLAG_EXIT=$?
 if [ "$FLAG_EXIT" -eq 1 ]; then
   echo "$(date): Bot $STATE is disabled via feature flag, skipping" >> "$LOG_FILE"
+  report_skip disabled
   exit 0
 fi
 

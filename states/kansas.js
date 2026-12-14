@@ -2,6 +2,7 @@ const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
 const Fs = require('fs-extra');
 const _ = require('lodash');
+const { addLocations, get511Locations } = require('../cameraLocations.js');
 
 const numImagesPerVideoOptions = [15, 20, 30, 45];
 
@@ -110,6 +111,7 @@ class KansasBot extends TrafficBot {
       }
 
       console.log(`Found ${cameras.length} cameras`);
+      await addLocations(cameras, () => get511Locations('https://www.kandrive.gov'));
       return cameras;
     } catch (error) {
       console.error('Error fetching KanDrive cameras:', error.message);

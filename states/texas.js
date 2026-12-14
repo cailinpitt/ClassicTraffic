@@ -1,6 +1,7 @@
 const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
 const _ = require('lodash');
+const { addLocations } = require('../cameraLocations.js');
 
 
 const MAPLARGE_HOST = 'https://dtx-e-cdn.maplarge.com';
@@ -24,6 +25,20 @@ class TexasBot extends TrafficBot {
       timezone: 'America/Chicago',
       tzAbbrev: 'CT',
     });
+  }
+
+  /** @returns {Promise<Map<string, number[]>>} id -> [latitude, longitude] */
+  async fetchLocations() {
+    const query = { action: 'table/query', query: { table: { name: CAMERA_TABLE }, sqlselect: ['id', 'XY'], where: [], take: 10000, start: 0 } };
+    const { data } = await Axios.get(`${MAPLARGE_HOST}/Api/ProcessDirect`, {
+      params: { request: JSON.stringify(query) },
+      timeout: 30000,
+    });
+    const { id, XY } = data.data.data;
+    return new Map(id.flatMap((cameraId, i) => {
+      const point = /^POINT \((-?[\d.]+) (-?[\d.]+)\)$/.exec(XY[i]);
+      return point ? [[String(cameraId), [Number(point[2]), Number(point[1])]]] : [];
+    }));
   }
 
   async fetchCameras() {
@@ -81,6 +96,7 @@ class TexasBot extends TrafficBot {
     }
 
     console.log(`Total active cameras with video: ${cameras.length}`);
+    await addLocations(cameras, () => this.fetchLocations());
     return cameras;
   }
 }

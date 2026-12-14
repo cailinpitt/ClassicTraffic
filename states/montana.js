@@ -3,6 +3,7 @@ const Axios = require('axios');
 const Fs = require('fs-extra');
 
 const _ = require('lodash');
+const { addLocations, savedLocations } = require('../cameraLocations.js');
 
 const numImagesPerVideoOptions = [10, 15, 20];
 
@@ -72,6 +73,7 @@ class MontanaBot extends TrafficBot {
 
       const cameras = Array.from(cameraMap.values());
       console.log(`Fetched ${cameras.length} cameras from Montana`);
+      await addLocations(cameras, () => savedLocations('montana'), c => c.id.split('-').at(-2));
       return cameras;
     } catch (error) {
       console.error('Error fetching Montana cameras:', error.message);

@@ -37,6 +37,8 @@ PAYLOAD=$(/usr/bin/node -e "
   const out = require('fs').readFileSync('$OUTPUT_FILE', 'utf8');
   const started = [...out.matchAll(/^Started (\S+) (.+?) on /gm)].map(m => m[1] + ': ' + m[2]);
   const logData = { exit_code: $EXIT_CODE, duration_seconds: $DURATION, started: started.length, started_states: started.join(', '), ts: $TS };
+  // Lookups that failed without failing the run
+  logData.lookup_errors = [...out.matchAll(/cameras unavailable \(|^Zone \S+: /gm)].length;
   if ($EXIT_CODE !== 0) {
     const raw = out.trim();
     logData.error = raw.length > 2000 ? raw.slice(-2000) : raw;

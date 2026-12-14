@@ -186,6 +186,18 @@ node roadtrip/fetch-highway-routes.js I-22 I-68 I-82
 
 This fetches route geometry from OpenStreetMap, computes total mileage, determines the ordered list of states via Nominatim reverse geocoding, and writes the entry to `roadtrip/highways.json`. Re-run with a highway name to force a refresh.
 
+## Camera Locations
+
+`cameraLocations.js` fills in coordinates for sources whose camera lists don't have them. Montana, Wyoming and Rhode Island use `data/camera-locations.json`; rebuild it with `node scripts/build-camera-locations.js`. Montana uses only weather-station positions, while Wyoming and Rhode Island include estimates from place names, mile markers and cross streets, which can be a few miles off.
+
+## Post Records
+
+Each post is also appended to `cron/posts/YYYY-MM-DD.jsonl`, and `run-push-web-data.sh` publishes `latest.json` and `days/YYYY-MM-DD.json` to R2. Video and thumbnails still come from Bluesky. To turn publishing on:
+
+1. Create an R2 bucket named `classictraffic-data` with a public custom domain, and allow `GET` from the website's origin in the bucket's CORS policy.
+2. On the bot server, add an rclone remote named `r2classictraffic` with a token limited to that bucket.
+3. Run `./run-push-web-data.sh` once, then uncomment its line in `cron/crontab.txt`.
+
 ## Installation
 
 Create a `keys.js` file (gitignored):

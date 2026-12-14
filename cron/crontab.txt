@@ -86,4 +86,8 @@
 # Engagement repost every 6 hours.
 0 */6 * * * /home/cailin/Development/ClassicTraffic/run-meta.sh engagement-repost
 
+# Publish post records to R2 for the website. Uncomment once the bucket and the
+# rclone remote exist.
+# */5 * * * * /home/cailin/Development/ClassicTraffic/run-push-web-data.sh
+
 # CLASSICTRAFFIC-END

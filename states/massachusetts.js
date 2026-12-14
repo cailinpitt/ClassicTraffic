@@ -1,5 +1,6 @@
 const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
+const { addLocations, get511Locations } = require('../cameraLocations.js');
 
 const durationOptions = [60, 90, 120, 180, 240, 480, 960];
 const CAMERAS_PER_PAGE = 25;
@@ -151,6 +152,7 @@ class MassachusettsBot extends TrafficBot {
         });
 
       console.log(`${cameras.length} cameras with HLS streams on this page`);
+      await addLocations(cameras, () => get511Locations('https://mass511.com'), c => c.id.split('/')[1]);
       return cameras;
     } catch (error) {
       console.error('Error fetching Massachusetts cameras:', error.message);

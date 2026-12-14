@@ -57,7 +57,8 @@ init_log_file "${LOCK_PREFIX}-schedule"
 log "Looking up home games for team $TEAM_ID (tz $TZ_NAME)"
 
 # Outputs GAME_TIMES="HH:MM HH:MM ..." (empty if no home games today)
-eval "$(/usr/bin/node "$DIR/scripts/mlb-game-times.js" "$TEAM_ID" "$TZ_NAME")"
+GAMES=$(/usr/bin/node "$DIR/scripts/mlb-game-times.js" "$TEAM_ID" "$TZ_NAME")
+eval "$GAMES"
 
 if [[ -z "${GAME_TIMES:-}" ]]; then
   log "No home games today — nothing to schedule"

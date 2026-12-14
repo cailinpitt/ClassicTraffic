@@ -2,6 +2,7 @@ const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
 const Fs = require('fs-extra');
 const _ = require('lodash');
+const { addLocations, get511Locations } = require('../cameraLocations.js');
 
 const numImagesPerVideoOptions = [10, 15, 20];
 const CAMERAS_PER_PAGE = 25;
@@ -89,6 +90,7 @@ class NebraskaBot extends TrafficBot {
         }));
 
       console.log(`${cameras.length} cameras with images on this page`);
+      await addLocations(cameras, () => get511Locations('https://www.511.nebraska.gov'), c => c.id.split('/')[1]);
       return cameras;
     } catch (error) {
       console.error('Error fetching Nebraska cameras:', error.message);

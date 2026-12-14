@@ -55,6 +55,8 @@ PAYLOAD=$(/usr/bin/node -e "
     script: '$SCRIPT', exit_code: $EXIT_CODE, duration_seconds: $DURATION,
     reposted: repostedStates.length, reposted_states: repostedStates.join(', '), ts: $TS,
   };
+  // Accounts whose feed couldn't be read; the run still exits 0
+  logData.fetch_failed = [...out.matchAll(/^\[\S+\] fetch failed/gm)].length;
   if ($EXIT_CODE !== 0) {
     const raw = out.trim();
     logData.error = raw.length > 2000 ? raw.slice(-2000) : raw;
