@@ -10,8 +10,10 @@ const numImagesPerVideoOptions = [10, 15, 20];
 const JANE_BYRNE_CAMERA = {
   id: 'jane-byrne',
   name: 'Jane Byrne Interchange (I-90/94/290)',
-  url: 'https://media.travelmidwest.com:8443/GTIS/IK-0L.stream_GTIS/playlist.m3u8',
-  hasVideo: true,
+  // Live stream, used when it's up; otherwise the HD stills below
+  liveUrl: 'https://media.travelmidwest.com:8443/GTIS/IK-0L.stream_GTIS/playlist.m3u8',
+  url: 'https://cctv.travelmidwest.com/snapshots/IL-IDOTD1_1_Cook__I-290_4187371_-8765100_1_NONE.jpg',
+  hasVideo: false,
   latitude: 41.8799,
   longitude: -87.6545,
 };
@@ -133,7 +135,7 @@ class IllinoisBot extends TrafficBot {
 
   shouldAbort() {
     if (this.uniqueImageCount === 1) {
-      console.log(`Camera ${this.chosenCamera.id}: ${this.chosenCamera.name} is frozen. Exiting`);
+      console.error(`Camera ${this.chosenCamera.id}: ${this.chosenCamera.name} is frozen. Exiting`);
       return true;
     }
     return false;
@@ -365,6 +367,15 @@ class IllinoisBot extends TrafficBot {
         console.error('Could not select a camera');
         process.exitCode = 1;
         return;
+      }
+
+      if (this.chosenCamera.liveUrl) {
+        try {
+          await Axios.get(this.chosenCamera.liveUrl, { timeout: 10000 });
+          this.chosenCamera = { ...this.chosenCamera, url: this.chosenCamera.liveUrl, hasVideo: true };
+        } catch (err) {
+          console.log(`Live stream unavailable (${err.message}), using stills`);
+        }
       }
 
       this.saveRecentCameraId(this.chosenCamera.id);

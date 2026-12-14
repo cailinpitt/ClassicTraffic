@@ -66,7 +66,7 @@
 # Road trip thread every 2 hours; picks stalest highway when no --highway given.
 0 */2 * * * /home/cailin/Development/ClassicTraffic/run-road-trip.sh
 
-# Daily 5pm Jane Byrne Interchange capture (uses illinois bot with override).
+# Daily 5pm Jane Byrne Interchange timelapse (uses illinois bot with override).
 0 17  * * * /home/cailin/Development/ClassicTraffic/run-bot.sh illinois --lock-key illinois-janebyrne --id jane-byrne
 
 # Schedule today's skydeck sunrise/sunset captures via `at` (runs at midnight).

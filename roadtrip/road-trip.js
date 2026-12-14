@@ -13,20 +13,22 @@ const highways = require('./highways.json');
 const { generateRoadTripMap } = require('./generate-road-trip-map.js');
 
 // Decide whether to capture a camera as a video stream or as a sequence of
-// still images — the road trip can't call each state's bespoke run(), so it
-// replicates that decision here, per camera, exactly as the standalone bots do:
-//   - Image-only states use the base run() and never set camera.hasVideo, so
-//     their snapshot URLs must be captured as stills (recording a still URL as
-//     video yields a data-only .ts and silently breaks the whole trip).
-//   - Video-capable states override run(). Hybrid states (e.g. Nevada) set
-//     camera.hasVideo per camera; pure-video states (e.g. Mississippi) always
-//     stream and leave hasVideo unset.
+// still images. The road trip can't call each state's bespoke run(), so it
+// replicates that decision here, per camera:
+//   - camera.hasVideo wins when set. States with a mix of streams and snapshots
+//     must set it (several of them, like Florida, use the base run()).
+//   - Otherwise the state is all one kind: states that override run() stream,
+//     states on the base run() serve stills.
 function shouldCaptureVideo(bot, camera) {
-  const videoCapable = bot.run !== TrafficBot.prototype.run;
-  if (!videoCapable) return false;
   if (typeof camera.hasVideo === 'boolean') return camera.hasVideo;
-  return true;
+  return bot.run !== TrafficBot.prototype.run;
 }
+
+// An image timelapse needs a few frames to move. States that can't deliver them
+// within MAX_IMAGE_SPAN_MS (15-minute snapshots) sit the trip out.
+const MIN_IMAGE_FRAMES = 4;
+const MAX_IMAGE_FRAMES = 20;
+const MAX_IMAGE_SPAN_MS = 15 * 60 * 1000;
 
 const STATE_FILE = Path.join(__dirname, '..', 'cron', 'roadtrip-state.json');
 const RECENT_CAMERAS_PER_STATE = 5;
@@ -143,7 +145,15 @@ async function captureState(stateName, BotClass, highway, duration, excludeIds) 
 
   if (!useVideo) {
     const delayMs = bot.delayBetweenImageFetches;
-    const imageCount = Math.max(1, Math.min(20, Math.floor((duration * 1000) / delayMs)));
+    if ((MIN_IMAGE_FRAMES - 1) * delayMs > MAX_IMAGE_SPAN_MS) {
+      console.log(`[${stateName}] Images refresh too slowly for a road trip, skipping`);
+      bot.cleanup();
+      activeBots.delete(bot);
+      return null;
+    }
+    const imageCount = Math.max(MIN_IMAGE_FRAMES, Math.min(MAX_IMAGE_FRAMES, Math.floor((duration * 1000) / delayMs)));
+    // Slow the playback of short sequences so they last about 4 seconds
+    bot.framerate = Math.min(bot.framerate, Math.max(1, Math.round(imageCount / 4)));
     console.log(`[${stateName}] Capturing ${imageCount} images (${delayMs / 1000}s interval) from ${camera.name}...`);
     for (let i = 0; i < imageCount; i++) {
       await bot.downloadImage(i);
@@ -312,7 +322,7 @@ async function main() {
   }
 
   if (captured.length < 2) {
-    console.log(`\nOnly ${captured.length} state(s) captured — not enough for a thread`);
+    console.error(`Only ${captured.length} state(s) captured — not enough for a thread`);
     captured.forEach(c => { c.bot.cleanup(); activeBots.delete(c.bot); });
     process.exitCode = 1;
     return;

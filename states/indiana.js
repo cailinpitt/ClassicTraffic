@@ -3,7 +3,7 @@ const Axios = require('axios');
 const Fs = require('fs-extra');
 const _ = require('lodash');
 
-const numImagesPerVideoOptions = [10, 15, 20];
+const numImagesPerVideoOptions = [8, 10, 12];
 
 class IndianaBot extends TrafficBot {
   constructor() {
@@ -11,8 +11,10 @@ class IndianaBot extends TrafficBot {
       accountName: 'indiana',
       timezone: 'America/Indiana/Indianapolis',
       tzAbbrev: 'ET',
-      framerate: 5,
-      delayBetweenImageFetches: 60000,
+      framerate: 4,
+      // INDOT snapshots refresh every 5-10 minutes; polling faster made working
+      // cameras look frozen.
+      delayBetweenImageFetches: 300000,
     });
   }
 

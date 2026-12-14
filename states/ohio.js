@@ -55,6 +55,7 @@ class OhioBot extends TrafficBot {
               id: `${marker.Id}-${index}`,
               name: marker.Description,
               url: camera.LargeURL,
+              hasVideo: false,
               location: marker.Location,
               latitude: marker.Latitude,
               longitude: marker.Longitude

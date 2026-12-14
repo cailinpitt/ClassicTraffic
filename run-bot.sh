@@ -71,7 +71,8 @@ PAYLOAD=$(/usr/bin/node -e "
   const logData = { state: '$LOCK_KEY', exit_code: $EXIT_CODE, duration_seconds: $DURATION, ts: $TS };
   if ($EXIT_CODE !== 0) {
     const raw = fs.readFileSync('$STDERR_FILE', 'utf8').trim();
-    logData.error = raw.length > 2000 ? raw.slice(0, 2000) + '...' : raw;
+    // Keep both ends: the message is at the top, ffmpeg's reason at the bottom.
+    logData.error = raw.length > 2000 ? raw.slice(0, 700) + ' ... ' + raw.slice(-1300) : raw;
   }
   console.log(JSON.stringify({
     streams: [{

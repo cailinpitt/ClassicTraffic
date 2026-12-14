@@ -50,6 +50,7 @@ class CaliforniaBot extends TrafficBot {
             name: loc.locationName,
             url: cam.imageData?.static?.currentImageURL,
             streamingUrl: cam.imageData?.streamingVideoURL || '',
+            hasVideo: !!cam.imageData?.streamingVideoURL,
             latitude: parseFloat(loc.latitude) || 0,
             longitude: parseFloat(loc.longitude) || 0,
           };

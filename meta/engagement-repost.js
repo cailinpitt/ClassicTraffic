@@ -46,6 +46,8 @@ async function getRecentPosts(agent, handle, sinceMs) {
       const post = item.post;
       const createdAt = new Date(post.record.createdAt).getTime();
       if (createdAt < sinceMs) return posts;
+      // Skip the pinned explainer (meta/setup-profiles.js): it isn't a camera post
+      if (post.record.text?.startsWith('📷 ')) continue;
       posts.push(post);
     }
     cursor = res.data.cursor;

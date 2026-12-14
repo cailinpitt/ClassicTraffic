@@ -123,7 +123,6 @@ class MontanaBot extends TrafficBot {
 
         console.log(`Downloading: ${imageUrl}`);
 
-        const writer = Fs.createWriteStream(path);
         const imageResponse = await Axios({
           url: imageUrl,
           method: 'GET',
@@ -131,23 +130,12 @@ class MontanaBot extends TrafficBot {
           timeout: 20000,
         });
 
-        return await new Promise((resolve, reject) => {
-          imageResponse.data.pipe(writer);
-          writer.on('finish', () => {
-            setTimeout(() => {
-              try {
-                const isUnique = this.checkAndStoreImage(path, index);
-                if (isUnique) {
-                  console.log(`Downloaded image ${index + 1}`);
-                }
-                resolve(isUnique);
-              } catch (err) {
-                reject(err);
-              }
-            }, 100);
-          });
-          writer.on('error', reject);
-        });
+        await this.saveImageStream(imageResponse.data, path);
+        const isUnique = this.checkAndStoreImage(path, index);
+        if (isUnique) {
+          console.log(`Downloaded image ${index + 1}`);
+        }
+        return isUnique;
       } catch (error) {
         console.log(`Error downloading image ${index} (attempt ${attempt}/${retries}): ${error.message}`);
         if (Fs.existsSync(path)) {

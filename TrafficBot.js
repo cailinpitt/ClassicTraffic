@@ -8,6 +8,7 @@ const { exec } = require('child_process');
 const { AtpAgent } = require('@atproto/api');
 const argv = require('minimist')(process.argv.slice(2));
 const crypto = require('crypto');
+const { pipeline } = require('stream/promises');
 const Axios = require('axios');
 
 // ffmpeg's -t caps stream time, not wall-clock, so a stalled source blocks
@@ -15,6 +16,18 @@ const Axios = require('axios');
 // `timeout` is an independent process, so it fires in either case.
 const CREATE_VIDEO_TIMEOUT_S = 900;
 const guard = (secs, cmd) => `timeout -k 10 ${Math.ceil(secs)} ${cmd}`;
+
+// Image timelapses are downscaled to this width: full-resolution sources blew
+// past both the encode timeout and Bluesky's 300MB upload limit.
+const MAX_TIMELAPSE_WIDTH = 1280;
+
+// exec's own error.message is the command plus all of ffmpeg's output, which
+// pushes the actual reason past what run telemetry keeps. Lead with the reason.
+const ffmpegError = (label, error, stderr) => new Error([
+  `ffmpeg ${label} failed (exit ${error.code ?? error.signal})`,
+  ...(stderr || '').trim().split('\n').slice(-8),
+  `Command: ${error.cmd}`,
+].join('\n'));
 
 // Disk-backed cache for reverse-geocode lookups. Traffic cameras sit at fixed
 // coordinates, so the routes near a location never change — we only ever need
@@ -165,8 +178,6 @@ class TrafficBot {
 
     for (let attempt = 1; attempt <= retries; attempt++) {
       try {
-        const writer = Fs.createWriteStream(path);
-
         const response = await Axios({
           url: this.getImageUrl(),
           method: 'GET',
@@ -175,20 +186,8 @@ class TrafficBot {
           headers: this.getImageHeaders(),
         });
 
-        return await new Promise((resolve, reject) => {
-          response.data.pipe(writer);
-          writer.on('finish', () => {
-            setTimeout(() => {
-              try {
-                const isUnique = this.checkAndStoreImage(path, index);
-                resolve(isUnique);
-              } catch (err) {
-                reject(err);
-              }
-            }, 100);
-          });
-          writer.on('error', reject);
-        });
+        await this.saveImageStream(response.data, path);
+        return this.checkAndStoreImage(path, index);
       } catch (error) {
         console.log(`Error downloading image ${index} (attempt ${attempt}/${retries}): ${error.message}`);
         if (Fs.existsSync(path)) Fs.removeSync(path);
@@ -196,6 +195,16 @@ class TrafficBot {
         await this.sleep(1000 * Math.pow(2, attempt - 1));
       }
     }
+  }
+
+  /**
+   * Write a downloading image to disk. A plain pipe() never settles when the
+   * connection drops mid-body, so Node ran out of work and exited 0.
+   * @param {import('stream').Readable} stream - response body
+   * @param {string} path - destination file
+   */
+  async saveImageStream(stream, path) {
+    await pipeline(stream, Fs.createWriteStream(path), { signal: AbortSignal.timeout(30000) });
   }
 
   /**
@@ -290,24 +299,24 @@ class TrafficBot {
 
     const tempPath = `${this.assetDirectory}raw.ts`;
     const streamUrl = await this.getVideoUrl();
-    const captureCmd = guard(duration + 60, `ffmpeg -y ${this.getCaptureFlags()} -t ${duration} -i "${streamUrl}" -map 0:v:0 -c copy "${tempPath}"`);
+    const captureCmd = guard(duration + 60, `ffmpeg -hide_banner -nostats -y ${this.getCaptureFlags()} -t ${duration} -i "${streamUrl}" -map 0:v:0 -c copy "${tempPath}"`);
 
     await new Promise((resolve, reject) => {
       exec(captureCmd, { timeout: (duration + 60) * 1000 }, (error, _stdout, stderr) => {
         // ffmpeg often exits non-zero on partial HLS captures even when output is usable,
         // so we accept any capture above 500KB. Below that, surface the real error.
         if (Fs.existsSync(tempPath) && Fs.statSync(tempPath).size > 500 * 1024) return resolve();
-        if (error) return reject(new Error(`ffmpeg capture failed: ${error.message}${stderr ? `\n${stderr.trim().split('\n').slice(-5).join('\n')}` : ''}`));
+        if (error) return reject(ffmpegError('capture', error, stderr));
         reject(new Error(`ffmpeg capture produced no usable output (tempPath missing or <500KB)`));
       });
     });
 
     const encodeFlags = this.getEncodeFlags();
-    const encodeCmd = guard(this.getEncodeTimeout(duration) / 1000, `ffmpeg -y -i "${tempPath}" -c:v libx264 -preset ultrafast -crf 28 -maxrate 10M -bufsize 20M -pix_fmt yuv420p${encodeFlags ? ' ' + encodeFlags : ''} -vf "setpts=${this.getSetpts(duration)}*PTS" -an "${this.pathToVideo}"`);
+    const encodeCmd = guard(this.getEncodeTimeout(duration) / 1000, `ffmpeg -hide_banner -nostats -y -i "${tempPath}" -c:v libx264 -preset ultrafast -crf 28 -maxrate 10M -bufsize 20M -pix_fmt yuv420p${encodeFlags ? ' ' + encodeFlags : ''} -vf "setpts=${this.getSetpts(duration)}*PTS" -an "${this.pathToVideo}"`);
 
     await new Promise((resolve, reject) => {
       exec(encodeCmd, { timeout: this.getEncodeTimeout(duration) }, (error, _stdout, stderr) => {
-        if (error) return reject(new Error(`ffmpeg encode failed: ${error.message}${stderr ? `\n${stderr.trim().split('\n').slice(-5).join('\n')}` : ''}`));
+        if (error) return reject(ffmpegError('encode', error, stderr));
         resolve();
       });
     });
@@ -344,7 +353,7 @@ class TrafficBot {
       const reason = this.consecutiveDuplicates >= 3
         ? `${this.consecutiveDuplicates} consecutive duplicates`
         : 'only 1 unique image';
-      console.log(`Camera ${this.chosenCamera?.id}: ${this.chosenCamera?.name} appears frozen (${reason}). Exiting`);
+      console.error(`Camera ${this.chosenCamera?.id}: ${this.chosenCamera?.name} appears frozen (${reason}). Exiting`);
       return true;
     }
     return false;
@@ -388,6 +397,18 @@ class TrafficBot {
     };
     process.on('SIGTERM', () => shutdown('SIGTERM'));
     process.on('SIGINT', () => shutdown('SIGINT'));
+
+    // Many paths give up without setting an exit code, which telemetry counted
+    // as a post. Any run that was meant to post and didn't is a failure.
+    this.posted = false;
+    if (!argv.list && !argv['dry-run']) {
+      process.on('exit', () => {
+        if (!this.posted && !process.exitCode) {
+          console.error('Run ended without posting');
+          process.exitCode = 1;
+        }
+      });
+    }
 
     await this.run();
   }
@@ -503,7 +524,7 @@ class TrafficBot {
       // "STREAM NOT AVAILABLE" JPEG). Give up on it now rather than polling
       // a frozen image for several minutes.
       if (i === 0 && !wasUnique) {
-        console.log(`${prefix}Camera ${this.chosenCamera?.id} returned no usable first image`);
+        console.error(`${prefix}Camera ${this.chosenCamera?.id} returned no usable first image`);
         return true;
       }
       if (wasUnique) {
@@ -591,11 +612,11 @@ class TrafficBot {
       Fs.renameSync(oldPath, newPath);
     });
 
-    const cmd = guard(CREATE_VIDEO_TIMEOUT_S, `ffmpeg -y -framerate ${this.framerate} -i ${this.assetDirectory}seq-%d.jpg -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -preset fast -crf 23 -pix_fmt yuv420p ${this.pathToVideo}`);
+    const cmd = guard(CREATE_VIDEO_TIMEOUT_S, `ffmpeg -hide_banner -nostats -y -framerate ${this.framerate} -i ${this.assetDirectory}seq-%d.jpg -vf "scale='trunc(min(${MAX_TIMELAPSE_WIDTH},iw)/2)*2':-2" -c:v libx264 -preset fast -crf 23 -pix_fmt yuv420p ${this.pathToVideo}`);
 
     await new Promise((resolve, reject) => {
       exec(cmd, { timeout: CREATE_VIDEO_TIMEOUT_S * 1000 }, (error, _stdout, stderr) => {
-        if (error) return reject(new Error(`ffmpeg createVideo failed: ${error.message}${stderr ? `\n${stderr.trim().split('\n').slice(-5).join('\n')}` : ''}`));
+        if (error) return reject(ffmpegError('createVideo', error, stderr));
         resolve();
       });
     });
@@ -881,9 +902,9 @@ class TrafficBot {
     uploadUrl.searchParams.append('did', this.agent.session.did);
     uploadUrl.searchParams.append('name', 'camera.mp4');
 
-    let uploadResponse;
+    let jobStatus;
     for (let attempt = 1; attempt <= 3; attempt++) {
-      uploadResponse = await fetch(uploadUrl.toString(), {
+      const uploadResponse = await fetch(uploadUrl.toString(), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -892,8 +913,23 @@ class TrafficBot {
         },
         body: videoBuffer,
       });
-      if (uploadResponse.ok) break;
+      if (uploadResponse.ok) {
+        jobStatus = await uploadResponse.json();
+        break;
+      }
       const errBody = await uploadResponse.json().catch(() => ({}));
+      if (errBody.error === 'already_exists' && errBody.jobId) {
+        // After a failed attempt, this means that attempt did reach the server:
+        // carry on with its job. On the first attempt, these exact bytes were
+        // uploaded by an earlier run, which in practice is a camera serving the
+        // same placeholder clip, so don't post it again.
+        if (attempt > 1) {
+          console.log(`Video already uploaded, reusing job ${errBody.jobId}`);
+          jobStatus = errBody;
+          break;
+        }
+        throw new Error(`Video upload rejected: identical to an earlier upload (job ${errBody.jobId}), likely a placeholder clip`);
+      }
       if (attempt < 3) {
         console.log(`Upload attempt ${attempt} failed (${uploadResponse.status}), retrying...`);
         await this.sleep(1000 * attempt);
@@ -904,8 +940,6 @@ class TrafficBot {
 
     const uploadElapsed = ((Date.now() - uploadStart) / 1000).toFixed(1);
     console.log(`Upload complete in ${uploadElapsed}s`);
-
-    const jobStatus = await uploadResponse.json();
 
     let blob = jobStatus.blob;
     const videoServiceAgent = new AtpAgent({ service: keys.videoService });
@@ -1055,6 +1089,7 @@ class TrafficBot {
     const rkey = result.uri.split('/').pop();
     const did = result.uri.split('/')[2];
     const postUrl = `https://bsky.app/profile/${did}/post/${rkey}`;
+    this.posted = true;
     console.log(`Posted video to Bluesky successfully: ${postUrl}`);
     return { uri: result.uri, cid: result.cid };
   }
