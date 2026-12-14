@@ -8,6 +8,7 @@ const { exec } = require('child_process');
 const { AtpAgent } = require('@atproto/api');
 const argv = require('minimist')(process.argv.slice(2));
 const crypto = require('crypto');
+const { buildPost, cleanName } = require('./postText.js');
 const { pipeline } = require('stream/promises');
 const Axios = require('axios');
 
@@ -838,7 +839,7 @@ class TrafficBot {
    */
   buildAltText(weatherStart, weatherEnd) {
     const type = this.is24HourTimelapse ? '24-hour traffic camera timelapse' : 'Traffic camera footage';
-    let text = `${type} of ${this.chosenCamera.name}`;
+    let text = `${type} of ${cleanName(this.accountName, this.chosenCamera.name)}`;
     if (this.startTime && this.endTime) {
       const formatTime = (date) => date.toLocaleTimeString('en-US', {
         hour: 'numeric', minute: '2-digit', hour12: true, timeZone: this.timezone,
@@ -1004,60 +1005,20 @@ class TrafficBot {
     const timeRange = `${formatTime(this.startTime)} - ${formatTime(this.endTime)} ${this.tzAbbrev}`;
     const speedSuffix = this.videoSpeedFactor ? ` (${this.videoSpeedFactor}x speed)` : '';
     const eventPrefix = this.sunEvent === 'sunrise' ? 'Sunrise: ' : this.sunEvent === 'sunset' ? 'Sunset: ' : '';
-    const clockEmoji = this.sunEvent === 'sunrise' ? '🌅' : this.sunEvent === 'sunset' ? '🌇' : '🕒';
     const timeLabel = this.is24HourTimelapse ? `24-Hour Timelapse: ${timeRange}${speedSuffix}` : `${eventPrefix}${timeRange}${speedSuffix}`;
 
-    let postText;
-    let facets = [];
-
-    let weatherLine = '';
-    if (this.weatherStart) {
-      const start = this.weatherStart;
-      const end = this.weatherEnd;
-      const tempChanged = end && Math.abs(end.tempF - start.tempF) >= 3;
-      const descChanged = end && end.description !== start.description;
-      if (tempChanged || descChanged) {
-        const tempStr = `${Math.round(start.tempF)}→${Math.round(end.tempF)}°F`;
-        const descStr = descChanged ? `${start.description}→${end.description}` : start.description;
-        weatherLine = `\n🌡️ ${tempStr} | ${descStr}`;
-      } else {
-        weatherLine = `\n🌡️ ${Math.round(start.tempF)}°F | ${start.description}`;
-      }
-    }
-
-    const noteLine = argv.note ? `\n${argv.note}` : '';
-
-    if (hasCoordinates) {
-      const lat = this.chosenCamera.latitude.toFixed(6);
-      const lon = this.chosenCamera.longitude.toFixed(6);
-      const googleMapsUrl = `https://www.google.com/maps?q=${lat},${lon}`;
-      const coordinates = `${lat},${lon}`;
-
-      let postTitle = titleOverride || this.chosenCamera.name;
-
-      postText = `${postTitle}${noteLine}\n${clockEmoji} ${timeLabel}${weatherLine}\n\n📍: ${coordinates}`;
-
-      const byteStart = Buffer.from(`${postTitle}${noteLine}\n${clockEmoji} ${timeLabel}${weatherLine}\n\n📍: `).length;
-      const byteEnd = byteStart + Buffer.from(coordinates).length;
-
-      facets = [
-        {
-          index: {
-            byteStart: byteStart,
-            byteEnd: byteEnd,
-          },
-          features: [
-            {
-              $type: 'app.bsky.richtext.facet#link',
-              uri: googleMapsUrl,
-            },
-          ],
-        },
-      ];
-    } else {
-      const noCoordTitle = titleOverride || this.chosenCamera.name;
-      postText = `${noCoordTitle}${noteLine}\n${clockEmoji} ${timeLabel}${weatherLine}`;
-    }
+    const startHour = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: this.timezone }).format(this.startTime));
+    const { text: postText, facets } = buildPost({
+      accountName: this.accountName,
+      camera: this.chosenCamera,
+      title: titleOverride,
+      note: argv.note,
+      timeLabel,
+      sunEvent: this.sunEvent,
+      weatherStart: this.weatherStart,
+      weatherEnd: this.weatherEnd,
+      night: startHour < 7 || startHour >= 18,
+    });
 
     const altText = this.buildAltText(this.weatherStart, this.weatherEnd);
 

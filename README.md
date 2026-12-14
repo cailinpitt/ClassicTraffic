@@ -188,6 +188,8 @@ Bots are normally invoked by `run-bot.sh`, which adds file locking (prevents ove
 
 ```
 TrafficBot.js             # Base class: image loop, deduplication, video encoding, Bluesky posting
+postText.js               # Post text: camera name cleanup, nearest town, weather, hashtags
+data/us-places.json       # US Census 2024 place names and coordinates (public domain)
 states/                   # One file per state, extends TrafficBot
 meta/                     # Scripts for the @classictraffic umbrella account
 roadtrip/                 # Road trip thread logic
