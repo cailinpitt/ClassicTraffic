@@ -9,17 +9,11 @@
 const argv = require('minimist')(process.argv.slice(2));
 const { AtpAgent, RichText } = require('@atproto/api');
 const keys = require('../keys.js');
+const { STATE_NAMES } = require('../postText.js');
 
 const STARTER_PACK = 'https://bsky.app/starter-pack/classictraffic.bsky.social';
 const ROAD_TRIPS = '@roadtriptrafficcam.bsky.social';
 const UMBRELLA = '@classictraffic.bsky.social';
-
-const DISPLAY_NAMES = {
-  newhampshire: 'New Hampshire', newjersey: 'New Jersey', newmexico: 'New Mexico', newyork: 'New York',
-  northcarolina: 'North Carolina', northdakota: 'North Dakota', rhodeisland: 'Rhode Island',
-  southcarolina: 'South Carolina', southdakota: 'South Dakota', westvirginia: 'West Virginia',
-};
-const displayName = key => DISPLAY_NAMES[key] || key[0].toUpperCase() + key.slice(1);
 
 function copyFor(key) {
   // The umbrella account's bio is hand-written; only give it a pinned post.
@@ -35,7 +29,7 @@ function copyFor(key) {
       pin: `📷 Each thread here follows one highway across the country, with a live look from a traffic camera in each state along the way.\n\nFollow every state: ${STARTER_PACK}`,
     };
   }
-  const state = displayName(key);
+  const state = STATE_NAMES[key];
   return {
     bio: `Automated clips from ${state} traffic cameras. Unofficial.\nAll 50 states: ${STARTER_PACK}\nRoad trips: ${ROAD_TRIPS}`,
     pin: `📷 Automated clips from ${state} traffic cameras. Each post has the camera, time, weather and usually a map link.\n\nFollow every state: ${STARTER_PACK}\nHighway road trips: ${ROAD_TRIPS}`,

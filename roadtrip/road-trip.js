@@ -11,6 +11,7 @@ const keys = require('../keys.js');
 const TrafficBot = require('../TrafficBot.js');
 const highways = require('./highways.json');
 const { generateRoadTripMap } = require('./generate-road-trip-map.js');
+const { STATE_NAMES } = require('../postText.js');
 
 // Decide whether to capture a camera as a video stream or as a sequence of
 // still images. The road trip can't call each state's bespoke run(), so it
@@ -33,23 +34,6 @@ const MAX_IMAGE_SPAN_MS = 15 * 60 * 1000;
 const STATE_FILE = Path.join(__dirname, '..', 'cron', 'roadtrip-state.json');
 const RECENT_CAMERAS_PER_STATE = 5;
 const CAPTURE_CONCURRENCY = 6;
-
-// Display names for states where the account name differs from title case
-const STATE_DISPLAY_NAMES = {
-  northcarolina: 'North Carolina',
-  southcarolina: 'South Carolina',
-  westvirginia: 'West Virginia',
-  newjersey: 'New Jersey',
-  newyork: 'New York',
-  newmexico: 'New Mexico',
-  newhampshire: 'New Hampshire',
-  rhodeisland: 'Rhode Island',
-};
-
-function getDisplayName(accountName) {
-  return STATE_DISPLAY_NAMES[accountName] ||
-    accountName.charAt(0).toUpperCase() + accountName.slice(1);
-}
 
 const DURATION_OPTIONS = [60, 90, 120, 180, 240, 360];
 
@@ -198,7 +182,7 @@ async function captureState(stateName, BotClass, highway, duration, excludeIds) 
     }
   }
 
-  return { bot, titleOverride: `${highway} through ${getDisplayName(stateName)} 🛣️` };
+  return { bot, titleOverride: `${highway} through ${STATE_NAMES[stateName]} 🛣️` };
 }
 
 // Bots registered here will be cleaned up if the process is killed mid-run
@@ -334,7 +318,7 @@ async function main() {
   // Build weather summary by grouping consecutive states with the same condition
   const weatherParts = [];
   const weatherStates = captured.map(c => ({
-    displayName: getDisplayName(c.stateName),
+    displayName: STATE_NAMES[c.stateName],
     description: c.bot.weatherStart?.description || null,
   })).filter(w => w.description);
 
