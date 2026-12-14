@@ -1,10 +1,8 @@
 const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
 const _ = require('lodash');
-const argv = require('minimist')(process.argv.slice(2));
 
 const numImagesPerVideoOptions = [150, 300, 450, 600, 750, 900];
-const videoDurationOptions = [60, 90, 120, 180, 240, 360, 480, 960];
 
 const KITTY_BREW_CAMERA = {
   id: 'kitty-brew',
@@ -71,68 +69,6 @@ class OhioBot extends TrafficBot {
       console.error('Error fetching cameras:', error.message);
       return [];
     }
-  }
-
-  async run() {
-    this.cleanupStaleAssets();
-
-    if (argv.list) {
-      try {
-        await this.listCameras();
-      } catch (error) {
-        console.error(error);
-        process.exitCode = 1;
-      }
-      return;
-    }
-
-    // If a specific video camera is requested, handle it directly
-    if (!_.isUndefined(argv.id)) {
-      const cameras = await this.fetchCameras();
-      const cam = _.find(cameras, c => c.id == argv.id);
-      if (cam?.hasVideo) {
-        const runStart = Date.now();
-        try {
-          const keys = require('../keys.js');
-          const account = keys.accounts[this.accountName];
-          if (!account) throw new Error(`Account '${this.accountName}' not found in keys.js`);
-          const { AtpAgent } = require('@atproto/api');
-          this.agent = new AtpAgent({ service: keys.service });
-          await this.agent.login({ identifier: account.identifier, password: account.password });
-          if (!this.agent.session?.did) { process.exitCode = 1; return; }
-
-          console.log(`Logged in as @${account.identifier}`);
-          this.chosenCamera = cam;
-          this.saveRecentCameraId(cam.id);
-          console.log(`ID ${cam.id}: ${cam.name} (video)`);
-          this.ensureAssetDir();
-          this.startTime = new Date();
-          const duration = argv.duration ? parseInt(argv.duration) : _.sample(videoDurationOptions);
-          await this.captureVideoWithRetries(cameras, duration);
-          this.endTime = new Date();
-
-          if (argv['dry-run']) {
-            console.log('Dry run - skipping post to Bluesky');
-          } else {
-            await this.postToBluesky();
-          }
-        } catch (error) {
-          console.error(error);
-          process.exitCode = 1;
-        } finally {
-          this.cleanup();
-          const elapsedMs = Date.now() - runStart;
-          const elapsedMin = Math.floor(elapsedMs / 60000);
-          const elapsedSec = Math.round((elapsedMs % 60000) / 1000);
-          const elapsedStr = elapsedMin > 0 ? `${elapsedMin}m ${elapsedSec}s` : `${elapsedSec}s`;
-          console.log(`Done in ${elapsedStr}`);
-        }
-        return;
-      }
-    }
-
-    // Default: use base class run() for image cameras
-    return super.run();
   }
 }
 

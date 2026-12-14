@@ -1,10 +1,8 @@
 const TrafficBot = require('../TrafficBot.js');
 const { matchPicks } = require('../sunMode.js');
 const Axios = require('axios');
-const Fs = require('fs-extra');
 const _ = require('lodash');
 const { exec } = require('child_process');
-const argv = require('minimist')(process.argv.slice(2));
 
 const durationOptions = [60, 90, 120, 180, 480, 960];
 
@@ -12,6 +10,7 @@ class MississippiBot extends TrafficBot {
   constructor() {
     super({
       accountName: 'mississippi',
+      videoOnly: true,
       timezone: 'America/Chicago',
       tzAbbrev: 'CT',
       framerate: 5,
@@ -19,8 +18,8 @@ class MississippiBot extends TrafficBot {
     });
   }
 
-  getNumImages() {
-    return _.sample([150, 300, 450, 600]);
+  getDurationOptions() {
+    return durationOptions;
   }
 
   async fetchCameras() {
@@ -121,120 +120,22 @@ class MississippiBot extends TrafficBot {
     return streams;
   }
 
-  async findCameraOnHighway(highway) {
-    const camera = await super.findCameraOnHighway(highway);
-    if (!camera) return null;
-
-    const streams = await this.getStreamsForSite(camera.id);
-    if (streams.length === 0) return null;
-
-    const stream = _.sample(streams);
+  async resolveCamera(site) {
+    const stream = _.sample(await this.getStreamsForSite(site.id));
+    if (!stream) return null;
+    console.log(`Site ${site.id}: ${site.name}`);
     return {
       id: stream.streamId,
       name: stream.title,
       url: stream.hlsUrl,
-      latitude: camera.latitude,
-      longitude: camera.longitude,
+      latitude: site.latitude,
+      longitude: site.longitude,
     };
   }
 
-  async run() {
-    this.cleanupStaleAssets();
-
-    if (argv.list) {
-      try {
-        await this.listCameras();
-      } catch (error) {
-        console.error(error);
-        process.exitCode = 1;
-      }
-      return;
-    }
-
-    try {
-      const keys = require('../keys.js');
-      const account = keys.accounts[this.accountName];
-      if (!account) {
-        throw new Error(`Account '${this.accountName}' not found in keys.js`);
-      }
-
-      const { AtpAgent } = require('@atproto/api');
-      this.agent = new AtpAgent({ service: keys.service });
-
-      await this.agent.login({
-        identifier: account.identifier,
-        password: account.password,
-      });
-
-      if (!this.agent.session?.did) {
-        console.error('Failed to get DID after login');
-        process.exitCode = 1;
-        return;
-      }
-
-      const cameras = await this.fetchCameras();
-      if (cameras.length === 0) {
-        console.error('No cameras available');
-        process.exitCode = 1;
-        return;
-      }
-
-      // Select a site
-      let selectedSite;
-      if (!_.isUndefined(argv.id)) {
-        selectedSite = _.find(cameras, { id: String(argv.id) });
-      } else {
-        const recentIds = this.getRecentCameraIds();
-        const filtered = cameras.filter(c => !recentIds.includes(String(c.id)));
-        const pool = filtered.length > 0 ? filtered : cameras;
-        selectedSite = _.sample(pool);
-      }
-
-      if (!selectedSite) {
-        console.error('Could not select a camera site');
-        return;
-      }
-
-      this.saveRecentCameraId(selectedSite.id);
-      console.log(`Selected site ${selectedSite.id}: ${selectedSite.name}`);
-
-      // Fetch streams for this site
-      const streams = await this.getStreamsForSite(selectedSite.id);
-      if (streams.length === 0) {
-        console.error('No streams found for this site');
-        return;
-      }
-
-      const stream = _.sample(streams);
-      console.log(`Stream: ${stream.title} (${stream.streamId})`);
-
-      this.chosenCamera = {
-        id: stream.streamId,
-        name: stream.title,
-        url: stream.hlsUrl,
-        latitude: selectedSite.latitude,
-        longitude: selectedSite.longitude,
-      };
-
-      this.ensureAssetDir();
-      this.startTime = new Date();
-
-      const duration = this.sunDuration || _.sample(durationOptions);
-      await this.captureVideoWithRetries(cameras, duration);
-
-      this.endTime = new Date();
-
-      if (argv['dry-run']) {
-        console.log('Dry run - skipping post to Bluesky');
-      } else {
-        await this.postToBluesky();
-      }
-    } catch (error) {
-      console.error(error);
-      process.exitCode = 1;
-    } finally {
-      this.cleanup();
-    }
+  async findCameraOnHighway(highway, opts) {
+    const site = await super.findCameraOnHighway(highway, opts);
+    return site && this.resolveCamera(site);
   }
 }
 
