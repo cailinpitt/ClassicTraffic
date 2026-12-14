@@ -186,17 +186,23 @@ node roadtrip/fetch-highway-routes.js I-22 I-68 I-82
 
 This fetches route geometry from OpenStreetMap, computes total mileage, determines the ordered list of states via Nominatim reverse geocoding, and writes the entry to `roadtrip/highways.json`. Re-run with a highway name to force a refresh.
 
+## Website
+
+[classictraffic.fyi](https://classictraffic.fyi) maps the recent posts from every bot. It's a static site in `web/public/`, published to GitHub Pages by `.github/workflows/pages.yml` on every push that changes it. It reads the post records from `data.classictraffic.fyi` (see Post Records) and falls back to Bluesky's public API.
+
+```
+python3 -m http.server 8765 --directory web/public
+```
+
+Highways come from Natural Earth and, for Alaska and Hawaii, the Census Bureau; `web/build-highways.py` rebuilds `web/public/highways.json`. `web/public/camera-locations.json` places posts made before the bots recorded coordinates; `web/build-camera-names.js` rebuilds it.
+
 ## Camera Locations
 
 `cameraLocations.js` fills in coordinates for sources whose camera lists don't have them. Montana, Wyoming and Rhode Island use `data/camera-locations.json`; rebuild it with `node scripts/build-camera-locations.js`. Montana uses only weather-station positions, while Wyoming and Rhode Island include estimates from place names, mile markers and cross streets, which can be a few miles off.
 
 ## Post Records
 
-Each post is also appended to `cron/posts/YYYY-MM-DD.jsonl`, and `run-push-web-data.sh` publishes `latest.json` and `days/YYYY-MM-DD.json` to R2. Video and thumbnails still come from Bluesky. To turn publishing on:
-
-1. Create an R2 bucket named `classictraffic-data` with a public custom domain, and allow `GET` from the website's origin in the bucket's CORS policy.
-2. On the bot server, add an rclone remote named `r2classictraffic` with a token limited to that bucket.
-3. Run `./run-push-web-data.sh` once, then uncomment its line in `cron/crontab.txt`.
+Each post is also appended to `cron/posts/YYYY-MM-DD.jsonl`. Every five minutes `run-push-web-data.sh` publishes `latest.json` and `days/YYYY-MM-DD.json` to the `classictraffic-data` R2 bucket, served at `data.classictraffic.fyi`, using the `r2classictraffic` rclone remote on the bot server. Video and thumbnails still come from Bluesky.
 
 ## Installation
 

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classic Traffic: postcards from America's traffic cameras</title>
+  <link rel="icon" href="favicon.svg">
+  <meta name="description" content="A live map of recent traffic camera clips posted by the Classic Traffic bots in all 50 states.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="gantry" aria-hidden="true"></div>
+    <div class="guide-sign">
+      <span class="exit-tab">EXIT 50 STATES</span>
+      <h1><a href="#">Classic Traffic</a></h1>
+      <p>Postcards from the side of the road <span class="arrow" aria-hidden="true">↓</span></p>
+    </div>
+    <a class="service-sign" href="https://bsky.app/starter-pack/classictraffic.bsky.social">Follow the bots<small>on Bluesky →</small></a>
+  </header>
+
+  <main>
+    <button id="board" type="button" aria-label="Road conditions from recent clips">
+      <span id="board-text">WARMING UP THE CAMERAS…</span>
+    </button>
+
+    <div class="atlas">
+      <div class="map-wrap">
+        <svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of the United States with recent traffic camera posts"></svg>
+        <button id="reset" type="button" hidden>← All states</button>
+        <div id="tooltip" hidden></div>
+      </div>
+      <div class="atlas-foot">
+        <p id="status" role="status">Loading recent posts…</p>
+        <button id="detour" type="button" title="Watch a random clip"><span>Take a<br>detour</span></button>
+      </div>
+    </div>
+
+    <section aria-labelledby="grid-title">
+      <div class="section-head">
+        <h2 id="grid-title">Fresh off the road</h2>
+        <select id="state-select" aria-label="Choose a state"><option value="">All states</option></select>
+        <a id="account-link" hidden></a>
+      </div>
+      <ul id="grid"></ul>
+      <button id="more" type="button" hidden>Keep driving</button>
+    </section>
+  </main>
+
+  <aside id="card" hidden aria-label="Selected camera">
+    <div class="monitor-bar">
+      <span class="rec" aria-hidden="true">● REPLAY</span>
+      <span id="card-shield" class="state-shield"></span>
+      <button id="close" type="button" aria-label="Close">✕</button>
+    </div>
+    <video id="video" muted loop playsinline controls></video>
+    <div class="card-body">
+      <h3 id="card-name"></h3>
+      <p id="card-meta"></p>
+      <p class="links">
+        <a id="card-post" target="_blank" rel="noopener">View post</a>
+        <a id="card-map" target="_blank" rel="noopener">Camera location</a>
+      </p>
+    </div>
+  </aside>
+
+  <footer>
+    <div class="rest-area">
+      <div class="rest-head">
+        <h2>Rest area</h2>
+        <!-- picnic table and tree, as on the real signs -->
+        <svg viewBox="0 0 64 40" aria-hidden="true">
+          <path d="M14 2 4 19h6L3 30h9v8h4v-8h9l-7-11h6z"/>
+          <path d="M32 18h30v4H32zM36 22h4l-4 16h-4zM54 22h4l4 16h-4zM28 29h38v3H28z"/>
+        </svg>
+      </div>
+      <dl>
+        <div>
+          <dt><b>30</b> min</dt>
+          <dd>between new clips from each state</dd>
+        </div>
+        <div>
+          <dt><b id="hours">–</b> <span id="hours-unit">hrs</span></dt>
+          <dd>how far back nearly every clip here goes</dd>
+        </div>
+      </dl>
+    </div>
+    <p class="fine-print">Unofficial. Footage comes from state transportation agencies' public cameras.<br>
+      Highways from <a href="https://www.naturalearthdata.com/">Natural Earth</a> and the US Census Bureau ·
+      <a href="https://github.com/CailinPitt/ClassicTraffic">Source code</a></p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js" integrity="sha384-z+tuLqMWl1/cPv7O+39RO0EURSNvorimpcCaMgeNwU+qFBx+AlUIl7jaAwg0cYil" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+</body>
+</html>
