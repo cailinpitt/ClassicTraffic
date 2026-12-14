@@ -390,7 +390,11 @@ async function main() {
       const uploadResp = await roadtripAgent.uploadBlob(mapBuffer, { encoding: 'image/png' });
       mapEmbed = {
         $type: 'app.bsky.embed.images',
-        images: [{ image: uploadResp.data.blob, alt: `Map of the United States with ${highway} states highlighted` }],
+        images: [{
+          image: uploadResp.data.blob,
+          alt: endpoints ? `Map of ${highway} from ${endpoints.start} to ${endpoints.end}` : `Map of the ${highway} route`,
+          aspectRatio: { width: 1200, height: 1200 },
+        }],
       };
       console.log('Map image generated and uploaded');
     }

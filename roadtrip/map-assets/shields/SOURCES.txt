@@ -1,0 +1,36 @@
+Route signs from the FHWA Manual on Uniform Traffic Control Devices / Standard
+Highway Signs, as drawn on Wikimedia Commons. Each file is unmodified and is
+marked public domain on its Commons page.
+
+blank-* are used, with the number added, for highways without their own file.
+
+I-10.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-10.svg
+I-20.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-20.svg
+I-26.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-26.svg
+I-35.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-35.svg
+I-40.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-40.svg
+I-49.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-49.svg
+I-55.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-55.svg
+I-59.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-59.svg
+I-64.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-64.svg
+I-70.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-70.svg
+I-75.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-75.svg
+I-77.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-77.svg
+I-80.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-80.svg
+I-81.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-81.svg
+I-85.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-85.svg
+I-90.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-90.svg
+I-94.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-94.svg
+I-95.svg               Public domain  https://commons.wikimedia.org/wiki/File:I-95.svg
+US-1.svg               Public domain  https://commons.wikimedia.org/wiki/File:US_1.svg
+US-101.svg             Public domain  https://commons.wikimedia.org/wiki/File:US_101.svg
+US-11.svg              Public domain  https://commons.wikimedia.org/wiki/File:US_11.svg
+US-2.svg               Public domain  https://commons.wikimedia.org/wiki/File:US_2.svg
+US-20.svg              Public domain  https://commons.wikimedia.org/wiki/File:US_20.svg
+US-30.svg              Public domain  https://commons.wikimedia.org/wiki/File:US_30.svg
+US-41.svg              Public domain  https://commons.wikimedia.org/wiki/File:US_41.svg
+US-50.svg              Public domain  https://commons.wikimedia.org/wiki/File:US_50.svg
+blank-I-wide.svg       Public domain  https://commons.wikimedia.org/wiki/File:I-blank_wide.svg
+blank-I.svg            Public domain  https://commons.wikimedia.org/wiki/File:I-blank.svg
+blank-US-wide.svg      Public domain  https://commons.wikimedia.org/wiki/File:US_blank_wide.svg
+blank-US.svg           Public domain  https://commons.wikimedia.org/wiki/File:US_blank.svg
