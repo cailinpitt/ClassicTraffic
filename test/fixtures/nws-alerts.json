@@ -1,0 +1,436 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1af9fd78dc764e16a001f773ffac302b7982ecb4.001.2",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1af9fd78dc764e16a001f773ffac302b7982ecb4.001.2",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.1af9fd78dc764e16a001f773ffac302b7982ecb4.001.2",
+    "areaDesc": "Los Banos - Dos Palos; Merced - Madera - Mendota; Planada - Le Grand - Snelling; West Side of Fresno and Kings Counties; Caruthers - San Joaquin - Selma; Fresno-Clovis; Buttonwillow - Lost Hills - I5; Delano-Wasco-Shafter; Hanford - Corcoran - Lemoore; Visalia - Porterville - Reedley; Bakersfield; Southeast San Joaquin Valley; South End San Joaquin Valley",
+    "geocode": {
+     "SAME": [
+      "006019",
+      "006047",
+      "006039",
+      "006043",
+      "006031",
+      "006107",
+      "006029"
+     ],
+     "UGC": [
+      "CAZ301",
+      "CAZ302",
+      "CAZ303",
+      "CAZ305",
+      "CAZ306",
+      "CAZ307",
+      "CAZ309",
+      "CAZ310",
+      "CAZ311",
+      "CAZ312",
+      "CAZ314",
+      "CAZ315",
+      "CAZ316"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/CAZ301",
+     "https://api.weather.gov/zones/forecast/CAZ302",
+     "https://api.weather.gov/zones/forecast/CAZ303",
+     "https://api.weather.gov/zones/forecast/CAZ305",
+     "https://api.weather.gov/zones/forecast/CAZ306",
+     "https://api.weather.gov/zones/forecast/CAZ307",
+     "https://api.weather.gov/zones/forecast/CAZ309",
+     "https://api.weather.gov/zones/forecast/CAZ310",
+     "https://api.weather.gov/zones/forecast/CAZ311",
+     "https://api.weather.gov/zones/forecast/CAZ312",
+     "https://api.weather.gov/zones/forecast/CAZ314",
+     "https://api.weather.gov/zones/forecast/CAZ315",
+     "https://api.weather.gov/zones/forecast/CAZ316"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e02c1a51b5dd58ce1c8aeae7a81de0f94c23a42e.001.2",
+      "identifier": "urn:oid:2.49.0.1.840.0.e02c1a51b5dd58ce1c8aeae7a81de0f94c23a42e.001.2",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-14T07:24:00-08:00"
+     }
+    ],
+    "sent": "2026-12-14T10:52:00-08:00",
+    "effective": "2026-12-14T10:52:00-08:00",
+    "onset": "2026-12-15T00:00:00-08:00",
+    "expires": "2026-12-14T19:00:00-08:00",
+    "ends": "2026-12-15T11:00:00-08:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Dense Fog Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Hanford CA",
+    "headline": "Dense Fog Advisory issued December 14 at 10:52AM PST until December 15 at 11:00AM PST by NWS Hanford CA",
+    "description": "",
+    "instruction": "",
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "NPWHNX"
+     ],
+     "WMOidentifier": [
+      "WWUS76 KHNX 141852"
+     ],
+     "NWSheadline": [
+      "DENSE FOG ADVISORY WILL EXPIRE AT 11 AM PST THIS MORNING... ...DENSE FOG ADVISORY REMAINS IN EFFECT FROM MIDNIGHT TONIGHT TO 11 AM PST TUESDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.CON.KHNX.FG.Y.0061.261215T0800Z-261215T1900Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-15T11:00:00-08:00"
+     ],
+     "expiredReferences": [
+      "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.785896c68ea6838f7af2e296cf60df19d8b50611.001.2,2026-12-13T23:29:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.95be6b68886d281ad9007a2748a37945226851f6.001.2,2026-12-13T15:16:00-08:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "FGY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.2a43d09e6610ff82b92d55c369c6bc5171591e1a.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -81.43,
+       36.27
+      ],
+      [
+       -81.25,
+       36.27
+      ],
+      [
+       -80.96,
+       36.33
+      ],
+      [
+       -80.87,
+       36.32
+      ],
+      [
+       -80.88,
+       36.12
+      ],
+      [
+       -81.54,
+       36.12
+      ],
+      [
+       -81.5,
+       36.14
+      ],
+      [
+       -81.48,
+       36.18
+      ],
+      [
+       -81.46,
+       36.2
+      ],
+      [
+       -81.48,
+       36.24
+      ],
+      [
+       -81.46,
+       36.26
+      ],
+      [
+       -81.44,
+       36.26
+      ],
+      [
+       -81.43,
+       36.27
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.2a43d09e6610ff82b92d55c369c6bc5171591e1a.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.2a43d09e6610ff82b92d55c369c6bc5171591e1a.001.1",
+    "areaDesc": "Wilkes, NC",
+    "geocode": {
+     "SAME": [
+      "037193"
+     ],
+     "UGC": [
+      "NCC193"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/NCC193"
+    ],
+    "references": [],
+    "sent": "2026-12-14T12:40:00-05:00",
+    "effective": "2026-12-14T12:40:00-05:00",
+    "onset": "2026-12-14T12:40:00-05:00",
+    "expires": "2026-12-14T18:45:00-05:00",
+    "ends": "2026-12-14T18:45:00-05:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Immediate",
+    "event": "Flash Flood Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Blacksburg VA",
+    "headline": "Flash Flood Warning issued December 14 at 12:40PM EST until December 14 at 6:45PM EST by NWS Blacksburg VA",
+    "description": "",
+    "instruction": "",
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "FFWRNK"
+     ],
+     "WMOidentifier": [
+      "WGUS51 KRNK 141740"
+     ],
+     "flashFloodDetection": [
+      "RADAR INDICATED"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.NEW.KRNK.FF.W.0042.261214T1740Z-261214T2345Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-14T18:45:00-05:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "FFW"
+     ],
+     "NationalWeatherService": [
+      "FFW"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9340916a021debdc2713904a9ac0af13453ddd57.002.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9340916a021debdc2713904a9ac0af13453ddd57.002.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.9340916a021debdc2713904a9ac0af13453ddd57.002.1",
+    "areaDesc": "Municipality of Skagway",
+    "geocode": {
+     "SAME": [
+      "002230"
+     ],
+     "UGC": [
+      "AKZ318"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/AKZ318"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.93497158740da923dded0ec284f30c65888c0963.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.93497158740da923dded0ec284f30c65888c0963.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-14T01:54:00-09:00"
+     }
+    ],
+    "sent": "2026-12-14T06:29:00-09:00",
+    "effective": "2026-12-14T06:29:00-09:00",
+    "onset": "2026-12-14T06:29:00-09:00",
+    "expires": "2026-12-14T14:30:00-09:00",
+    "ends": "2026-12-14T15:00:00-09:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Storm Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Juneau AK",
+    "headline": "Winter Storm Warning issued December 14 at 6:29AM AKST until December 14 at 3:00PM AKST by NWS Juneau AK",
+    "description": "",
+    "instruction": "",
+    "response": "Prepare",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWAJK"
+     ],
+     "WMOidentifier": [
+      "WWAK47 PAJK 141529"
+     ],
+     "NWSheadline": [
+      "WINTER STORM WARNING REMAINS IN EFFECT UNTIL 3 PM AKST THIS AFTERNOON"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.CON.PAJK.WS.W.0020.000000T0000Z-261215T0000Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-14T15:00:00-09:00"
+     ],
+     "expiredReferences": [
+      "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.311726a0ae93200cd1f14f7ed5fa98b50f45625f.001.1,2026-12-13T18:14:00-09:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.f5d83d5fc9db3442a83832a956d62a4751cb7344.001.2,2026-12-13T10:07:00-09:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "WSW"
+     ],
+     "NationalWeatherService": [
+      "WSW"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9340916a021debdc2713904a9ac0af13453ddd57.003.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9340916a021debdc2713904a9ac0af13453ddd57.003.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.9340916a021debdc2713904a9ac0af13453ddd57.003.1",
+    "areaDesc": "Haines Borough and Klukwan",
+    "geocode": {
+     "SAME": [
+      "002100"
+     ],
+     "UGC": [
+      "AKZ319"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/AKZ319"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.93497158740da923dded0ec284f30c65888c0963.002.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.93497158740da923dded0ec284f30c65888c0963.002.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-14T01:54:00-09:00"
+     }
+    ],
+    "sent": "2026-12-14T06:29:00-09:00",
+    "effective": "2026-12-14T06:29:00-09:00",
+    "onset": "2026-12-14T06:29:00-09:00",
+    "expires": "2026-12-14T14:30:00-09:00",
+    "ends": "2026-12-14T15:00:00-09:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Storm Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Juneau AK",
+    "headline": "Winter Storm Warning issued December 14 at 6:29AM AKST until December 14 at 3:00PM AKST by NWS Juneau AK",
+    "description": "",
+    "instruction": "",
+    "response": "Prepare",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWAJK"
+     ],
+     "WMOidentifier": [
+      "WWAK47 PAJK 141529"
+     ],
+     "NWSheadline": [
+      "WINTER STORM WARNING REMAINS IN EFFECT UNTIL 3 PM AKST THIS AFTERNOON"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.CON.PAJK.WS.W.0020.000000T0000Z-261215T0000Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-14T15:00:00-09:00"
+     ],
+     "expiredReferences": [
+      "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.311726a0ae93200cd1f14f7ed5fa98b50f45625f.002.1,2026-12-13T18:14:00-09:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.f5d83d5fc9db3442a83832a956d62a4751cb7344.002.2,2026-12-13T10:07:00-09:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "WSW"
+     ],
+     "NationalWeatherService": [
+      "WSW"
+     ]
+    }
+   }
+  }
+ ]
+}

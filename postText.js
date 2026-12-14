@@ -158,9 +158,10 @@ const graphemes = text => [...new Intl.Segmenter('en').segment(text)].length;
  * @param {{tempF: number, description: string}} [options.weatherStart]
  * @param {{tempF: number, description: string}} [options.weatherEnd]
  * @param {boolean} [options.night]
+ * @param {string[]} [options.extraTags] - e.g. ['WinterStorm']
  * @returns {{text: string, facets: object[]}}
  */
-function buildPost({ accountName, camera, title, note, timeLabel, sunEvent, weatherStart, weatherEnd, night }) {
+function buildPost({ accountName, camera, title, note, timeLabel, sunEvent, weatherStart, weatherEnd, night, extraTags = [] }) {
   const state = STATE_NAMES[accountName];
   const hasCoordinates = !!(camera.latitude && camera.longitude);
   const town = hasCoordinates ? nearestTown(camera.latitude, camera.longitude) : null;
@@ -170,6 +171,7 @@ function buildPost({ accountName, camera, title, note, timeLabel, sunEvent, weat
   const tags = [];
   if (state) tags.push(state.replace(/ /g, ''));
   if (sunEvent) tags.push(sunEvent === 'sunrise' ? 'Sunrise' : 'Sunset');
+  tags.push(...extraTags.filter(tag => /^[A-Za-z][A-Za-z0-9]*$/.test(tag)));
   tags.push('TrafficCam');
 
   const assemble = heading => [
