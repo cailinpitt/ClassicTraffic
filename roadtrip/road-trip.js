@@ -12,6 +12,7 @@ const TrafficBot = require('../TrafficBot.js');
 const highways = require('./highways.json');
 const { generateRoadTripMap } = require('./generate-road-trip-map.js');
 const { STATE_NAMES } = require('../postText.js');
+const { buildIntroText, measureMotion } = require('./intro.js');
 
 // Decide whether to capture a camera as a video stream or as a sequence of
 // still images. The road trip can't call each state's bespoke run(), so it
@@ -170,6 +171,8 @@ async function captureState(stateName, BotClass, highway, duration, excludeIds) 
         bot.startTime = new Date();
       }
     }
+    // Every video state plays at the same speed, so their motion compares; stills don't
+    bot.motionScore = await measureMotion(bot.pathToVideo);
   }
 
   bot.endTime = new Date();
@@ -315,50 +318,17 @@ async function main() {
   // Phase 2: post intro + videos in highway order
   console.log('\nPosting thread in highway order...\n');
 
-  // Build weather summary by grouping consecutive states with the same condition
-  const weatherParts = [];
-  const weatherStates = captured.map(c => ({
-    displayName: STATE_NAMES[c.stateName],
-    description: c.bot.weatherStart?.description || null,
-  })).filter(w => w.description);
-
-  if (weatherStates.length > 0) {
-    const allSame = weatherStates.every(w => w.description === weatherStates[0].description);
-    if (allSame) {
-      weatherParts.push(`${weatherStates[0].description} in all states`);
-    } else {
-      let group = [weatherStates[0].displayName];
-      let currentDesc = weatherStates[0].description;
-      for (let i = 1; i < weatherStates.length; i++) {
-        if (weatherStates[i].description === currentDesc) {
-          group.push(weatherStates[i].displayName);
-        } else {
-          const stateList = group.length === 1 ? group[0] : group.slice(0, -1).join(', ') + ' and ' + group[group.length - 1];
-          weatherParts.push(`${currentDesc} in ${stateList}`);
-          group = [weatherStates[i].displayName];
-          currentDesc = weatherStates[i].description;
-        }
-      }
-      const stateList = group.length === 1 ? group[0] : group.slice(0, -1).join(', ') + ' and ' + group[group.length - 1];
-      weatherParts.push(`${currentDesc} in ${stateList}`);
-    }
-  }
-
-  const miles = highwayConfig.miles ? `${highwayConfig.miles.toLocaleString()} miles` : null;
-  const weatherSummary = weatherParts.length > 0 ? weatherParts.join(', ') : null;
   const endpoints = highwayConfig.endpoints;
-
-  let introText;
-  if (endpoints?.start && endpoints?.end) {
-    introText = `${highway} from ${endpoints.start} to ${endpoints.end} 🛣️`;
-    if (miles) introText += ` — ${miles}.`;
-    introText += `\n\nHere's what traffic looks like right now.`;
-  } else {
-    introText = `${highway} road trip!`;
-    if (miles) introText += ` ${miles} —`;
-    introText += ` Here's what traffic looks like right now 🛣️`;
-  }
-  if (weatherSummary) introText += `\n\n${weatherSummary}`;
+  const introText = buildIntroText({
+    highway,
+    config: highwayConfig,
+    entries: captured.map(c => ({
+      name: STATE_NAMES[c.stateName],
+      tempF: c.bot.weatherStart?.tempF,
+      description: c.bot.weatherStart?.description,
+      motion: c.bot.motionScore,
+    })),
+  });
 
   let threadRoot = null;
   let threadParent = null;
@@ -368,7 +338,8 @@ async function main() {
   let mapEmbed = null;
   let mapGenerated = false;
   try {
-    const mapBuffer = await generateRoadTripMap(highway, highwayConfig.states);
+    const cameras = captured.map(c => c.bot.chosenCamera).filter(c => c.latitude && c.longitude);
+    const mapBuffer = await generateRoadTripMap(highway, highwayConfig.states, { cameras });
     mapGenerated = true;
     if (!argv['dry-run']) {
       const uploadResp = await roadtripAgent.uploadBlob(mapBuffer, { encoding: 'image/png' });
@@ -376,7 +347,8 @@ async function main() {
         $type: 'app.bsky.embed.images',
         images: [{
           image: uploadResp.data.blob,
-          alt: endpoints ? `Map of ${highway} from ${endpoints.start} to ${endpoints.end}` : `Map of the ${highway} route`,
+          alt: (endpoints ? `Map of ${highway} from ${endpoints.start} to ${endpoints.end}` : `Map of the ${highway} route`)
+            + (cameras.length ? `, with markers at the ${cameras.length} traffic camera${cameras.length === 1 ? '' : 's'} in this thread` : ''),
           aspectRatio: { width: 1200, height: 1200 },
         }],
       };

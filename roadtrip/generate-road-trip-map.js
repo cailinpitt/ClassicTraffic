@@ -510,7 +510,19 @@ async function encodePng(image) {
 const svgDocument = body => Buffer.from(
   `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}">${body}</svg>`);
 
-async function generateRoadTripMap(highway, stateNames, { routesDir = HIGHWAY_ROUTES_DIR } = {}) {
+function cameraMarker([x, y]) {
+  return `<circle cx="${round(x)}" cy="${round(y)}" r="15" fill="${COLORS.sign}" stroke="#fff" stroke-width="4" filter="url(#lift)"/>
+    <rect x="${round(x - 8)}" y="${round(y - 4.5)}" width="12" height="9" rx="2" fill="#fff"/>
+    <path d="M${round(x + 4.5)} ${round(y - 1.5)} L${round(x + 9)} ${round(y - 4.5)} L${round(x + 9)} ${round(y + 4.5)} L${round(x + 4.5)} ${round(y + 1.5)} Z" fill="#fff"/>`;
+}
+
+/**
+ * @param {string} highway
+ * @param {string[]} stateNames
+ * @param {{routesDir?: string, cameras?: {latitude: number, longitude: number}[]}} [options]
+ *   cameras are marked on the map; ones without coordinates are left off
+ */
+async function generateRoadTripMap(highway, stateNames, { routesDir = HIGHWAY_ROUTES_DIR, cameras = [] } = {}) {
   const states = topojson.feature(us, us.objects.states);
   const highlightFips = new Set(stateNames.map(s => STATE_INFO[s]?.[0]).filter(Boolean));
   const highlighted = states.features.filter(f => highlightFips.has(f.id));
@@ -569,6 +581,12 @@ async function generateRoadTripMap(highway, stateNames, { routesDir = HIGHWAY_RO
   const dots = markers.map(({ at: [x, y] }) =>
     `<circle cx="${round(x)}" cy="${round(y)}" r="17" fill="#fff" stroke="${COLORS.ink}" stroke-width="5" filter="url(#lift)"/>
      <circle cx="${round(x)}" cy="${round(y)}" r="6" fill="${COLORS.ink}"/>`).join('');
+  const cameraPoints = cameras
+    .filter(c => c.latitude && c.longitude)
+    .map(c => projection([c.longitude, c.latitude]))
+    .filter(p => p && p[0] >= 0 && p[0] <= SIZE && p[1] >= FRAME.y0 && p[1] <= SIZE);
+  for (const [x, y] of cameraPoints) taken.push({ x0: x - 18, y0: y - 18, x1: x + 18, y1: y + 18 });
+  const cameraMarkers = cameraPoints.map(cameraMarker).join('');
   const cities = markers.map(m => cityLabel(m.name, m.at, routePoints, taken)).join('');
   const inset = locator(states, highlightFips, route, routePoints, projection, taken);
   // Smallest states first: they have the fewest places to put a label.
@@ -598,6 +616,7 @@ async function generateRoadTripMap(highway, stateNames, { routesDir = HIGHWAY_RO
     <path d="${path(basemap.lakes) || ''}" fill="#10304c" stroke="#5d86a3" stroke-width="1" stroke-opacity="0.6"/>
     ${abbreviations}
     ${routeLayers}
+    ${cameraMarkers}
     ${dots}
     ${cities}
     ${inset}

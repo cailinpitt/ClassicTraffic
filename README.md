@@ -116,7 +116,7 @@ Road trip mode posts a Bluesky thread showing live traffic across multiple state
 ./run-road-trip.sh --highway I-95 --dry-run
 ```
 
-The thread is started by a dedicated `roadtrip` Bluesky account, which posts an intro with a generated map image showing the highway's route. The intro names the highway's endpoints, e.g. `"I-75 from Hialeah, FL to Sault Ste. Marie, MI 🛣️ — 1,786 miles."`. Each state bot then replies using its own account, with a post title like `"I-75 through Tennessee 🛣️"` including the clip time range, speed, and weather.
+The thread is started by a dedicated `roadtrip` Bluesky account, which posts an intro with a generated map image showing the highway's route. The intro names the highway's endpoints, e.g. `"I-75 from Hialeah, FL to Sault Ste. Marie, MI 🛣️ — 1,786 miles."`, then adds the conditions along the way, the temperature range when it spans 15°F or more, and the busiest-looking camera when one clearly stands out (`roadtrip/intro.js`). Extras that would push it past 300 characters are dropped. The map marks each camera in the thread. Each state bot then replies using its own account, with a post title like `"I-75 through Tennessee 🛣️"` including the clip time range, speed, and weather.
 
 The thread requires at least 2 states to succeed. All states use the same randomly sampled clip duration (1–8 minutes). Image-only cameras contribute at least 4 frames; states whose images refresh every 10 minutes or more sit road trips out.
 
