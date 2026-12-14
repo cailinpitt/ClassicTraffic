@@ -18,6 +18,7 @@
     "uuid": "^8.3.2"
   },
   "scripts": {
+    "test": "node --test test/*.test.js",
     "ohio": "node states/ohio.js",
     "montana": "node states/montana.js",
     "nevada": "node states/nevada.js",

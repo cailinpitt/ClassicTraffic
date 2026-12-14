@@ -347,7 +347,7 @@ class TrafficBot {
   /**
    * Check if the bot should abort after downloading images.
    * Override to implement checks like frozen camera detection.
-   * Base class aborts if camera has been frozen for 10+ consecutive duplicates.
+   * Base class aborts after 3+ consecutive duplicates or only 1 unique image.
    * @returns {boolean} True to abort (skip video creation and posting)
    */
   shouldAbort() {
@@ -586,14 +586,15 @@ class TrafficBot {
 
   /**
    * Calculate the ffmpeg setpts factor to target a consistent output duration.
-   * Speed is capped at 8x to avoid unwatchably fast video.
+   * Speed is clamped to 2-32x; --speed overrides the target-based speed.
    * @param {number} captureDurationS - Raw capture duration in seconds
    * @returns {string} setpts factor string (e.g. "0.250000")
    */
   getSetpts(captureDurationS) {
     const MIN_SPEED = 2;
     const MAX_SPEED = 32;
-    const speed = Math.max(MIN_SPEED, Math.min(captureDurationS / this.targetOutputSeconds, MAX_SPEED));
+    const requested = Number(argv.speed) || captureDurationS / this.targetOutputSeconds;
+    const speed = Math.max(MIN_SPEED, Math.min(requested, MAX_SPEED));
     this.videoSpeedFactor = Math.round(speed);
     return (1 / speed).toFixed(6);
   }
@@ -1081,7 +1082,7 @@ class TrafficBot {
   }
 
   /**
-   * Prepend a camera ID to the recent list, capped at 20 entries.
+   * Prepend a camera ID to the recent list, capped at 48 entries.
    * @param {string|number} id
    */
   saveRecentCameraId(id) {

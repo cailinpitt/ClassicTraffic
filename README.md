@@ -54,7 +54,6 @@ Clip durations are sampled randomly from 1–8 minutes per run and encoded at 2�
 
 | State | Account | Cameras | Auth | Source |
 |-------|---------|---------|------|--------|
-| Nevada | [@nevadatrafficcams.bsky.social](https://bsky.app/profile/nevadatrafficcams.bsky.social) | 645+ | — | [NVRoads](https://www.nvroads.com/) |
 | Florida | [@floridatrafficcams.bsky.social](https://bsky.app/profile/floridatrafficcams.bsky.social) | 4500+ | DIVAS | [FL511](https://fl511.com/) |
 | Wisconsin | [@wisctrafficcams.bsky.social](https://bsky.app/profile/wisctrafficcams.bsky.social) | 480+ | — | [511WI](https://511wi.gov/) |
 | New York | [@newyorktrafficcams.bsky.social](https://bsky.app/profile/newyorktrafficcams.bsky.social) | 3000+ | — | [511NY](https://511ny.org/) |
@@ -86,6 +85,7 @@ These bots post a live video clip if the chosen camera has an HLS stream, or fal
 
 | State | Account | Cameras | Source |
 |-------|---------|---------|--------|
+| Nevada | [@nevadatrafficcams.bsky.social](https://bsky.app/profile/nevadatrafficcams.bsky.social) | 645+ | [NVRoads](https://www.nvroads.com/) |
 | California | [@catrafficcams.bsky.social](https://bsky.app/profile/catrafficcams.bsky.social) | 2000+ across 12 Caltrans districts | [Caltrans](https://cwwp2.dot.ca.gov/) |
 | Colorado | [@cotrafficcams.bsky.social](https://bsky.app/profile/cotrafficcams.bsky.social) | 1000+ (800+ video, 200+ image-only) | [COtrip](https://www.cotrip.org/) |
 | Iowa | [@iowatrafficcams.bsky.social](https://bsky.app/profile/iowatrafficcams.bsky.social) | 1170+ (620+ video, 540+ image-only) | [511 Iowa](https://511ia.org/) |
