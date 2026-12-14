@@ -54,7 +54,28 @@ class MassachusettsBot extends TrafficBot {
       };
 
       let response;
-      if (options.limit) {
+      if (this.wantAllCameras) {
+        const views = [];
+        let total = Infinity;
+        for (let offset = 0; offset < total; offset += 100) {
+          const { data } = await Axios.post('https://mass511.com/api/graphql', {
+            query,
+            variables: {
+              input: {
+                west: -180, south: -85, east: 180, north: 85,
+                sortDirection: 'DESC', sortType: 'ROADWAY',
+                freeSearchTerm: '', classificationsOrSlugs: [],
+                recordLimit: 100, recordOffset: offset,
+              },
+            },
+          }, { headers });
+          const page = data.data.listCameraViewsQuery;
+          total = page.totalRecords;
+          views.push(...page.cameraViews);
+          if (page.cameraViews.length === 0) break;
+        }
+        response = { data: { data: { listCameraViewsQuery: { cameraViews: views } } } };
+      } else if (options.limit) {
         response = await Axios.post('https://mass511.com/api/graphql', {
           query,
           variables: {
@@ -202,7 +223,7 @@ class MassachusettsBot extends TrafficBot {
 
       this.startTime = new Date();
 
-      const duration = !_.isUndefined(argv.duration) ? parseInt(argv.duration, 10) : _.sample(durationOptions);
+      const duration = !_.isUndefined(argv.duration) ? parseInt(argv.duration, 10) : this.sunDuration || _.sample(durationOptions);
       await this.captureVideoWithRetries(cameras, duration);
 
       this.endTime = new Date();

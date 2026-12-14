@@ -72,7 +72,7 @@ class MaineBot extends TrafficBot {
       const randomStart = Math.floor(Math.random() * maxPage) * CAMERAS_PER_PAGE;
 
       console.log(`Fetching page at offset ${randomStart}...`);
-      const response = await Axios.get(makeUrl(makeQuery(randomStart, CAMERAS_PER_PAGE)), { headers: apiHeaders });
+      const response = await this.get511Page(makeUrl, makeQuery, randomStart, CAMERAS_PER_PAGE, totalCameras, apiHeaders);
 
       const data = response.data;
       console.log(`Total cameras: ${data.recordsFiltered}, fetched ${data.data.length} from offset ${randomStart}`);

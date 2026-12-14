@@ -71,7 +71,7 @@ class LouisianaBot extends TrafficBot {
         const maxPage = Math.ceil(totalCameras / CAMERAS_PER_PAGE);
         const randomStart = Math.floor(Math.random() * maxPage) * CAMERAS_PER_PAGE;
         console.log(`Fetching page at offset ${randomStart}...`);
-        response = await Axios.get(makeUrl(makeQuery(randomStart, CAMERAS_PER_PAGE)), { headers: apiHeaders });
+        response = await this.get511Page(makeUrl, makeQuery, randomStart, CAMERAS_PER_PAGE, totalCameras, apiHeaders);
       }
 
       const data = response.data;

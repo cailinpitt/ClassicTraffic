@@ -3,13 +3,6 @@
 // Usage: node sun-times.js <latitude> <longitude> <timezone>
 // Example: node sun-times.js 41.8781 -87.6298 America/Chicago
 
-const [,, lat, lng, tz] = process.argv;
-
-if (!lat || !lng || !tz) {
-  console.error('Usage: node sun-times.js <latitude> <longitude> <timezone>');
-  process.exit(1);
-}
-
 // Standard NOAA sunrise/sunset algorithm
 function sunTime(date, lat, lng, isSunrise) {
   const rad = Math.PI / 180;
@@ -40,14 +33,25 @@ function toHHMM(date, tz) {
   });
 }
 
-const today = new Date();
-const rise = sunTime(today, parseFloat(lat), parseFloat(lng), true);
-const set  = sunTime(today, parseFloat(lat), parseFloat(lng), false);
+if (require.main === module) {
+  const [,, lat, lng, tz] = process.argv;
 
-if (!rise || !set) {
-  console.error('Could not compute sun times (polar day/night?)');
-  process.exit(1);
+  if (!lat || !lng || !tz) {
+    console.error('Usage: node sun-times.js <latitude> <longitude> <timezone>');
+    process.exit(1);
+  }
+
+  const today = new Date();
+  const rise = sunTime(today, parseFloat(lat), parseFloat(lng), true);
+  const set  = sunTime(today, parseFloat(lat), parseFloat(lng), false);
+
+  if (!rise || !set) {
+    console.error('Could not compute sun times (polar day/night?)');
+    process.exit(1);
+  }
+
+  console.log(`SUNRISE=${toHHMM(rise, tz)}`);
+  console.log(`SUNSET=${toHHMM(set, tz)}`);
 }
 
-console.log(`SUNRISE=${toHHMM(rise, tz)}`);
-console.log(`SUNSET=${toHHMM(set, tz)}`);
+module.exports = { sunTime };

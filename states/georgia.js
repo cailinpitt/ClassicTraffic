@@ -130,7 +130,7 @@ class GeorgiaBot extends TrafficBot {
       const fixedCameras = [...GEORGIA_AQUARIUM_CAMERAS, ...ANF_WETMET_CAMERAS];
 
       let response;
-      let includeFixed = !!options.limit || !_.isUndefined(argv.id); // search/highway path: include and let caller filter. With --id, always include so fixed cameras are reachable.
+      let includeFixed = !!options.limit || !_.isUndefined(argv.id) || !!this.wantAllCameras; // search/highway path: include and let caller filter. With --id, always include so fixed cameras are reachable.
       if (options.limit) {
         response = await Axios.get(makeUrl(makeQuery(0, options.limit)), { headers: apiHeaders });
       } else if (!_.isUndefined(argv.id)) {
@@ -146,7 +146,8 @@ class GeorgiaBot extends TrafficBot {
         // Treat the fixed list as a virtual page so each fixed camera has the same
         // per-run odds as any GA-DOT camera, instead of dominating a 10-cam page.
         const grandTotal = totalCameras + fixedCameras.length;
-        if (Math.random() < fixedCameras.length / grandTotal) {
+        if (this.wantAllCameras) includeFixed = true;
+        else if (Math.random() < fixedCameras.length / grandTotal) {
           console.log(`Returning ${fixedCameras.length} fixed cameras`);
           return fixedCameras;
         }
@@ -154,7 +155,7 @@ class GeorgiaBot extends TrafficBot {
         const maxPage = Math.ceil(totalCameras / CAMERAS_PER_PAGE);
         const randomStart = Math.floor(Math.random() * maxPage) * CAMERAS_PER_PAGE;
         console.log(`Fetching page at offset ${randomStart}...`);
-        response = await Axios.get(makeUrl(makeQuery(randomStart, CAMERAS_PER_PAGE)), { headers: apiHeaders });
+        response = await this.get511Page(makeUrl, makeQuery, randomStart, CAMERAS_PER_PAGE, totalCameras, apiHeaders);
       }
 
       const data = response.data;

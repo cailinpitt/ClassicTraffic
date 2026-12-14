@@ -64,7 +64,16 @@ class NebraskaBot extends TrafficBot {
       const randomStart = Math.floor(Math.random() * maxPage) * CAMERAS_PER_PAGE;
 
       console.log(`Fetching page at offset ${randomStart}...`);
-      const response = await makeRequest(randomStart, CAMERAS_PER_PAGE);
+      let response = !this.wantAllCameras && await makeRequest(randomStart, CAMERAS_PER_PAGE);
+      if (this.wantAllCameras) {
+        const views = [];
+        for (let offset = 0; offset < totalCameras; offset += 100) {
+          const page = (await makeRequest(offset, 100)).data.data.listCameraViewsQuery.cameraViews || [];
+          views.push(...page);
+          if (page.length === 0) break;
+        }
+        response = { data: { data: { listCameraViewsQuery: { cameraViews: views } } } };
+      }
 
       const cameraViews = response.data.data.listCameraViewsQuery.cameraViews || [];
       console.log(`Fetched ${cameraViews.length} cameras from offset ${randomStart}`);

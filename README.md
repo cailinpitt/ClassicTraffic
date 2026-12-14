@@ -93,6 +93,19 @@ These bots post a live video clip if the chosen camera has an HLS stream, or fal
 | Minnesota | [@mntrafficcams.bsky.social](https://bsky.app/profile/mntrafficcams.bsky.social) | 1510+ (1230+ video, 270+ image-only) | [511MN](https://511mn.org/) |
 | Illinois | [@iltrafficcams.bsky.social](https://bsky.app/profile/iltrafficcams.bsky.social) | 870+ image cameras + Chicago live video (Skydeck, Millennium Park and more) + a daily Jane Byrne Interchange timelapse | [Travel Midwest](https://travelmidwest.com/) |
 
+## Sunset Posts
+
+Every state posts once a day around its own sunset, using only cameras picked for their view (`data/sun-cameras.json`). Each pick is used before any repeats.
+
+`schedule-sunsets.sh` runs at midnight and queues one `at` job per state. Still cameras are captured from 35 minutes before sunset to 15 after; video cameras record 10 minutes starting 5 before.
+
+```
+./schedule-sunsets.sh --dry-run                    # print today's schedule
+node states/wyoming.js --event sunset --dry-run    # capture now, don't post
+```
+
+Picks are matched to live cameras by name, so a camera that's renamed or offline is skipped. To add one, give its name, coordinates and the names its source lists it under (`rawNames`).
+
 ## Road Trips
 
 Road trip mode posts a Bluesky thread showing live traffic across multiple states along a single interstate — one post per state, each reply linking to the next.
@@ -189,6 +202,8 @@ Bots are normally invoked by `run-bot.sh`, which adds file locking (prevents ove
 ```
 TrafficBot.js             # Base class: image loop, deduplication, video encoding, Bluesky posting
 postText.js               # Post text: camera name cleanup, nearest town, weather, hashtags
+sunMode.js                # Sunrise/sunset mode: picked cameras, rotation, timing
+data/sun-cameras.json     # Cameras picked for sunrise/sunset posts, per state
 data/us-places.json       # US Census 2024 place names and coordinates (public domain)
 states/                   # One file per state, extends TrafficBot
 meta/                     # Scripts for the @classictraffic umbrella account
@@ -201,11 +216,13 @@ roadtrip/                 # Road trip thread logic
 scripts/                  # Standalone utility scripts
   status.js                   # Reports last successful post time per bot
   check-flag.js               # LaunchDarkly per-bot enabled check (called by run-bot.sh)
-  sun-times.js                # NOAA sunrise/sunset calculator (called by schedule-skydeck.sh)
+  sun-times.js                # NOAA sunrise/sunset calculator
+  sunset-times.js             # Today's sunset capture time for each state
 run-bot.sh                # Cron wrapper: locking, timeouts, feature flags, telemetry
 run-meta.sh               # Cron wrapper for meta/ scripts: locking, timeouts, logging
 run-road-trip.sh          # Cron wrapper for road trip mode
-schedule-skydeck.sh       # Schedules Chicago skydeck sunrise/sunset captures via `at`
+schedule-skydeck.sh       # Schedules the Chicago skydeck sunrise capture via `at`
+schedule-sunsets.sh       # Schedules each state's sunset post via `at`
 keys.js                   # Credentials (gitignored)
 assets/                   # Temporary download directory (gitignored)
 cron/                     # Per-bot logs, lock files, recent camera lists, roadtrip-state.json (gitignored)

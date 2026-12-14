@@ -130,7 +130,7 @@ class NewYorkBot extends TrafficBot {
 
       // Highway search (road trip): return everything and let the caller
       // filter by name, fixed cameras included.
-      if (options.search || options.limit) return [...cameras, ...TIMES_SQUARE_CAMERAS];
+      if (options.search || options.limit || this.wantAllCameras) return [...cameras, ...TIMES_SQUARE_CAMERAS];
 
       // Give each fixed camera the same per-run odds as any NYSDOT camera.
       const grandTotal = cameras.length + TIMES_SQUARE_CAMERAS.length;

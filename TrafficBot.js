@@ -9,6 +9,7 @@ const { AtpAgent } = require('@atproto/api');
 const argv = require('minimist')(process.argv.slice(2));
 const crypto = require('crypto');
 const { buildPost, cleanName } = require('./postText.js');
+const { applySunMode } = require('./sunMode.js');
 const { pipeline } = require('stream/promises');
 const Axios = require('axios');
 
@@ -411,6 +412,12 @@ class TrafficBot {
       });
     }
 
+    if (argv.event === 'sunrise' || argv.event === 'sunset') {
+      this.sunEvent = argv.event;
+      // With --id the camera is already decided, so only the label applies
+      if (argv.id === undefined) applySunMode(this, argv);
+    }
+
     await this.run();
   }
 
@@ -591,6 +598,11 @@ class TrafficBot {
     return (1 / speed).toFixed(6);
   }
 
+  /** Very low frame rates play badly, so repeat frames up to 10fps. */
+  getOutputRateFlags() {
+    return this.sunEvent && this.framerate < 10 ? '-r 10' : '';
+  }
+
   /**
    * Create a video from downloaded images using ffmpeg.
    * Renames images sequentially and generates an MP4.
@@ -613,7 +625,7 @@ class TrafficBot {
       Fs.renameSync(oldPath, newPath);
     });
 
-    const cmd = guard(CREATE_VIDEO_TIMEOUT_S, `ffmpeg -hide_banner -nostats -y -framerate ${this.framerate} -i ${this.assetDirectory}seq-%d.jpg -vf "scale='trunc(min(${MAX_TIMELAPSE_WIDTH},iw)/2)*2':-2" -c:v libx264 -preset fast -crf 23 -pix_fmt yuv420p ${this.pathToVideo}`);
+    const cmd = guard(CREATE_VIDEO_TIMEOUT_S, `ffmpeg -hide_banner -nostats -y -framerate ${this.framerate} -i ${this.assetDirectory}seq-%d.jpg ${this.getOutputRateFlags()} -vf "scale='trunc(min(${MAX_TIMELAPSE_WIDTH},iw)/2)*2':-2" -c:v libx264 -preset fast -crf 23 -pix_fmt yuv420p ${this.pathToVideo}`);
 
     await new Promise((resolve, reject) => {
       exec(cmd, { timeout: CREATE_VIDEO_TIMEOUT_S * 1000 }, (error, _stdout, stderr) => {
@@ -1162,6 +1174,31 @@ class TrafficBot {
     }
   }
 
+  /**
+   * One random page of a 511 "List/GetData" camera list, or every page when
+   * wantAllCameras is set (sunrise/sunset posts look for specific cameras).
+   */
+  async get511Page(makeUrl, makeQuery, start, length, total, headers) {
+    if (!this.wantAllCameras) return Axios.get(makeUrl(makeQuery(start, length)), { headers });
+    const records = [];
+    let failed = 0;
+    for (let offset = 0; offset < total; offset += 100) {
+      // These sites return the odd 500; losing one page beats losing the post
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const { data } = await Axios.get(makeUrl(makeQuery(offset, 100)), { headers, timeout: 30000 });
+          records.push(...data.data);
+          break;
+        } catch (err) {
+          if (attempt < 3) await this.sleep(2000 * attempt);
+          else if (++failed > 3) throw err;
+          else console.log(`Skipping cameras ${offset}-${offset + 99}: ${err.message}`);
+        }
+      }
+    }
+    return { data: { data: records, recordsTotal: total } };
+  }
+
   // ─── Stream URL helpers ───────────────────────────────────────────────────
 
   async get511DotSession(cctvUrl) {
@@ -1462,6 +1499,8 @@ class TrafficBot {
               const fresh = replacements.filter(c => !recentIds.includes(String(c.id)));
               const next = _.sample(fresh.length > 0 ? fresh : replacements);
               if (!next || this.runDeadline - Date.now() < MIN_RETRY_BUDGET_MS) break;
+              // A sunset replacement started this late would only record the dark
+              if (this.sunWindowEnd && this.sunWindowEnd - Date.now() < 10 * 60 * 1000) break;
 
               console.log(`${prefix}Only ${this.uniqueImageCount} unique image(s) from ${this.chosenCamera.id}, trying another camera...`);
               this.cleanup();

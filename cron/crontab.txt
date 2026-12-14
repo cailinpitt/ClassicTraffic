@@ -69,8 +69,11 @@
 # Daily 5pm Jane Byrne Interchange timelapse (uses illinois bot with override).
 0 17  * * * /home/cailin/Development/ClassicTraffic/run-bot.sh illinois --lock-key illinois-janebyrne --id jane-byrne
 
-# Schedule today's skydeck sunrise/sunset captures via `at` (runs at midnight).
+# Schedule today's skydeck sunrise capture via `at` (runs at midnight).
 0 0   * * * /home/cailin/Development/ClassicTraffic/schedule-skydeck.sh
+
+# Schedule a sunset post for every state via `at` (runs at midnight).
+0 0   * * * /home/cailin/Development/ClassicTraffic/schedule-sunsets.sh
 
 # Schedule today's MLB home-game captures via `at` (runs at midnight). Each
 # script no-ops on off-days/away days; doubleheaders schedule both games.

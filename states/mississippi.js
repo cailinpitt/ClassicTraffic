@@ -1,4 +1,5 @@
 const TrafficBot = require('../TrafficBot.js');
+const { matchPicks } = require('../sunMode.js');
 const Axios = require('axios');
 const Fs = require('fs-extra');
 const _ = require('lodash');
@@ -55,7 +56,26 @@ class MississippiBot extends TrafficBot {
     }
   }
 
+  /** Sunrise/sunset picks are streams: find each one at the site it sits on. */
+  async fetchSunPool(picks, fetchSites = () => this.fetchCameras()) {
+    const sites = await fetchSites();
+    this.sunStreams = new Map();
+    const matches = [];
+    for (const pick of picks) {
+      const site = _.minBy(sites, s => Math.hypot(s.latitude - pick.lat, s.longitude - pick.lng));
+      if (!site || Math.hypot(site.latitude - pick.lat, site.longitude - pick.lng) > 0.01) continue;
+      const streams = await this.getStreamsForSite(site.id);
+      const [match] = matchPicks(this.accountName, streams.map(s => ({ name: s.title, stream: s })), [{ ...pick, lat: 0 }]);
+      if (!match) continue;
+      const { stream } = match.camera;
+      this.sunStreams.set(site.id, [stream]);
+      matches.push({ camera: { ...site, name: stream.title, url: stream.hlsUrl }, pick: pick.name });
+    }
+    return matches;
+  }
+
   async getStreamsForSite(siteId) {
+    if (this.sunStreams?.has(siteId)) return this.sunStreams.get(siteId);
     const response = await Axios.get(`https://www.mdottraffic.com/mapbubbles/camerasite.aspx?site=${siteId}`, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36',
@@ -199,7 +219,7 @@ class MississippiBot extends TrafficBot {
       this.ensureAssetDir();
       this.startTime = new Date();
 
-      const duration = _.sample(durationOptions);
+      const duration = this.sunDuration || _.sample(durationOptions);
       await this.captureVideoWithRetries(cameras, duration);
 
       this.endTime = new Date();

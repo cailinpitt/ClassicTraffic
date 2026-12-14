@@ -153,7 +153,7 @@ class IllinoisBot extends TrafficBot {
       const total = countResponse.data.count;
       console.log(`Total cameras: ${total}`);
 
-      const pageSize = 50;
+      const pageSize = this.wantAllCameras ? 2000 : 50;
       const offset = Math.floor(Math.random() * Math.max(0, total - pageSize));
 
       const response = await Axios.get(base, {
@@ -379,7 +379,6 @@ class IllinoisBot extends TrafficBot {
       }
 
       this.saveRecentCameraId(this.chosenCamera.id);
-      if (argv.event === 'sunrise' || argv.event === 'sunset') this.sunEvent = argv.event;
       console.log(`ID ${this.chosenCamera.id}: ${this.chosenCamera.name} (${this.chosenCamera.hasVideo ? 'video' : 'image'})`);
       this.ensureAssetDir();
 

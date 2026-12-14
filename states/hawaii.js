@@ -149,7 +149,7 @@ class HawaiiBot extends TrafficBot {
       this.startTime = new Date();
 
       if (this.chosenCamera.hasVideo) {
-        const duration = _.sample(durationOptions);
+        const duration = this.sunDuration || _.sample(durationOptions);
         await this.captureVideoWithRetries(cameras, duration);
       } else {
         const numImages = this.getNumImages();

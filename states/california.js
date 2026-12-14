@@ -24,7 +24,16 @@ class CaliforniaBot extends TrafficBot {
   }
 
   async fetchCameras() {
-    const district = _.random(1, NUM_DISTRICTS);
+    if (!this.wantAllCameras) return this.fetchDistrict(_.random(1, NUM_DISTRICTS));
+    const all = [];
+    for (let district = 1; district <= NUM_DISTRICTS; district++) {
+      // Camera ids are only unique within a district
+      all.push(...(await this.fetchDistrict(district)).map(c => ({ ...c, id: `${district}-${c.id}` })));
+    }
+    return all;
+  }
+
+  async fetchDistrict(district) {
     const districtPadded = String(district).padStart(2, '0');
     const url = `https://cwwp2.dot.ca.gov/data/d${district}/cctv/cctvStatusD${districtPadded}.json`;
 
