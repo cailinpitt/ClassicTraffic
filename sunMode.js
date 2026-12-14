@@ -72,9 +72,8 @@ function applySunMode(bot, argv) {
 
   const fetchAll = bot.fetchCameras.bind(bot);
   const fetchPool = bot.fetchSunPool ? () => bot.fetchSunPool(picks, fetchAll) : async () => matchPicks(bot.accountName, await fetchAll(), picks);
-  // Video-only bots don't set hasVideo and never implement getNumImages
-  const isImageBot = bot.getNumImages !== Object.getPrototypeOf(bot.constructor).prototype.getNumImages;
-  const isVideo = camera => camera.hasVideo ?? !isImageBot;
+  const isImageBot = !bot.videoOnly;
+  const isVideo = camera => bot.isVideoCamera(camera);
 
   let pickById = new Map();
   bot.fetchCameras = async () => {
@@ -110,9 +109,7 @@ function applySunMode(bot, argv) {
   };
 
   // Video cameras: one long recording around the event
-  bot.sunDuration = VIDEO_SECONDS;
   bot.getDurationOptions = () => [VIDEO_SECONDS];
-  Object.getPrototypeOf(bot.constructor).DEFAULT_DURATION_OPTIONS = [VIDEO_SECONDS];
 
   // Still cameras: poll often across the window, however slowly the source updates
   if (isImageBot) {
@@ -138,6 +135,7 @@ function applySunMode(bot, argv) {
     };
     // Repeated frames are expected from slow sources. A picture that hasn't
     // changed for this long is stuck, with still time to try another camera
+    bot.checkFrozen = true;
     bot.shouldAbort = () => bot.uniqueImageCount < 2 && Date.now() - bot.startTime >= STUCK_MINUTES * 60000;
   }
 }

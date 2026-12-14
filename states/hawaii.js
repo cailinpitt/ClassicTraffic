@@ -1,7 +1,6 @@
 const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
 const _ = require('lodash');
-const argv = require('minimist')(process.argv.slice(2));
 
 const durationOptions = [60, 90, 120, 180, 480, 960];
 const numImagesPerVideoOptions = [15, 30, 45];
@@ -10,11 +9,16 @@ class HawaiiBot extends TrafficBot {
   constructor() {
     super({
       accountName: 'hawaii',
+      repeatsExpected: true,
       timezone: 'Pacific/Honolulu',
       tzAbbrev: 'HST',
       framerate: 5,
       delayBetweenImageFetches: 120000,
     });
+  }
+
+  getDurationOptions() {
+    return durationOptions;
   }
 
   getNumImages() {
@@ -27,6 +31,17 @@ class HawaiiBot extends TrafficBot {
 
   getEncodeFlags() { return '-err_detect ignore_err -max_muxing_queue_size 4096'; }
   getEncodeTimeout(duration) { return Math.max(duration * 10, 300) * 1000; }
+
+  async isCameraAvailable(camera) {
+    if (!camera.hasVideo) return true;
+    try {
+      await Axios.head(camera.url, { timeout: 5000 });
+      return true;
+    } catch {
+      console.log(`Stream 404 for ${camera.id}, trying another...`);
+      return false;
+    }
+  }
 
   async fetchCameras() {
     console.log('Fetching cameras from GoAkamai...');
@@ -66,118 +81,6 @@ class HawaiiBot extends TrafficBot {
     } catch (error) {
       console.error('Error fetching Hawaii cameras:', error.message);
       return [];
-    }
-  }
-
-
-  async run() {
-    this.cleanupStaleAssets();
-
-    if (argv.list) {
-      try {
-        await this.listCameras();
-      } catch (error) {
-        console.error(error);
-        process.exitCode = 1;
-      }
-      return;
-    }
-
-    try {
-      const keys = require('../keys.js');
-      const account = keys.accounts[this.accountName];
-      if (!account) {
-        throw new Error(`Account '${this.accountName}' not found in keys.js`);
-      }
-
-      const { AtpAgent } = require('@atproto/api');
-      this.agent = new AtpAgent({ service: keys.service });
-
-      await this.agent.login({
-        identifier: account.identifier,
-        password: account.password,
-      });
-
-      if (!this.agent.session?.did) {
-        console.error('Failed to get DID after login');
-        process.exitCode = 1;
-        return;
-      }
-
-      const cameras = await this.fetchCameras();
-      if (cameras.length === 0) {
-        console.error('No cameras available');
-        process.exitCode = 1;
-        return;
-      }
-
-      if (!_.isUndefined(argv.id)) {
-        this.chosenCamera = _.find(cameras, { id: argv.id });
-      } else {
-        // For video cameras, verify the stream URL is reachable before committing
-        const recentIds = this.getRecentCameraIds();
-        const filtered = cameras.filter(c => !recentIds.includes(String(c.id)));
-        const pool = filtered.length > 0 ? filtered : cameras;
-        const shuffled = _.shuffle(pool);
-        for (const cam of shuffled) {
-          if (cam.hasVideo) {
-            try {
-              await Axios.head(cam.url, { timeout: 5000 });
-              this.chosenCamera = cam;
-              break;
-            } catch (e) {
-              console.log(`Stream 404 for ${cam.id}, trying another...`);
-              continue;
-            }
-          } else {
-            this.chosenCamera = cam;
-            break;
-          }
-        }
-      }
-
-      if (!this.chosenCamera) {
-        console.error('Could not select a camera');
-        process.exitCode = 1;
-        return;
-      }
-
-      this.saveRecentCameraId(this.chosenCamera.id);
-      console.log(`ID ${this.chosenCamera.id}: ${this.chosenCamera.name} (${this.chosenCamera.hasVideo ? 'video' : 'image'})`);
-      this.ensureAssetDir();
-
-      this.startTime = new Date();
-
-      if (this.chosenCamera.hasVideo) {
-        const duration = this.sunDuration || _.sample(durationOptions);
-        await this.captureVideoWithRetries(cameras, duration);
-      } else {
-        const numImages = this.getNumImages();
-        console.log(`Downloading ${numImages} images every 2min...`);
-        for (let i = 0; i < numImages; i++) {
-          await this.downloadImage(i);
-          if (i < numImages - 1) await this.sleep(this.delayBetweenImageFetches);
-        }
-
-        if (this.shouldAbort()) {
-          return;
-        }
-
-        await this.createVideo();
-      }
-
-      this.endTime = new Date();
-
-      if (argv['dry-run']) {
-        console.log('Dry run - skipping post to Bluesky');
-      } else {
-        await this.postToBluesky();
-      }
-    } catch (error) {
-      console.error(error);
-      process.exitCode = 1;
-    } finally {
-      this.cleanup();
     }
   }
 }

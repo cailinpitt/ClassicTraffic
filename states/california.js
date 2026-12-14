@@ -1,9 +1,6 @@
 const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
-const Fs = require('fs-extra');
 const _ = require('lodash');
-const { exec } = require('child_process');
-const argv = require('minimist')(process.argv.slice(2));
 
 const numImagesPerVideoOptions = [150, 300, 450, 600, 750, 900];
 const NUM_DISTRICTS = 12;
@@ -12,6 +9,7 @@ class CaliforniaBot extends TrafficBot {
   constructor() {
     super({
       accountName: 'california',
+      repeatsExpected: true,
       timezone: 'America/Los_Angeles',
       tzAbbrev: 'PT',
       framerate: 10,
@@ -74,153 +72,18 @@ class CaliforniaBot extends TrafficBot {
     }
   }
 
-  async downloadVideoSegment(duration) {
-    this.getSetpts(duration);
-    console.log(`Recording ${duration}s of video from ${this.chosenCamera.name} at ${this.videoSpeedFactor}x...`);
-
-    const tempPath = `${this.assetDirectory}raw.ts`;
-    const MIN_FILE_SIZE = 500 * 1024;
-
-    const captureCmd = `ffmpeg -y -rw_timeout 15000000 -t ${duration} -i "${this.chosenCamera.streamingUrl}" -map 0:v:0 -c copy "${tempPath}"`;
-
-    await new Promise((resolve, reject) => {
-      exec(captureCmd, { timeout: (duration + 60) * 1000 }, (error) => {
-        if (Fs.existsSync(tempPath) && Fs.statSync(tempPath).size > MIN_FILE_SIZE) {
-          return resolve();
-        }
-        if (error) return reject(error);
-        resolve();
-      });
-    });
-
-    const encodeCmd = `ffmpeg -y -i "${tempPath}" -c:v libx264 -preset ultrafast -crf 28 -maxrate 10M -bufsize 20M -pix_fmt yuv420p -vf "setpts=${this.getSetpts(duration)}*PTS" -an "${this.pathToVideo}"`;
-
-    await new Promise((resolve, reject) => {
-      exec(encodeCmd, { timeout: (duration * 2 + 300) * 1000 }, (error) => {
-        if (error) return reject(error);
-        resolve();
-      });
-    });
-
-    Fs.removeSync(tempPath);
-
-    const stats = Fs.statSync(this.pathToVideo);
-    const fileSizeInMB = stats.size / (1024 * 1024);
-    console.log(`Video saved: ${this.pathToVideo} (${fileSizeInMB.toFixed(2)} MB)`);
+  async getVideoUrl() {
+    return this.chosenCamera.streamingUrl;
   }
 
-  async run() {
-    if (argv.list) {
-      try {
-        await this.listCameras();
-      } catch (error) {
-        console.error(error);
-        process.exitCode = 1;
-      }
-      return;
-    }
-
-    this.cleanupStaleAssets();
-
+  async isCameraAvailable(camera) {
+    if (!camera.hasVideo) return true;
     try {
-      const keys = require('../keys.js');
-      const account = keys.accounts[this.accountName];
-      if (!account) {
-        throw new Error(`Account '${this.accountName}' not found in keys.js`);
-      }
-
-      const { AtpAgent } = require('@atproto/api');
-      this.agent = new AtpAgent({ service: keys.service });
-
-      await this.agent.login({
-        identifier: account.identifier,
-        password: account.password,
-      });
-
-      if (!this.agent.session?.did) {
-        console.error('Failed to get DID after login');
-        process.exitCode = 1;
-        return;
-      }
-
-      const cameras = await this.fetchCameras();
-      if (cameras.length === 0) {
-        console.error('No cameras available');
-        process.exitCode = 1;
-        return;
-      }
-
-      if (!_.isUndefined(argv.id)) {
-        this.chosenCamera = _.find(cameras, { id: argv.id });
-      } else {
-        // Verify stream URL is reachable before committing to a video camera
-        const recentIds = this.getRecentCameraIds();
-        const filtered = cameras.filter(c => !recentIds.includes(String(c.id)));
-        const pool = filtered.length > 0 ? filtered : cameras;
-        const shuffled = _.shuffle(pool);
-        for (const cam of shuffled) {
-          if (cam.streamingUrl) {
-            try {
-              await Axios.head(cam.streamingUrl, { timeout: 5000 });
-              this.chosenCamera = cam;
-              break;
-            } catch (e) {
-              console.log(`Stream 404 for ${cam.id}, trying another...`);
-              continue;
-            }
-          } else if (cam.url) {
-            this.chosenCamera = cam;
-            break;
-          }
-        }
-      }
-
-      if (!this.chosenCamera) {
-        console.error('Could not select a camera');
-        process.exitCode = 1;
-        return;
-      }
-
-      this.saveRecentCameraId(this.chosenCamera.id);
-      console.log(`ID ${this.chosenCamera.id}: ${this.chosenCamera.name}`);
-      this.ensureAssetDir();
-
-      const isVideo = !!this.chosenCamera.streamingUrl;
-      console.log(`Mode: ${isVideo ? 'live video' : 'image timelapse'}`);
-
-      this.startTime = new Date();
-
-      if (isVideo) {
-        const duration = _.sample(TrafficBot.DEFAULT_DURATION_OPTIONS);
-        await this.captureVideoWithRetries(cameras, duration);
-      } else {
-        const numImages = this.getNumImages();
-        console.log(`Downloading traffic camera images. ${numImages} images...`);
-
-        for (let i = 0; i < numImages; i++) {
-          await this.downloadImage(i);
-          if (i < numImages - 1) await this.sleep(this.delayBetweenImageFetches);
-        }
-
-        if (this.shouldAbort()) {
-          return;
-        }
-
-        await this.createVideo();
-      }
-
-      this.endTime = new Date();
-
-      if (argv['dry-run']) {
-        console.log('Dry run - skipping post to Bluesky');
-      } else {
-        await this.postToBluesky();
-      }
-    } catch (error) {
-      console.error(error);
-      process.exitCode = 1;
-    } finally {
-      this.cleanup();
+      await Axios.head(camera.streamingUrl, { timeout: 5000 });
+      return true;
+    } catch {
+      console.log(`Stream 404 for ${camera.id}, trying another...`);
+      return false;
     }
   }
 }

@@ -292,6 +292,9 @@ Handles the shared workflow for image timelapse bots:
 | `targetOutputSeconds` | number | Target output video length in seconds (default: 30) |
 | `is24HourTimelapse` | boolean | If true, labels the post as a "24-Hour Timelapse:" |
 | `threadProbability` | number | Probability (0–1) of posting a multi-camera thread instead of a single post |
+| `videoOnly` | boolean | Cameras without `hasVideo` are live streams rather than stills |
+| `maxStreamAttempts` | number | Cameras to try in turn when streams fail (default: 3) |
+| `repeatsExpected` | boolean | Stills refresh slower than they're polled: poll every image, and don't take repeats as a frozen camera |
 
 **Methods subclasses implement:**
 
@@ -302,6 +305,12 @@ Handles the shared workflow for image timelapse bots:
 | `getNumImages()` | `number` | How many images to capture per run |
 | `shouldAbort()` | `boolean` | Return `true` to skip video and post (e.g. frozen camera). Default: abort after 3 consecutive duplicates |
 | `getTimeout()` | `number` | Max runtime in seconds before the process is killed (default: 7200) |
+| `getVideoUrl()` | `Promise<string>` | Stream URL to record, e.g. after token auth (default: `camera.url`) |
+| `getDurationOptions()` | `number[]` | Recording lengths in seconds to pick from; `--duration` overrides |
+| `isCameraAvailable(camera)` | `Promise<boolean>` | Checked before a camera is chosen, e.g. that its stream answers |
+| `resolveCamera(camera)` | `Promise<Camera\|null>` | Turn a chosen camera into the one to record (Mississippi: a site into one of its streams) |
+
+Every bot uses the base `run()`. Whether a camera is recorded as video or stills is decided by `isVideoCamera(camera)`: its `hasVideo`, else the bot's `videoOnly`.
 
 **Helper methods available to subclasses:**
 
@@ -324,7 +333,7 @@ Handles the shared workflow for image timelapse bots:
   url: string,       // Snapshot URL or HLS stream URL
   latitude: number,  // GPS latitude (0 if unknown)
   longitude: number, // GPS longitude (0 if unknown)
-  hasVideo?: boolean, // Hybrid bots: true if camera has an HLS stream
+  hasVideo?: boolean, // true if camera has an HLS stream; defaults to the bot's videoOnly
   imageId?: string,  // 511 platform bots: image ID used for DIVAS auth (may differ from camera ID)
 }
 ```
@@ -334,7 +343,7 @@ Handles the shared workflow for image timelapse bots:
 1. Add credentials to `keys.js`
 2. Create `states/<state>.js` extending `TrafficBot`:
    - **Image timelapse**: use `states/ohio.js` as a template — implement `fetchCameras()`, `downloadImage()`, and `getNumImages()`
-   - **Live video clip**: use `states/nevada.js` as a template — override `run()` and add `downloadVideoSegment()`
+   - **Live video clip**: use `states/delaware.js` as a template — set `videoOnly: true` and implement `fetchCameras()`
    - **Live video with DIVAS auth**: use `states/florida.js` as a template
    - **Hybrid**: use `states/california.js` as a template
 3. Add an npm script to `package.json`:

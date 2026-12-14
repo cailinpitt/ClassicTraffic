@@ -1,15 +1,14 @@
 const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
-const Fs = require('fs-extra');
-const _ = require('lodash');
-const { exec } = require('child_process');
-const argv = require('minimist')(process.argv.slice(2));
 
 
 class MissouriBot extends TrafficBot {
   constructor() {
     super({
       accountName: 'missouri',
+      videoOnly: true,
+      // Several MoDOT stream hosts go down for long stretches and fail fast
+      maxStreamAttempts: 6,
       timezone: 'America/Chicago',
       tzAbbrev: 'CT',
       framerate: 10,
@@ -73,91 +72,6 @@ class MissouriBot extends TrafficBot {
     } catch (error) {
       console.error('Error fetching Missouri cameras:', error.message);
       return [];
-    }
-  }
-
-  async run() {
-    this.cleanupStaleAssets();
-
-    if (argv.list) {
-      try {
-        await this.listCameras();
-      } catch (error) {
-        console.error(error);
-        process.exitCode = 1;
-      }
-      return;
-    }
-
-    try {
-      const keys = require('../keys.js');
-      const account = keys.accounts[this.accountName];
-      if (!account) {
-        throw new Error(`Account '${this.accountName}' not found in keys.js`);
-      }
-
-      const { AtpAgent } = require('@atproto/api');
-      this.agent = new AtpAgent({ service: keys.service });
-
-      await this.agent.login({
-        identifier: account.identifier,
-        password: account.password,
-      });
-
-      if (!this.agent.session?.did) {
-        console.error('Failed to get DID after login');
-        process.exitCode = 1;
-        return;
-      }
-
-      const cameras = await this.fetchCameras();
-      if (cameras.length === 0) {
-        console.error('No cameras available');
-        process.exitCode = 1;
-        return;
-      }
-
-      if (!_.isUndefined(argv.id)) {
-        this.chosenCamera = _.find(cameras, { id: argv.id });
-      } else {
-        const recentIds = this.getRecentCameraIds();
-        const filtered = cameras.filter(c => !recentIds.includes(String(c.id)));
-        const pool = filtered.length > 0 ? filtered : cameras;
-        this.chosenCamera = _.sample(pool);
-      }
-
-      if (!this.chosenCamera) {
-        console.error('Could not select a camera');
-        process.exitCode = 1;
-        return;
-      }
-
-      this.saveRecentCameraId(this.chosenCamera.id);
-      console.log(`ID ${this.chosenCamera.id}: ${this.chosenCamera.name}`);
-      this.ensureAssetDir();
-
-      this.startTime = new Date();
-
-      const duration = !_.isUndefined(argv.duration)
-        ? parseInt(argv.duration, 10)
-        : _.sample(TrafficBot.DEFAULT_DURATION_OPTIONS);
-      // Several MoDOT stream hosts go down for long stretches (sfs02/04/07
-      // serve ~28% of cameras), and a dead stream fails within seconds, so
-      // allow more attempts than the default.
-      await this.captureVideoWithRetries(cameras, duration, 6);
-
-      this.endTime = new Date();
-
-      if (argv['dry-run']) {
-        console.log('Dry run - skipping post to Bluesky');
-      } else {
-        await this.postToBluesky();
-      }
-    } catch (error) {
-      console.error(error);
-      process.exitCode = 1;
-    } finally {
-      this.cleanup();
     }
   }
 }

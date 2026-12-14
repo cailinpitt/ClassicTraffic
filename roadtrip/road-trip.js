@@ -14,18 +14,6 @@ const { generateRoadTripMap } = require('./generate-road-trip-map.js');
 const { STATE_NAMES } = require('../postText.js');
 const { buildIntroText, measureMotion } = require('./intro.js');
 
-// Decide whether to capture a camera as a video stream or as a sequence of
-// still images. The road trip can't call each state's bespoke run(), so it
-// replicates that decision here, per camera:
-//   - camera.hasVideo wins when set. States with a mix of streams and snapshots
-//     must set it (several of them, like Florida, use the base run()).
-//   - Otherwise the state is all one kind: states that override run() stream,
-//     states on the base run() serve stills.
-function shouldCaptureVideo(bot, camera) {
-  if (typeof camera.hasVideo === 'boolean') return camera.hasVideo;
-  return bot.run !== TrafficBot.prototype.run;
-}
-
 // An image timelapse needs a few frames to move. States that can't deliver them
 // within MAX_IMAGE_SPAN_MS (15-minute snapshots) sit the trip out.
 const MIN_IMAGE_FRAMES = 4;
@@ -112,7 +100,7 @@ async function captureState(stateName, BotClass, highway, duration, excludeIds) 
     return null;
   }
 
-  const useVideo = shouldCaptureVideo(bot, camera);
+  const useVideo = bot.isVideoCamera(camera);
 
   bot.chosenCamera = camera;
   console.log(`[${stateName}] Camera: ${camera.name}`);
@@ -162,7 +150,7 @@ async function captureState(stateName, BotClass, highway, duration, excludeIds) 
       } catch (err) {
         if (attempt >= 3) throw err;
         const next = await bot.findCameraOnHighway(highway, { excludeIds: [...excludeIds, ...tried] });
-        if (!next || !shouldCaptureVideo(bot, next)) throw err;
+        if (!next || !bot.isVideoCamera(next)) throw err;
         console.log(`[${stateName}] Stream failed for ${bot.chosenCamera.name} (${String(err.message).split('\n')[0].slice(0, 100)}), trying ${next.name}...`);
         bot.cleanup();
         bot.chosenCamera = next;

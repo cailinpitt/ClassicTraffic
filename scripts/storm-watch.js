@@ -265,7 +265,6 @@ async function main() {
   const only = argv.only ? argv.only.split(',') : null;
   const now = argv.now ? new Date(argv.now) : new Date();
   const keys = require('../keys.js');
-  const TrafficBot = require('../TrafficBot.js');
 
   const alerts = await loadAlerts();
   console.log(`${alerts.length} active alert(s) of the covered types`);
@@ -324,7 +323,7 @@ async function main() {
           camerasByState[state] = [];
         }
       }
-      const isVideo = c => (typeof c.hasVideo === 'boolean' ? c.hasVideo : bot.run !== TrafficBot.prototype.run);
+      const isVideo = c => bot.isVideoCamera(c);
       const imagesOk = !bot.is24HourTimelapse && bot.delayBetweenImageFetches <= MAX_IMAGE_DELAY_MS;
       const config = EVENTS[p.event];
       const picks = require('../data/sun-cameras.json')[STATE_NAMES[state]] || [];

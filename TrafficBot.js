@@ -113,6 +113,14 @@ class TrafficBot {
     this.is24HourTimelapse = config.is24HourTimelapse || false;
     /** @type {number} Probability (0-1) of posting a multi-camera thread instead of single post */
     this.threadProbability = config.threadProbability || 0;
+    /** @type {boolean} Cameras without hasVideo are streams rather than stills */
+    this.videoOnly = config.videoOnly || false;
+    /** @type {boolean} Stills refresh slower than they're polled: poll every image, and don't take repeats as a frozen camera */
+    this.repeatsExpected = config.repeatsExpected || false;
+    /** @type {boolean} Run shouldAbort() while collecting images */
+    this.checkFrozen = !this.repeatsExpected;
+    /** @type {number} Cameras to try in turn when streams fail */
+    this.maxStreamAttempts = config.maxStreamAttempts || 3;
     /** @type {string} Short ID for this run, prepended to all log output */
     this.runId = process.env.RUN_ID || String(process.pid);
 
@@ -255,45 +263,113 @@ class TrafficBot {
   }
 
   /**
-   * Capture a video segment from the chosen camera and encode it as an MP4.
-   * Uses getCaptureFlags(), getVideoUrl(), getEncodeFlags(), getEncodeTimeout() hooks.
-   * @param {number} duration - Capture duration in seconds
-   * @returns {Promise<void>}
+   * Whether a camera is recorded as a live stream rather than as stills.
+   * Cameras say so with hasVideo; bots whose cameras are all streams set videoOnly.
+   * @param {Camera} camera
+   * @returns {boolean}
    */
+  isVideoCamera(camera) {
+    return typeof camera.hasVideo === 'boolean' ? camera.hasVideo : this.videoOnly;
+  }
+
+  /**
+   * Checked before a camera is chosen, e.g. that its stream answers.
+   * @param {Camera} _camera
+   * @returns {Promise<boolean>}
+   */
+  async isCameraAvailable(_camera) {
+    return true;
+  }
+
+  /**
+   * Turn a chosen camera into the one to record, e.g. a site into one of its
+   * streams. Return null if it has nothing to record.
+   * @param {Camera} camera
+   * @returns {Promise<Camera|null>}
+   */
+  async resolveCamera(camera) {
+    return camera;
+  }
+
+  /** The first available camera of the pool, in random order. */
+  async pickCamera(pool) {
+    for (const camera of _.shuffle(pool)) {
+      try {
+        if (await this.isCameraAvailable(camera)) return camera;
+      } catch (err) {
+        console.log(`Skipping ${camera.id}: ${err.message}`);
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Find a camera to replace one that failed, preferring cameras not posted
+   * recently. Every candidate looked at is added to `used`.
+   * @param {Camera[]} cameras
+   * @param {Set<string>} used - ids already tried this run
+   * @param {string[]} recentIds
+   * @param {boolean} wantVideo
+   * @returns {Promise<Camera|null>} the resolved camera
+   */
+  async pickReplacement(cameras, used, recentIds, wantVideo) {
+    const candidates = cameras.filter(c => this.isVideoCamera(c) === wantVideo && !used.has(String(c.id)));
+    const fresh = candidates.filter(c => !recentIds.includes(String(c.id)));
+    for (const candidate of _.shuffle(fresh.length > 0 ? fresh : candidates)) {
+      used.add(String(candidate.id));
+      try {
+        if (!(await this.isCameraAvailable(candidate))) continue;
+        const camera = await this.resolveCamera(candidate);
+        if (!camera || this.isVideoCamera(camera) !== wantVideo) continue;
+        // Cameras without a stream URL (Illinois' EarthCam and YouTube views)
+        // need their own capture and aren't used as stand-ins
+        if (wantVideo && !(typeof camera.url === 'string' && camera.url.startsWith('http'))) continue;
+        this.saveRecentCameraId(candidate.id);
+        return camera;
+      } catch (err) {
+        console.log(`Skipping ${candidate.id}: ${err.message}`);
+      }
+    }
+    return null;
+  }
+
   /**
    * Capture video from this.chosenCamera, and on a dead or failing stream move
-   * on to another camera (up to maxAttempts) instead of failing the run. For
-   * state bots that override run(); TrafficBot.run() has its own equivalent.
+   * on to another camera (up to maxStreamAttempts) instead of failing the run.
    * Skips retries when a specific camera was requested with --id.
    * @param {Camera[]} cameras - pool to pick replacements from
    * @param {number} duration - seconds to record
+   * @param {Set<string>} [used] - ids already tried this run
+   * @param {string[]} [recentIds]
+   * @param {string} [prefix] - log line prefix
    */
-  async captureVideoWithRetries(cameras, duration, maxAttempts = 3) {
-    const attempts = _.isUndefined(argv.id) ? maxAttempts : 1;
-    const tried = new Set([String(this.chosenCamera.id)]);
-    for (let attempt = 1; attempt <= attempts; attempt++) {
+  async captureVideoWithRetries(cameras, duration, used = new Set([String(this.chosenCamera.id)]), recentIds = [], prefix = '') {
+    const attempts = _.isUndefined(argv.id) ? this.maxStreamAttempts : 1;
+    for (let attempt = 1; ; attempt++) {
       try {
         await this.downloadVideoSegment(duration);
         return;
       } catch (e) {
-        // Only video cameras with a usable stream URL can replace a failed one:
-        // some states mix in image-only cameras, and some (Mississippi) list
-        // sites whose stream is resolved after selection (url: null).
-        const next = _.sample(cameras.filter(c =>
-          c.hasVideo !== false && typeof c.url === "string" && c.url.startsWith("http") && !tried.has(String(c.id))));
-        if (attempt === attempts || !next) throw e;
-        console.log(`Stream failed for ${this.chosenCamera.id} (${String(e.message).split('\n')[0].slice(0, 120)}), trying another camera...`);
+        if (attempt >= attempts) throw e;
+        const failed = this.chosenCamera.id;
+        const next = await this.pickReplacement(cameras, used, recentIds, true);
+        if (!next) throw e;
+        console.log(`${prefix}Stream failed for ${failed} (${String(e.message).split('\n')[0].slice(0, 120)}), trying another camera...`);
         this.cleanup();
         this.chosenCamera = next;
-        tried.add(String(next.id));
-        this.saveRecentCameraId(next.id);
-        console.log(`ID ${next.id}: ${next.name}`);
+        console.log(`${prefix}ID ${next.id}: ${next.name} (video)`);
         this.ensureAssetDir();
         this.startTime = new Date();
       }
     }
   }
 
+  /**
+   * Capture a video segment from the chosen camera and encode it as an MP4.
+   * Uses getCaptureFlags(), getVideoUrl(), getEncodeFlags(), getEncodeTimeout() hooks.
+   * @param {number} duration - Capture duration in seconds
+   * @returns {Promise<void>}
+   */
   async downloadVideoSegment(duration) {
     this.getSetpts(duration);
     console.log(`Recording ${duration}s of video from ${this.chosenCamera.name} at ${this.videoSpeedFactor}x...`);
@@ -538,7 +614,7 @@ class TrafficBot {
         return true;
       }
       if (wasUnique) {
-        if (this.consecutiveDuplicates > 0) {
+        if (this.consecutiveDuplicates > 0 && !this.repeatsExpected) {
           console.log(`${prefix}${this.consecutiveDuplicates} duplicate(s) skipped`);
         }
         this.consecutiveDuplicates = 0;
@@ -546,7 +622,7 @@ class TrafficBot {
         this.consecutiveDuplicates++;
       }
 
-      if (i >= 4 && this.shouldAbort()) {
+      if (this.checkFrozen && i >= 4 && this.shouldAbort()) {
         // A camera that stalls after producing plenty of frames still makes a
         // timelapse: keep what we have instead of discarding a long capture
         // (Kentucky threw away 77-frame, 24-minute captures this way). Only
@@ -560,7 +636,7 @@ class TrafficBot {
       }
 
       if (i < numImages - 1) {
-        if (!wasUnique) {
+        if (!wasUnique && !this.repeatsExpected) {
           const newDelay = Math.min(Math.round(currentDelay * 1.5), maxDelay);
           if (newDelay !== currentDelay) {
             console.log(`${prefix}Duplicate image, increasing interval to ${newDelay / 1000}s`);
@@ -1415,60 +1491,41 @@ class TrafficBot {
         this.videoSpeedFactor = null;
 
         try {
-          // Camera selection
+          let picked;
           if (!_.isUndefined(argv.id)) {
-            this.chosenCamera = _.find(cameras, c => c.id == argv.id);
+            picked = cameras.find(c => String(c.id) === String(argv.id));
           } else {
-            const freshCameras = cameras.filter(c =>
-              !recentIds.includes(String(c.id)) && !usedCameraIds.has(String(c.id))
-            );
-            const pool = freshCameras.length > 0 ? freshCameras : cameras.filter(c => !usedCameraIds.has(String(c.id)));
-            this.chosenCamera = _.sample(pool);
+            const unused = cameras.filter(c => !usedCameraIds.has(String(c.id)));
+            const fresh = unused.filter(c => !recentIds.includes(String(c.id)));
+            picked = await this.pickCamera(fresh.length > 0 ? fresh : unused);
           }
 
-          if (!this.chosenCamera) {
+          if (!picked) {
             console.error(`${prefix}Could not select a camera`);
             process.exitCode = 1;
             continue;
           }
 
-          usedCameraIds.add(String(this.chosenCamera.id));
-          this.saveRecentCameraId(this.chosenCamera.id);
+          usedCameraIds.add(String(picked.id));
+          this.saveRecentCameraId(picked.id);
+          this.chosenCamera = await this.resolveCamera(picked);
+          if (!this.chosenCamera) {
+            console.error(`${prefix}Nothing to record at camera ${picked.id}: ${picked.name}`);
+            process.exitCode = 1;
+            continue;
+          }
 
-          console.log(`${prefix}ID ${this.chosenCamera.id}: ${this.chosenCamera.name}`);
+          const isVideo = this.isVideoCamera(this.chosenCamera);
+          console.log(`${prefix}ID ${this.chosenCamera.id}: ${this.chosenCamera.name} (${isVideo ? 'video' : 'image'})`);
           this.ensureAssetDir();
 
           this.startTime = new Date();
 
-          if (this.chosenCamera.hasVideo) {
+          if (isVideo) {
             const duration = !_.isUndefined(argv.duration)
               ? parseInt(argv.duration, 10)
               : _.sample(this.getDurationOptions());
-            // On stream failure, try up to 3 different cameras (only when auto-selecting)
-            const maxVideoRetries = _.isUndefined(argv.id) ? 3 : 1;
-            for (let vAttempt = 1; vAttempt <= maxVideoRetries; vAttempt++) {
-              try {
-                await this.downloadVideoSegment(duration);
-                break;
-              } catch (e) {
-                if (vAttempt === maxVideoRetries) throw e;
-                console.log(`${prefix}Stream failed for ${this.chosenCamera.id}, trying another camera...`);
-                this.cleanup();
-                this.assetDirectory = `./assets/${this.accountName}-${crypto.randomUUID()}/`;
-                this.pathToVideo = `${this.assetDirectory}camera.mp4`;
-                const freshRemaining = cameras.filter(c =>
-                  c.hasVideo && !usedCameraIds.has(String(c.id)) && !recentIds.includes(String(c.id))
-                );
-                const remaining = freshRemaining.length > 0
-                  ? freshRemaining
-                  : cameras.filter(c => c.hasVideo && !usedCameraIds.has(String(c.id)));
-                this.chosenCamera = _.sample(remaining.length > 0 ? remaining : cameras.filter(c => c.hasVideo));
-                usedCameraIds.add(String(this.chosenCamera.id));
-                this.saveRecentCameraId(this.chosenCamera.id);
-                console.log(`${prefix}ID ${this.chosenCamera.id}: ${this.chosenCamera.name}`);
-                this.ensureAssetDir();
-              }
-            }
+            await this.captureVideoWithRetries(cameras, duration, usedCameraIds, recentIds, prefix);
           } else {
             const numImages = this.getNumImages();
             // A frozen or offline camera fails the run unless we move on to
@@ -1499,12 +1556,11 @@ class TrafficBot {
               if (this.uniqueImageCount > 0) frozenAttempts++;
               if (iAttempt >= maxImageAttempts || frozenAttempts >= maxFrozenAttempts) break;
 
-              const replacements = cameras.filter(c => !c.hasVideo && !usedCameraIds.has(String(c.id)));
-              const fresh = replacements.filter(c => !recentIds.includes(String(c.id)));
-              const next = _.sample(fresh.length > 0 ? fresh : replacements);
-              if (!next || this.runDeadline - Date.now() < MIN_RETRY_BUDGET_MS) break;
+              if (this.runDeadline - Date.now() < MIN_RETRY_BUDGET_MS) break;
               // A sunset replacement started this late would only record the dark
               if (this.sunWindowEnd && this.sunWindowEnd - Date.now() < 10 * 60 * 1000) break;
+              const next = await this.pickReplacement(cameras, usedCameraIds, recentIds, false);
+              if (!next) break;
 
               console.log(`${prefix}Only ${this.uniqueImageCount} unique image(s) from ${this.chosenCamera.id}, trying another camera...`);
               this.cleanup();
@@ -1514,9 +1570,7 @@ class TrafficBot {
               this.uniqueImageCount = 0;
               this.consecutiveDuplicates = 0;
               this.chosenCamera = next;
-              usedCameraIds.add(String(next.id));
-              this.saveRecentCameraId(next.id);
-              console.log(`${prefix}ID ${next.id}: ${next.name}`);
+              console.log(`${prefix}ID ${next.id}: ${next.name} (image)`);
               this.ensureAssetDir();
               this.startTime = new Date();
             }
