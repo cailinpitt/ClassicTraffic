@@ -3,7 +3,6 @@ const keys = require('./keys.js');
 const Path = require('path');
 const Fs = require('fs-extra');
 const _ = require('lodash');
-const { v4: uuidv4 } = require('uuid');
 const { exec } = require('child_process');
 const { AtpAgent } = require('@atproto/api');
 const argv = require('minimist')(process.argv.slice(2));
@@ -118,7 +117,7 @@ class TrafficBot {
     this.runId = process.env.RUN_ID || String(process.pid);
 
     /** @type {string} */
-    this.assetDirectory = `./assets/${this.accountName}-${uuidv4()}/`;
+    this.assetDirectory = `./assets/${this.accountName}-${crypto.randomUUID()}/`;
     /** @type {string} */
     this.pathToVideo = `${this.assetDirectory}camera.mp4`;
     /** @type {Set<string>} */
@@ -1401,7 +1400,7 @@ class TrafficBot {
         this.imageHashes = new Set();
         this.uniqueImageCount = 0;
         this.consecutiveDuplicates = 0;
-        this.assetDirectory = `./assets/${this.accountName}-${uuidv4()}/`;
+        this.assetDirectory = `./assets/${this.accountName}-${crypto.randomUUID()}/`;
         this.pathToVideo = `${this.assetDirectory}camera.mp4`;
         this.weatherStart = null;
         this.weatherEnd = null;
@@ -1450,7 +1449,7 @@ class TrafficBot {
                 if (vAttempt === maxVideoRetries) throw e;
                 console.log(`${prefix}Stream failed for ${this.chosenCamera.id}, trying another camera...`);
                 this.cleanup();
-                this.assetDirectory = `./assets/${this.accountName}-${uuidv4()}/`;
+                this.assetDirectory = `./assets/${this.accountName}-${crypto.randomUUID()}/`;
                 this.pathToVideo = `${this.assetDirectory}camera.mp4`;
                 const freshRemaining = cameras.filter(c =>
                   c.hasVideo && !usedCameraIds.has(String(c.id)) && !recentIds.includes(String(c.id))
@@ -1504,7 +1503,7 @@ class TrafficBot {
 
               console.log(`${prefix}Only ${this.uniqueImageCount} unique image(s) from ${this.chosenCamera.id}, trying another camera...`);
               this.cleanup();
-              this.assetDirectory = `./assets/${this.accountName}-${uuidv4()}/`;
+              this.assetDirectory = `./assets/${this.accountName}-${crypto.randomUUID()}/`;
               this.pathToVideo = `${this.assetDirectory}camera.mp4`;
               this.imageHashes = new Set();
               this.uniqueImageCount = 0;
