@@ -27,6 +27,20 @@ function sunTime(date, lat, lng, isSunrise) {
   return new Date(ms);
 }
 
+// Degrees above the horizon, accurate to well under a degree
+function sunAltitude(date, lat, lng) {
+  const rad = Math.PI / 180;
+  const d = date.getTime() / 86400000 - 10957.5;
+  const g = (357.529 + 0.98560028 * d) * rad;
+  const L = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad;
+  const e = (23.439 - 0.00000036 * d) * rad;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
+  const dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const gmst = 18.697374558 + 24.06570982441908 * d;
+  const hourAngle = (gmst * 15 + lng) * rad - ra;
+  return Math.asin(Math.sin(lat * rad) * Math.sin(dec) + Math.cos(lat * rad) * Math.cos(dec) * Math.cos(hourAngle)) / rad;
+}
+
 function toHHMM(date, tz) {
   return date.toLocaleTimeString('en-US', {
     hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz,
@@ -54,4 +68,4 @@ if (require.main === module) {
   console.log(`SUNSET=${toHHMM(set, tz)}`);
 }
 
-module.exports = { sunTime };
+module.exports = { sunTime, sunAltitude };

@@ -106,6 +106,41 @@ node states/wyoming.js --event sunset --dry-run    # capture now, don't post
 
 Picks are matched to live cameras by name, so a camera that's renamed or offline is skipped. To add one, give its name, coordinates and the names its source lists it under (`rawNames`).
 
+## Storm Posts
+
+When a big storm is under way, the state it's in posts a clip from a camera inside the warning, with a note like `❄️ Winter Storm Warning in effect until 6 PM CT` and a hashtag for the event (`#WinterStorm`).
+
+`run-storm-watch.sh` runs `scripts/storm-watch.js` every 30 minutes. It reads active alerts from [api.weather.gov](https://www.weather.gov/documentation/services-web-api), finds cameras inside the warning's polygon (or its forecast zones, cached in `cron/nws-zones/`), and queues `run-bot.sh <state> --lock-key <state>-storm --id <camera> --note ... --tag ...` with `at now`. Cameras picked for sunsets come first, then video cameras.
+
+| Event | Tag |
+|-------|-----|
+| Blizzard Warning | #Blizzard |
+| Hurricane Warning | #Hurricane |
+| Ice Storm Warning | #IceStorm |
+| Snow Squall Warning (video cameras only) | #SnowSquall |
+| Dust Storm Warning (video cameras only) | #DustStorm |
+| Lake Effect Snow Warning | #LakeEffectSnow |
+| Winter Storm Warning | #WinterStorm |
+| Tropical Storm Warning | #TropicalStorm |
+| Flash Flood Warning | #FlashFlood |
+| Dense Fog Advisory | #Fog |
+
+Tornado and severe thunderstorm warnings are left out: they usually end within the hour, come by the dozen on outbreak days, rarely cover a camera, and are a matter of life and death while they last. River flood warnings and winter weather advisories are left out as too slow-moving or too common to be news.
+
+Limits, tracked in `cron/storm-watch-state.json`:
+
+- One post per state per warning. A warning keeps its VTEC code through updates and across the separate messages for each area, so those count as one.
+- The same kind of warning at most once per state in 20 hours, two storm posts per state a day, ten a day overall and three per run.
+- Only once a warning has begun, with at least an hour left (20 minutes for snow squalls and dust storms, 45 for flash floods).
+- Only in daylight: the sun must be 5° up at the camera, and still up an hour later. A storm that's still going in the morning gets its post then.
+- States whose images refresh every 10 minutes or more (Montana, Alabama, North and South Dakota) sit storms out, because their timelapses take hours.
+
+```
+node scripts/storm-watch.js --dry-run                              # what would start now
+node scripts/storm-watch.js --dry-run --only minnesota,iowa
+node scripts/storm-watch.js --dry-run --fixture test/fixtures/nws-alerts.json --now 2026-12-14T18:00:00Z
+```
+
 ## Road Trips
 
 Road trip mode posts a Bluesky thread showing live traffic across multiple states along a single interstate — one post per state, each reply linking to the next.
@@ -194,6 +229,8 @@ npm run <state>
 | `--dry-run` | Capture and encode but skip posting to Bluesky |
 | `--persist` | Keep the assets folder after the run |
 | `--id <id>` | Force a specific camera instead of random selection |
+| `--note <text>` | Add a line under the camera name |
+| `--tag <Tag>` | Add a hashtag |
 
 Bots are normally invoked by `run-bot.sh`, which adds file locking (prevents overlapping runs), Grafana Loki telemetry, LaunchDarkly feature flag checks, and process timeout enforcement.
 
@@ -218,9 +255,11 @@ scripts/                  # Standalone utility scripts
   check-flag.js               # LaunchDarkly per-bot enabled check (called by run-bot.sh)
   sun-times.js                # NOAA sunrise/sunset calculator
   sunset-times.js             # Today's sunset capture time for each state
+  storm-watch.js              # Starts storm posts from NWS alerts
 run-bot.sh                # Cron wrapper: locking, timeouts, feature flags, telemetry
 run-meta.sh               # Cron wrapper for meta/ scripts: locking, timeouts, logging
 run-road-trip.sh          # Cron wrapper for road trip mode
+run-storm-watch.sh        # Cron wrapper for storm-watch.js
 schedule-skydeck.sh       # Schedules the Chicago skydeck sunrise capture via `at`
 schedule-sunsets.sh       # Schedules each state's sunset post via `at`
 keys.js                   # Credentials (gitignored)

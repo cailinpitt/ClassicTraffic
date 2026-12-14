@@ -412,6 +412,9 @@ class TrafficBot {
       });
     }
 
+    // Sources that serve one random page would rarely include the requested camera
+    if (argv.id !== undefined) this.wantAllCameras = true;
+
     if (argv.event === 'sunrise' || argv.event === 'sunset') {
       this.sunEvent = argv.event;
       // With --id the camera is already decided, so only the label applies
@@ -1025,6 +1028,7 @@ class TrafficBot {
       camera: this.chosenCamera,
       title: titleOverride,
       note: argv.note,
+      extraTags: argv.tag ? [String(argv.tag)] : [],
       timeLabel,
       sunEvent: this.sunEvent,
       weatherStart: this.weatherStart,
