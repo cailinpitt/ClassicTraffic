@@ -34,7 +34,7 @@ START_TIME=$(date +%s)
 printf "\n\n=== $(date) ===\n" >> "$LOG_FILE" 2>&1
 OUTPUT_FILE=$(mktemp)
 EXIT_CODE=0
-timeout 600 /usr/bin/node "$DIR/meta/$SCRIPT.js" "$@" > "$OUTPUT_FILE" 2>&1 || EXIT_CODE=$?
+timeout "${META_TIMEOUT:-600}" /usr/bin/node "$DIR/meta/$SCRIPT.js" "$@" > "$OUTPUT_FILE" 2>&1 || EXIT_CODE=$?
 cat "$OUTPUT_FILE" >> "$LOG_FILE"
 DURATION=$(( $(date +%s) - START_TIME ))
 

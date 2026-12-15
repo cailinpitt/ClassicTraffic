@@ -85,6 +85,8 @@
 
 # Engagement repost every 6 hours.
 0 */6 * * * /home/cailin/Development/ClassicTraffic/run-meta.sh engagement-repost
+# Looks at a sample of recent clips with a local vision model and reposts the standouts (~10 min)
+30 */6 * * * META_TIMEOUT=2400 /home/cailin/Development/ClassicTraffic/run-meta.sh interesting-repost
 
 # Publish post records to R2 for the website.
 */5 * * * * /home/cailin/Development/ClassicTraffic/run-push-web-data.sh

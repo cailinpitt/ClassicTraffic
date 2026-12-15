@@ -93,6 +93,18 @@ These bots post a live video clip if the chosen camera has an HLS stream, or fal
 | Illinois | [@illinois.classictraffic.fyi](https://bsky.app/profile/illinois.classictraffic.fyi) | 870+ image cameras + Chicago live video (Skydeck, Millennium Park and more) + a daily Jane Byrne Interchange timelapse | [Travel Midwest](https://travelmidwest.com/) |
 | Kentucky | [@kentucky.classictraffic.fyi](https://bsky.app/profile/kentucky.classictraffic.fyi) | 350+ (110+ Lexington video, 240+ image-only) | [KYTC](https://maps.kytc.ky.gov/trafficcameras/), [Lexington](https://trafficvid.lexingtonky.gov/) |
 
+## Interesting reposts
+
+Besides reposting what people like (`meta/engagement-repost.js`), `@classictraffic.fyi` reposts clips that look interesting before anyone has liked them. `meta/interesting-repost.js` runs every 6 hours: it takes a random sample of the last 12 hours of posts from `cron/posts`, pulls four frames from each video, and has a local vision model (`gemma4:e2b` through Ollama on the server) rate it 1 to 10. Clips scoring 7 or more are reposted, at most 2 per run, 6 a day and one per state a day, and a camera isn't reposted again for a week. Most clips score 1 to 3; the model is told to look for the odd and the striking (a bug on the lens, raindrops glowing with headlights, a strange camera view, a packed road), not for weather. A run takes about 10 minutes, so `run-meta.sh` needs `META_TIMEOUT=2400`.
+
+```
+node meta/interesting-repost.js --dry-run          # rate a sample, repost nothing
+node meta/interesting-repost.js --post <url>       # rate one post
+node meta/calibrate.js labels.json                 # score posts labelled "yes"/"no" and find the best cutoff
+```
+
+The prompt (`buildPrompt` in `meta/interesting.js`) and the bar of 7 were tuned against 22 posts labelled by hand, 11 interesting and 11 dull: at 7 no dull post passed, but only a third of the interesting ones did. Reposts it makes are logged in `cron/interesting-reposts.json`.
+
 ## FAA WeatherCams
 
 Some runs show a camera from the [FAA's WeatherCams](https://weathercams.faa.gov/) instead of the state's own: aviation weather cameras at airports and mountain passes, 750+ sites in 39 states (Alaska, California, Montana and Colorado have the most). The share of runs grows with the state's FAA cameras, from about 18% for a state with four (Arkansas) to half for a state with 20 or more. The FAA's Weather Camera Program gave permission to use the same feed as its website, including the website's Referer header, and asked for credit. Posts say `📷 FAA WeatherCams` plus whoever hosts the camera, and the website's footer credits the program.
