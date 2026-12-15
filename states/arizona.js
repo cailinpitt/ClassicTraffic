@@ -1,4 +1,5 @@
 const TrafficBot = require('../TrafficBot.js');
+const { cameraViews } = require('../cameraViews.js');
 const Axios = require('axios');
 const Fs = require('fs-extra');
 const _ = require('lodash');
@@ -73,12 +74,7 @@ class ArizonaBot extends TrafficBot {
       console.log(`Total cameras: ${data.recordsTotal}, fetched ${data.data.length} from offset ${randomStart}`);
 
       const cameras = data.data
-        .filter(cam => {
-          const img = cam.images && cam.images[0];
-          return img && img.imageUrl && !img.disabled && !img.blocked;
-        })
-        .map(cam => {
-          const img = cam.images[0];
+        .flatMap(cam => cameraViews(cam).map(({ img, id, extraView }) => {
           const coordMatch = cam.latLng?.geography?.wellKnownText?.match(
             /POINT \(([^ ]+) ([^ ]+)\)/
           );
@@ -86,13 +82,14 @@ class ArizonaBot extends TrafficBot {
           const latitude = coordMatch ? parseFloat(coordMatch[2]) : 0;
 
           return {
-            id: cam.id,
+            id,
+            extraView,
             name: cam.location || cam.roadway,
             url: `https://www.az511.gov${img.imageUrl}`,
             latitude,
             longitude,
           };
-        });
+        }));
 
       console.log(`${cameras.length} cameras with images on this page`);
       return cameras;

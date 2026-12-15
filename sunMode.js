@@ -31,13 +31,17 @@ function matchPicks(accountName, cameras, picks) {
   const clean = name => norm(cleanName(accountName, name));
   // Looser comparisons only count when they point at exactly one camera
   const only = found => (found.length === 1 ? found[0] : undefined);
-  return picks.map(pick => {
+  const primary = cameras.filter(c => !c.extraView);
+  const match = (pick, cameras) => {
     const raw = new Set(pick.rawNames.map(norm));
     const rough = new Set([pick.name, ...pick.rawNames].map(loose));
-    const camera = cameras.find(c => raw.has(norm(c.name)))
+    return cameras.find(c => raw.has(norm(c.name)))
       || cameras.find(c => clean(c.name) === norm(pick.name))
       || only(cameras.filter(c => rough.has(loose(c.name))))
       || (pick.lat && only(cameras.filter(c => Math.hypot(c.latitude - pick.lat, c.longitude - pick.lng) < 0.0003)));
+  };
+  return picks.map(pick => {
+    const camera = match(pick, primary) || match(pick, cameras);
     return camera && { camera, pick: pick.name };
   }).filter(Boolean);
 }

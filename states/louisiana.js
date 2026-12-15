@@ -1,4 +1,5 @@
 const TrafficBot = require('../TrafficBot.js');
+const { cameraViews } = require('../cameraViews.js');
 const Axios = require('axios');
 const _ = require('lodash');
 
@@ -76,12 +77,7 @@ class LouisianaBot extends TrafficBot {
       console.log(`Fetched ${data.data.length} cameras`);
 
       const cameras = data.data
-        .filter(cam => {
-          const img = cam.images && cam.images[0];
-          return img && !img.disabled && !img.blocked;
-        })
-        .map(cam => {
-          const img = cam.images[0];
+        .flatMap(cam => cameraViews(cam).map(({ img, id, extraView }) => {
           const coordMatch = cam.latLng?.geography?.wellKnownText?.match(
             /POINT \(([^ ]+) ([^ ]+)\)/
           );
@@ -90,7 +86,8 @@ class LouisianaBot extends TrafficBot {
           const hasVideo = !!(img.videoUrl && !img.videoDisabled);
 
           return {
-            id: cam.id,
+            id,
+            extraView,
             imageId: img.id,
             name: cam.location || cam.roadway,
             url: hasVideo ? img.videoUrl : `https://www.511la.org${img.imageUrl}`,
@@ -98,7 +95,7 @@ class LouisianaBot extends TrafficBot {
             latitude,
             longitude,
           };
-        });
+        }));
 
       const videoCount = cameras.filter(c => c.hasVideo).length;
       const imageCount = cameras.filter(c => !c.hasVideo).length;
