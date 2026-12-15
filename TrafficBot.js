@@ -1474,7 +1474,7 @@ class TrafficBot {
         return;
       }
 
-      console.log(`Logged in as @${account.identifier}`);
+      console.log(`Logged in as @${this.agent.session.handle}`);
 
       const cameras = await this.fetchCameras();
       if (cameras.length === 0) {

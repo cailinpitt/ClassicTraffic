@@ -5,15 +5,17 @@
 //   node meta/setup-profiles.js --apply          publish to every account
 //   node meta/setup-profiles.js --apply --only ohio,texas
 //
-// Safe to re-run: an account that already has a pinned post keeps it.
+// Safe to re-run: an account that already has a pinned post keeps it. With
+// --repin, an explainer this script posted with an out-of-date starter pack
+// link is replaced, and the old one deleted. Other pinned posts are left alone.
 const argv = require('minimist')(process.argv.slice(2));
 const { AtpAgent, RichText } = require('@atproto/api');
 const keys = require('../keys.js');
 const { STATE_NAMES } = require('../postText.js');
 
-const STARTER_PACK = 'https://bsky.app/starter-pack/classictraffic.bsky.social';
-const ROAD_TRIPS = '@roadtriptrafficcam.bsky.social';
-const UMBRELLA = '@classictraffic.bsky.social';
+const STARTER_PACK = 'https://bsky.app/starter-pack/did:plc:tywcq5ggl4bggjgisgrvhlkr/3mjggqgewhm25';
+const ROAD_TRIPS = '@roadtrips.classictraffic.fyi';
+const UMBRELLA = '@classictraffic.fyi';
 
 function copyFor(key) {
   // The umbrella account's bio is hand-written; only give it a pinned post.
@@ -36,6 +38,33 @@ function copyFor(key) {
   };
 }
 
+// The long link is shown cut short, the way Bluesky's own composer does it
+const SHORT_LINK = 'bsky.app/starter-pack/did:plc:t...';
+
+async function pinText(agent, pin) {
+  const text = new RichText({ text: pin.split(STARTER_PACK).join(SHORT_LINK) });
+  await text.detectFacets(agent);
+  const links = [];
+  for (let at = text.text.indexOf(SHORT_LINK); at >= 0; at = text.text.indexOf(SHORT_LINK, at + 1)) {
+    const byteStart = Buffer.byteLength(text.text.slice(0, at));
+    links.push({
+      index: { byteStart, byteEnd: byteStart + Buffer.byteLength(SHORT_LINK) },
+      features: [{ $type: 'app.bsky.richtext.facet#link', uri: STARTER_PACK }],
+    });
+  }
+  const facets = [...(text.facets || []).filter(f => !links.some(l => l.index.byteStart === f.index.byteStart)), ...links];
+  return { text: text.text, facets };
+}
+
+// Whether a pinned post is one of our explainers with a dead link in it
+async function isStaleExplainer(agent, pinned) {
+  const { data } = await agent.getPosts({ uris: [pinned.uri] });
+  const record = data.posts[0]?.record;
+  if (!record?.text.startsWith('📷') || !record.text.includes('bsky.app/starter-pack/')) return false;
+  const links = (record.facets || []).flatMap(f => f.features.map(x => x.uri)).filter(Boolean);
+  return !links.includes(STARTER_PACK);
+}
+
 async function apply(key, account) {
   const { bio, pin } = copyFor(key);
   const agent = new AtpAgent({ service: keys.service });
@@ -43,10 +72,10 @@ async function apply(key, account) {
 
   const { data: profile } = await agent.getProfile({ actor: agent.session.did });
   let pinnedPost;
-  if (!profile.pinnedPost) {
-    const text = new RichText({ text: pin });
-    await text.detectFacets(agent);
-    const post = await agent.post({ text: text.text, facets: text.facets, createdAt: new Date().toISOString() });
+  const stale = argv.repin && profile.pinnedPost && await isStaleExplainer(agent, profile.pinnedPost)
+    ? profile.pinnedPost : null;
+  if (!profile.pinnedPost || stale) {
+    const post = await agent.post({ ...await pinText(agent, pin), createdAt: new Date().toISOString() });
     pinnedPost = { uri: post.uri, cid: post.cid };
   }
 
@@ -57,7 +86,10 @@ async function apply(key, account) {
       ...(pinnedPost && { pinnedPost }),
     }));
   }
-  console.log(`[${key}] ${bio ? 'bio updated' : 'bio kept'}, ${pinnedPost ? 'explainer pinned' : 'existing pin kept'}`);
+  // Only once the new one is pinned
+  if (stale) await agent.deletePost(stale.uri);
+  const pinned = stale ? 'explainer replaced' : pinnedPost ? 'explainer pinned' : 'existing pin kept';
+  console.log(`[${key}] ${bio ? 'bio updated' : 'bio kept'}, ${pinned}`);
 }
 
 async function run() {

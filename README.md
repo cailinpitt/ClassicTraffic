@@ -4,7 +4,7 @@
 
 Bluesky bots that post traffic camera videos for every U.S. state. Each bot runs on a 30-minute cron and posts a timelapse or live video clip from a randomly chosen camera.
 
-**Follow them all:** [ClassicTraffic starter pack](https://bsky.app/starter-pack/classictraffic.bsky.social) · [@classictraffic.bsky.social](https://bsky.app/profile/classictraffic.bsky.social) reposts the best of them · [road trips](https://bsky.app/profile/roadtriptrafficcam.bsky.social) follow one highway across states
+**Follow them all:** [ClassicTraffic starter pack](https://bsky.app/starter-pack/did:plc:tywcq5ggl4bggjgisgrvhlkr/3mjggqgewhm25) · [@classictraffic.fyi](https://bsky.app/profile/classictraffic.fyi) reposts the best of them · [road trips](https://bsky.app/profile/roadtrips.classictraffic.fyi) follow one highway across states
 
 ## How It Works
 
@@ -24,27 +24,27 @@ Each bot tracks the last 48 chosen cameras and prefers cameras it hasn't used re
 
 | State | Account | Cameras | Interval | fps | Source |
 |-------|---------|---------|----------|-----|--------|
-| Ohio | [@ohiotrafficcams.bsky.social](https://bsky.app/profile/ohiotrafficcams.bsky.social) | 2000+ | 6s | 10 | [OHGO](https://ohgo.com/) |
-| Montana | [@montanatrafficcams.bsky.social](https://bsky.app/profile/montanatrafficcams.bsky.social) | 400+ | 15 min | 5 | [Montana MDT](https://www.mdt.mt.gov/) |
-| Utah | [@utahtrafficcams.bsky.social](https://bsky.app/profile/utahtrafficcams.bsky.social) | 2000+ | 2 min | 10 | [Utah 511](https://prod-ut.ibi511.com/) |
-| Alabama | [@alabamatrafficcams.bsky.social](https://bsky.app/profile/alabamatrafficcams.bsky.social) | 640+ | 15 min | 5 | [AlgoTraffic](https://algotraffic.com/) |
-| Connecticut | [@cttrafficcams.bsky.social](https://bsky.app/profile/cttrafficcams.bsky.social) | 400+ | 8s | 10 | [CTRoads](https://ctroads.org/) |
-| Idaho | [@idahotrafficcams.bsky.social](https://bsky.app/profile/idahotrafficcams.bsky.social) | 300+ | 60s | 5 | [511 Idaho](https://511.idaho.gov/) |
-| Arizona | [@arizonatrafficcams.bsky.social](https://bsky.app/profile/arizonatrafficcams.bsky.social) | 500+ | 60s | 10 | [AZ511](https://www.az511.gov/) |
-| Alaska | [@alaskatrafficcams.bsky.social](https://bsky.app/profile/alaskatrafficcams.bsky.social) | 300+ | 60s | 10 | [511 Alaska](https://511.alaska.gov/) |
-| Washington | [@watrafficcams.bsky.social](https://bsky.app/profile/watrafficcams.bsky.social) | 1600+ | 2 min | 10 | [WSDOT](https://wsdot.com/travel/real-time/cameras) |
-| Kansas | [@kansastrafficcams.bsky.social](https://bsky.app/profile/kansastrafficcams.bsky.social) | 360+ | 6s | 10 | [KanDrive](https://www.kandrive.gov/) |
-| New Hampshire | [@nhtrafficcams.bsky.social](https://bsky.app/profile/nhtrafficcams.bsky.social) | 100+ | 2 min | 5 | [New England 511](https://newengland511.org/) |
-| Maine | [@mainetrafficcams.bsky.social](https://bsky.app/profile/mainetrafficcams.bsky.social) | 100+ | 2 min | 5 | [New England 511](https://newengland511.org/) |
-| Vermont | [@vermonttrafficcams.bsky.social](https://bsky.app/profile/vermonttrafficcams.bsky.social) | 100+ | 2 min | 5 | [New England 511](https://newengland511.org/) |
-| South Dakota | [@sdtrafficcams.bsky.social](https://bsky.app/profile/sdtrafficcams.bsky.social) | 570+ | 10 min | 5 | [SD511](https://www.sd511.org/) |
-| North Dakota | [@ndtrafficcams.bsky.social](https://bsky.app/profile/ndtrafficcams.bsky.social) | 570+ | 15 min | 5 | [ND Travel](https://travel.dot.nd.gov/) |
-| Nebraska | [@netrafficcams.bsky.social](https://bsky.app/profile/netrafficcams.bsky.social) | 1080+ | 5 min | 5 | [Nebraska 511](https://www.511.nebraska.gov/) |
-| Michigan | [@mitrafficcams.bsky.social](https://bsky.app/profile/mitrafficcams.bsky.social) | 750+ | 6s | 10 | [MiDrive](https://mdotjboss.state.mi.us/MiDrive/cameras) |
-| Oregon | [@oregontrafficcams.bsky.social](https://bsky.app/profile/oregontrafficcams.bsky.social) | 1100+ | 5 min | 5 | [TripCheck](https://www.tripcheck.com/) |
-| Indiana | [@indianatrafficcams.bsky.social](https://bsky.app/profile/indianatrafficcams.bsky.social) | 730+ | 60s | 5 | [511IN](https://511in.org/) |
-| Kentucky | [@kytrafficcams.bsky.social](https://bsky.app/profile/kytrafficcams.bsky.social) | 240+ | 6s | 10 | [KYTC](https://maps.kytc.ky.gov/trafficcameras/) |
-| Wyoming | [@wyomingtrafficcams.bsky.social](https://bsky.app/profile/wyomingtrafficcams.bsky.social) | 220+ | 2 min | 5 | [WYOROAD](https://www.wyoroad.info/) |
+| Ohio | [@ohio.classictraffic.fyi](https://bsky.app/profile/ohio.classictraffic.fyi) | 2000+ | 6s | 10 | [OHGO](https://ohgo.com/) |
+| Montana | [@montana.classictraffic.fyi](https://bsky.app/profile/montana.classictraffic.fyi) | 400+ | 15 min | 5 | [Montana MDT](https://www.mdt.mt.gov/) |
+| Utah | [@utah.classictraffic.fyi](https://bsky.app/profile/utah.classictraffic.fyi) | 2000+ | 2 min | 10 | [Utah 511](https://prod-ut.ibi511.com/) |
+| Alabama | [@alabama.classictraffic.fyi](https://bsky.app/profile/alabama.classictraffic.fyi) | 640+ | 15 min | 5 | [AlgoTraffic](https://algotraffic.com/) |
+| Connecticut | [@connecticut.classictraffic.fyi](https://bsky.app/profile/connecticut.classictraffic.fyi) | 400+ | 8s | 10 | [CTRoads](https://ctroads.org/) |
+| Idaho | [@idaho.classictraffic.fyi](https://bsky.app/profile/idaho.classictraffic.fyi) | 300+ | 60s | 5 | [511 Idaho](https://511.idaho.gov/) |
+| Arizona | [@arizona.classictraffic.fyi](https://bsky.app/profile/arizona.classictraffic.fyi) | 500+ | 60s | 10 | [AZ511](https://www.az511.gov/) |
+| Alaska | [@alaska.classictraffic.fyi](https://bsky.app/profile/alaska.classictraffic.fyi) | 300+ | 60s | 10 | [511 Alaska](https://511.alaska.gov/) |
+| Washington | [@washington.classictraffic.fyi](https://bsky.app/profile/washington.classictraffic.fyi) | 1600+ | 2 min | 10 | [WSDOT](https://wsdot.com/travel/real-time/cameras) |
+| Kansas | [@kansas.classictraffic.fyi](https://bsky.app/profile/kansas.classictraffic.fyi) | 360+ | 6s | 10 | [KanDrive](https://www.kandrive.gov/) |
+| New Hampshire | [@newhampshire.classictraffic.fyi](https://bsky.app/profile/newhampshire.classictraffic.fyi) | 100+ | 2 min | 5 | [New England 511](https://newengland511.org/) |
+| Maine | [@maine.classictraffic.fyi](https://bsky.app/profile/maine.classictraffic.fyi) | 100+ | 2 min | 5 | [New England 511](https://newengland511.org/) |
+| Vermont | [@vermont.classictraffic.fyi](https://bsky.app/profile/vermont.classictraffic.fyi) | 100+ | 2 min | 5 | [New England 511](https://newengland511.org/) |
+| South Dakota | [@southdakota.classictraffic.fyi](https://bsky.app/profile/southdakota.classictraffic.fyi) | 570+ | 10 min | 5 | [SD511](https://www.sd511.org/) |
+| North Dakota | [@northdakota.classictraffic.fyi](https://bsky.app/profile/northdakota.classictraffic.fyi) | 570+ | 15 min | 5 | [ND Travel](https://travel.dot.nd.gov/) |
+| Nebraska | [@nebraska.classictraffic.fyi](https://bsky.app/profile/nebraska.classictraffic.fyi) | 1080+ | 5 min | 5 | [Nebraska 511](https://www.511.nebraska.gov/) |
+| Michigan | [@michigan.classictraffic.fyi](https://bsky.app/profile/michigan.classictraffic.fyi) | 750+ | 6s | 10 | [MiDrive](https://mdotjboss.state.mi.us/MiDrive/cameras) |
+| Oregon | [@oregon.classictraffic.fyi](https://bsky.app/profile/oregon.classictraffic.fyi) | 1100+ | 5 min | 5 | [TripCheck](https://www.tripcheck.com/) |
+| Indiana | [@indiana.classictraffic.fyi](https://bsky.app/profile/indiana.classictraffic.fyi) | 730+ | 60s | 5 | [511IN](https://511in.org/) |
+| Kentucky | [@kentucky.classictraffic.fyi](https://bsky.app/profile/kentucky.classictraffic.fyi) | 240+ | 6s | 10 | [KYTC](https://maps.kytc.ky.gov/trafficcameras/) |
+| Wyoming | [@wyoming.classictraffic.fyi](https://bsky.app/profile/wyoming.classictraffic.fyi) | 220+ | 2 min | 5 | [WYOROAD](https://www.wyoroad.info/) |
 
 Montana posts 24-hour timelapses (images captured every 15 minutes over a full day). Ohio has a 25% chance of posting a multi-camera thread instead of a single post.
 
@@ -54,28 +54,28 @@ Clip durations are sampled randomly from 1–8 minutes per run and encoded at 2�
 
 | State | Account | Cameras | Auth | Source |
 |-------|---------|---------|------|--------|
-| Florida | [@floridatrafficcams.bsky.social](https://bsky.app/profile/floridatrafficcams.bsky.social) | 4500+ | DIVAS | [FL511](https://fl511.com/) |
-| Wisconsin | [@wisctrafficcams.bsky.social](https://bsky.app/profile/wisctrafficcams.bsky.social) | 480+ | — | [511WI](https://511wi.gov/) |
-| New York | [@newyorktrafficcams.bsky.social](https://bsky.app/profile/newyorktrafficcams.bsky.social) | 3000+ | — | [511NY](https://511ny.org/) |
-| Delaware | [@detrafficcams.bsky.social](https://bsky.app/profile/detrafficcams.bsky.social) | 330+ | — | [DelDOT](https://deldot.gov/) |
-| Georgia | [@georgiatrafficcams.bsky.social](https://bsky.app/profile/georgiatrafficcams.bsky.social) | 3800+ | DIVAS | [511GA](https://511ga.org/) |
-| South Carolina | [@sctrafficcams.bsky.social](https://bsky.app/profile/sctrafficcams.bsky.social) | 730+ | — | [511SC](https://www.511sc.org/) |
-| North Carolina | [@nctrafficcams.bsky.social](https://bsky.app/profile/nctrafficcams.bsky.social) | 1100+ | — | [NCDOT](https://nc.prod.traveliq.co/) |
-| Tennessee | [@tntrafficcams.bsky.social](https://bsky.app/profile/tntrafficcams.bsky.social) | 660+ | — | [SmartWay](https://smartway.tn.gov/) |
-| Arkansas | [@artrafficcams.bsky.social](https://bsky.app/profile/artrafficcams.bsky.social) | 540+ | Token | [IDriveArkansas](https://www.idrivearkansas.com/) |
-| Oklahoma | [@oklatrafficcams.bsky.social](https://bsky.app/profile/oklatrafficcams.bsky.social) | 390+ | — | [OKTraffic](https://oktraffic.org/) |
-| Virginia | [@vatrafficcams.bsky.social](https://bsky.app/profile/vatrafficcams.bsky.social) | 500+ | — | [VDOT 511](https://511.vdot.virginia.gov/) |
-| Mississippi | [@mstrafficcams.bsky.social](https://bsky.app/profile/mstrafficcams.bsky.social) | 390+ | — | [MDOTtraffic](https://www.mdottraffic.com/) |
-| Pennsylvania | [@patrafficcams.bsky.social](https://bsky.app/profile/patrafficcams.bsky.social) | 1430+ | DIVAS | [511PA](https://www.511pa.com/) |
-| Massachusetts | [@matrafficcams.bsky.social](https://bsky.app/profile/matrafficcams.bsky.social) | 290+ | Token | [Mass511](https://mass511.com/) |
-| New Jersey | [@njtrafficcams.bsky.social](https://bsky.app/profile/njtrafficcams.bsky.social) | 110+ | — | [511NJ](https://511nj.org/) |
-| Maryland | [@mdtrafficcams.bsky.social](https://bsky.app/profile/mdtrafficcams.bsky.social) | 550+ | — | [CHART](https://chart.maryland.gov/) |
-| Missouri | [@motrafficcams.bsky.social](https://bsky.app/profile/motrafficcams.bsky.social) | 870+ | — | [MoDOT Traveler](https://traveler.modot.org/) |
-| Texas | [@texastrafficcams.bsky.social](https://bsky.app/profile/texastrafficcams.bsky.social) | 3400+ | — | [DriveTexas](https://drivetexas.org/) |
-| West Virginia | [@wvtrafficcams.bsky.social](https://bsky.app/profile/wvtrafficcams.bsky.social) | 120+ | — | [WV511](https://wv511.org/) |
-| New Mexico | [@nmtrafficcams.bsky.social](https://bsky.app/profile/nmtrafficcams.bsky.social) | 180+ | — | [NMRoads](https://nmroads.com/) |
-| Rhode Island | [@ritrafficcams.bsky.social](https://bsky.app/profile/ritrafficcams.bsky.social) | 130+ | — | [RIDOT](https://www.dot.ri.gov/travel/cameras_metro.php) |
-| Louisiana | [@latrafficcams.bsky.social](https://bsky.app/profile/latrafficcams.bsky.social) | 330+ | Token | [511LA](https://www.511la.org/) |
+| Florida | [@florida.classictraffic.fyi](https://bsky.app/profile/florida.classictraffic.fyi) | 4500+ | DIVAS | [FL511](https://fl511.com/) |
+| Wisconsin | [@wisconsin.classictraffic.fyi](https://bsky.app/profile/wisconsin.classictraffic.fyi) | 480+ | — | [511WI](https://511wi.gov/) |
+| New York | [@newyork.classictraffic.fyi](https://bsky.app/profile/newyork.classictraffic.fyi) | 3000+ | — | [511NY](https://511ny.org/) |
+| Delaware | [@delaware.classictraffic.fyi](https://bsky.app/profile/delaware.classictraffic.fyi) | 330+ | — | [DelDOT](https://deldot.gov/) |
+| Georgia | [@georgia.classictraffic.fyi](https://bsky.app/profile/georgia.classictraffic.fyi) | 3800+ | DIVAS | [511GA](https://511ga.org/) |
+| South Carolina | [@southcarolina.classictraffic.fyi](https://bsky.app/profile/southcarolina.classictraffic.fyi) | 730+ | — | [511SC](https://www.511sc.org/) |
+| North Carolina | [@northcarolina.classictraffic.fyi](https://bsky.app/profile/northcarolina.classictraffic.fyi) | 1100+ | — | [NCDOT](https://nc.prod.traveliq.co/) |
+| Tennessee | [@tennessee.classictraffic.fyi](https://bsky.app/profile/tennessee.classictraffic.fyi) | 660+ | — | [SmartWay](https://smartway.tn.gov/) |
+| Arkansas | [@arkansas.classictraffic.fyi](https://bsky.app/profile/arkansas.classictraffic.fyi) | 540+ | Token | [IDriveArkansas](https://www.idrivearkansas.com/) |
+| Oklahoma | [@oklahoma.classictraffic.fyi](https://bsky.app/profile/oklahoma.classictraffic.fyi) | 390+ | — | [OKTraffic](https://oktraffic.org/) |
+| Virginia | [@virginia.classictraffic.fyi](https://bsky.app/profile/virginia.classictraffic.fyi) | 500+ | — | [VDOT 511](https://511.vdot.virginia.gov/) |
+| Mississippi | [@mississippi.classictraffic.fyi](https://bsky.app/profile/mississippi.classictraffic.fyi) | 390+ | — | [MDOTtraffic](https://www.mdottraffic.com/) |
+| Pennsylvania | [@pennsylvania.classictraffic.fyi](https://bsky.app/profile/pennsylvania.classictraffic.fyi) | 1430+ | DIVAS | [511PA](https://www.511pa.com/) |
+| Massachusetts | [@massachusetts.classictraffic.fyi](https://bsky.app/profile/massachusetts.classictraffic.fyi) | 290+ | Token | [Mass511](https://mass511.com/) |
+| New Jersey | [@newjersey.classictraffic.fyi](https://bsky.app/profile/newjersey.classictraffic.fyi) | 110+ | — | [511NJ](https://511nj.org/) |
+| Maryland | [@maryland.classictraffic.fyi](https://bsky.app/profile/maryland.classictraffic.fyi) | 550+ | — | [CHART](https://chart.maryland.gov/) |
+| Missouri | [@missouri.classictraffic.fyi](https://bsky.app/profile/missouri.classictraffic.fyi) | 870+ | — | [MoDOT Traveler](https://traveler.modot.org/) |
+| Texas | [@texas.classictraffic.fyi](https://bsky.app/profile/texas.classictraffic.fyi) | 3400+ | — | [DriveTexas](https://drivetexas.org/) |
+| West Virginia | [@westvirginia.classictraffic.fyi](https://bsky.app/profile/westvirginia.classictraffic.fyi) | 120+ | — | [WV511](https://wv511.org/) |
+| New Mexico | [@newmexico.classictraffic.fyi](https://bsky.app/profile/newmexico.classictraffic.fyi) | 180+ | — | [NMRoads](https://nmroads.com/) |
+| Rhode Island | [@rhodeisland.classictraffic.fyi](https://bsky.app/profile/rhodeisland.classictraffic.fyi) | 130+ | — | [RIDOT](https://www.dot.ri.gov/travel/cameras_metro.php) |
+| Louisiana | [@louisiana.classictraffic.fyi](https://bsky.app/profile/louisiana.classictraffic.fyi) | 330+ | Token | [511LA](https://www.511la.org/) |
 
 **DIVAS auth**: The 511 platform (FL511, 511GA, 511PA) requires a two-step token exchange — a session token from the 511 portal is exchanged with the arcadis-ivds.com API to get an authenticated HLS URL. Georgia and Pennsylvania use the image ID (not the camera ID) for this exchange.
 
@@ -85,13 +85,13 @@ These bots post a live video clip if the chosen camera has an HLS stream, or fal
 
 | State | Account | Cameras | Source |
 |-------|---------|---------|--------|
-| Nevada | [@nevadatrafficcams.bsky.social](https://bsky.app/profile/nevadatrafficcams.bsky.social) | 645+ | [NVRoads](https://www.nvroads.com/) |
-| California | [@catrafficcams.bsky.social](https://bsky.app/profile/catrafficcams.bsky.social) | 2000+ across 12 Caltrans districts | [Caltrans](https://cwwp2.dot.ca.gov/) |
-| Colorado | [@cotrafficcams.bsky.social](https://bsky.app/profile/cotrafficcams.bsky.social) | 1000+ (800+ video, 200+ image-only) | [COtrip](https://www.cotrip.org/) |
-| Iowa | [@iowatrafficcams.bsky.social](https://bsky.app/profile/iowatrafficcams.bsky.social) | 1170+ (620+ video, 540+ image-only) | [511 Iowa](https://511ia.org/) |
-| Hawaii | [@hawaiitrafficcams.bsky.social](https://bsky.app/profile/hawaiitrafficcams.bsky.social) | 310+ (280+ video, 30+ image-only) | [GoAkamai](http://www.goakamai.org/) |
-| Minnesota | [@mntrafficcams.bsky.social](https://bsky.app/profile/mntrafficcams.bsky.social) | 1510+ (1230+ video, 270+ image-only) | [511MN](https://511mn.org/) |
-| Illinois | [@iltrafficcams.bsky.social](https://bsky.app/profile/iltrafficcams.bsky.social) | 870+ image cameras + Chicago live video (Skydeck, Millennium Park and more) + a daily Jane Byrne Interchange timelapse | [Travel Midwest](https://travelmidwest.com/) |
+| Nevada | [@nevada.classictraffic.fyi](https://bsky.app/profile/nevada.classictraffic.fyi) | 645+ | [NVRoads](https://www.nvroads.com/) |
+| California | [@california.classictraffic.fyi](https://bsky.app/profile/california.classictraffic.fyi) | 2000+ across 12 Caltrans districts | [Caltrans](https://cwwp2.dot.ca.gov/) |
+| Colorado | [@colorado.classictraffic.fyi](https://bsky.app/profile/colorado.classictraffic.fyi) | 1000+ (800+ video, 200+ image-only) | [COtrip](https://www.cotrip.org/) |
+| Iowa | [@iowa.classictraffic.fyi](https://bsky.app/profile/iowa.classictraffic.fyi) | 1170+ (620+ video, 540+ image-only) | [511 Iowa](https://511ia.org/) |
+| Hawaii | [@hawaii.classictraffic.fyi](https://bsky.app/profile/hawaii.classictraffic.fyi) | 310+ (280+ video, 30+ image-only) | [GoAkamai](http://www.goakamai.org/) |
+| Minnesota | [@minnesota.classictraffic.fyi](https://bsky.app/profile/minnesota.classictraffic.fyi) | 1510+ (1230+ video, 270+ image-only) | [511MN](https://511mn.org/) |
+| Illinois | [@illinois.classictraffic.fyi](https://bsky.app/profile/illinois.classictraffic.fyi) | 870+ image cameras + Chicago live video (Skydeck, Millennium Park and more) + a daily Jane Byrne Interchange timelapse | [Travel Midwest](https://travelmidwest.com/) |
 
 ## Sunset Posts
 
@@ -165,7 +165,7 @@ The thread requires at least 2 states to succeed. All states use the same random
 
 ## Meta Account
 
-[@classictraffic.bsky.social](https://bsky.app/profile/classictraffic.bsky.social) is the project's umbrella account. It doesn't post original content — it exists to host the fleet-wide [starter pack](https://bsky.app/starter-pack/classictraffic.bsky.social) and surface notable posts from the state bots. Credentials live in `keys.js` under the `meta` key.
+[@classictraffic.fyi](https://bsky.app/profile/classictraffic.fyi) is the project's umbrella account. It doesn't post original content — it exists to host the fleet-wide [starter pack](https://bsky.app/starter-pack/did:plc:tywcq5ggl4bggjgisgrvhlkr/3mjggqgewhm25) and surface notable posts from the state bots. Credentials live in `keys.js` under the `meta` key.
 
 ### Engagement-Based Reposts
 

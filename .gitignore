@@ -11,3 +11,4 @@ assets/
 highway-routes/
 roadtrip/highway-routes/
 .claude/
+keys.js.*
