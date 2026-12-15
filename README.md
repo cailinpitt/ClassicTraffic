@@ -95,7 +95,7 @@ These bots post a live video clip if the chosen camera has an HLS stream, or fal
 
 ## Interesting reposts
 
-Besides reposting what people like (`meta/engagement-repost.js`), `@classictraffic.fyi` reposts clips that look interesting before anyone has liked them. `meta/interesting-repost.js` runs every 6 hours: it takes a random sample of the last 12 hours of posts from `cron/posts`, pulls four frames from each video, and has a local vision model (`gemma4:e2b` through Ollama on the server) rate it 1 to 10. Clips scoring 7 or more are reposted, at most 2 per run, 6 a day and one per state a day, and a camera isn't reposted again for a week. Most clips score 1 to 3; the model is told to look for the odd and the striking (a bug on the lens, raindrops glowing with headlights, a strange camera view, a packed road), not for weather. A run takes about 10 minutes, so `run-meta.sh` needs `META_TIMEOUT=2400`.
+Besides reposting what people like (`meta/engagement-repost.js`), `@classictraffic.fyi` reposts clips that look interesting before anyone has liked them. `meta/interesting-repost.js` runs every 6 hours: it takes a random sample of the last 12 hours of posts from `cron/posts`, pulls four frames from each video, and has a local vision model (`gemma4:e2b` through Ollama on the server) rate it 1 to 10. Clips scoring 9 or more are reposted, at most 2 per run, 6 a day and one per state a day, and a camera isn't reposted again for a week. Most clips score 1 to 3; the model is told to look for the odd and the striking (a bug on the lens, raindrops glowing with headlights, a strange camera view, a packed road), not for weather. A run takes about 10 minutes, so `run-meta.sh` needs `META_TIMEOUT=2400`.
 
 ```
 node meta/interesting-repost.js --dry-run          # rate a sample, repost nothing
@@ -103,7 +103,7 @@ node meta/interesting-repost.js --post <url>       # rate one post
 node meta/calibrate.js labels.json                 # score posts labelled "yes"/"no" and find the best cutoff
 ```
 
-The prompt (`buildPrompt` in `meta/interesting.js`) and the bar of 7 were tuned against 22 posts labelled by hand, 11 interesting and 11 dull: at 7 no dull post passed, but only a third of the interesting ones did. Reposts it makes are logged in `cron/interesting-reposts.json`.
+The prompt (`buildPrompt` in `meta/interesting.js`) and the bar were tuned against posts labelled by hand in `meta/labels.json`. A bar of 7 looked fine on the first 22 (half interesting, half dull) but on a random sample it reposted two clips that were then judged dull (murky night lights, a frosty roadside), both scoring 8, so the bar is 9. That passes few clips: expect a handful a week. Reposts it makes are logged in `cron/interesting-reposts.json`.
 
 ## FAA WeatherCams
 

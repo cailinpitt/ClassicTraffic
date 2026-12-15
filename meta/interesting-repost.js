@@ -2,7 +2,7 @@
 //
 // A random sample of the last 12 hours of post records (cron/posts) is rated by
 // a local vision model (Ollama) that looks at four frames of each video. Only
-// clips that score 7 or more are reposted, a few a day at most.
+// clips that score 9 or more are reposted, a few a day at most.
 //
 //   node meta/interesting-repost.js --dry-run     # rate and print, repost nothing
 //   --model <name>   Ollama model (default gemma4:e2b)
@@ -22,7 +22,10 @@ const dryRun = !!argv['dry-run'];
 
 const MODEL = argv.model || 'gemma4:e2b';
 const { grabFrames, rate, unloadModel, fetchPostRecord } = require('./vision.js');
-const MIN_SCORE = 7;
+// Set from posts labelled by hand (meta/labels.json): at 7, a random sample of
+// real posts gave a frosty roadside and murky night lights that were judged dull;
+// they scored 8, so only 9 and above is reposted. Expect only a few a week.
+const MIN_SCORE = 9;
 const MAX_PER_RUN = Number(argv.max) || 2;
 const MAX_PER_DAY = 6;
 const CAMERA_COOLDOWN_DAYS = 7;
