@@ -93,6 +93,19 @@ These bots post a live video clip if the chosen camera has an HLS stream, or fal
 | Illinois | [@illinois.classictraffic.fyi](https://bsky.app/profile/illinois.classictraffic.fyi) | 870+ image cameras + Chicago live video (Skydeck, Millennium Park and more) + a daily Jane Byrne Interchange timelapse | [Travel Midwest](https://travelmidwest.com/) |
 | Kentucky | [@kentucky.classictraffic.fyi](https://bsky.app/profile/kentucky.classictraffic.fyi) | 350+ (110+ Lexington video, 240+ image-only) | [KYTC](https://maps.kytc.ky.gov/trafficcameras/), [Lexington](https://trafficvid.lexingtonky.gov/) |
 
+## FAA WeatherCams
+
+Some runs show a camera from the [FAA's WeatherCams](https://weathercams.faa.gov/) instead of the state's own: aviation weather cameras at airports and mountain passes, 750+ sites in 39 states (Alaska, California, Montana and Colorado have the most). The share of runs grows with the state's FAA cameras, from about 18% for a state with four (Arkansas) to half for a state with 20 or more. The FAA's Weather Camera Program gave permission to use the same feed as its website, including the website's Referer header, and asked for credit. Posts say `📷 FAA WeatherCams` plus whoever hosts the camera, and the website's footer credits the program.
+
+The FAA keeps about a month of pictures for each camera, one every 10 minutes, so a timelapse is made on the spot, day or night, with no waiting. Half are the last 24 hours (about 144 pictures, `24-Hour Timelapse:` in the post) and half are the last whole day from sunrise to sunset (`Sunrise to Sunset:`; 24 hours where the sun doesn't rise and set). The weather shown is from the first and last picture. A camera is used only if it has reported in the last 90 minutes. Where a state has none ready, the run is a normal one. Sunrise, sunset and storm posts are unaffected.
+
+```
+node states/newyork.js --faa --dry-run          # force one
+node states/newyork.js --id faa-975-13613       # a particular camera
+```
+
+The code is in `faaCameras.js`; `faaShare` there sets how often.
+
 ## Sunset Posts
 
 Every state posts once a day around its own sunset, using only cameras picked for their view (`data/sun-cameras.json`). Each pick is used before any repeats.

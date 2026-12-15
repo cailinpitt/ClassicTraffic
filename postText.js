@@ -175,7 +175,7 @@ function buildPost({ accountName, camera, title, note, timeLabel, sunEvent, weat
   tags.push('TrafficCam');
 
   const assemble = heading => [
-    [heading, note, place && `📍 ${place}`].filter(Boolean).join('\n'),
+    [heading, note, place && `📍 ${place}`, camera.credit && `📷 ${camera.credit}`].filter(Boolean).join('\n'),
     [`${clock} ${timeLabel}`, weatherLine(weatherStart, weatherEnd, night)].filter(Boolean).join('\n'),
     tags.map(tag => `#${tag}`).join(' '),
   ].join('\n\n');

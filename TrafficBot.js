@@ -12,6 +12,7 @@ const { applySunMode } = require('./sunMode.js');
 const { buildRecord, saveRecord } = require('./records.js');
 const { pipeline } = require('stream/promises');
 const Axios = require('axios');
+const { faaCameras, faaFrames, faaShare, HEADERS: FAA_HEADERS, MIN_FRAMES: FAA_MIN_FRAMES } = require('./faaCameras.js');
 
 // ffmpeg's -t caps stream time, not wall-clock, so a stalled source blocks
 // forever; and exec's own timeout dies with this process, orphaning the child.
@@ -22,6 +23,10 @@ const guard = (secs, cmd) => `timeout -k 10 ${Math.ceil(secs)} ${cmd}`;
 // Image timelapses are downscaled to this width: full-resolution sources blew
 // past both the encode timeout and Bluesky's 300MB upload limit.
 const MAX_TIMELAPSE_WIDTH = 1280;
+
+// Some runs show an FAA WeatherCam instead of one of the state's own, more often
+// where the FAA has more cameras (see faaShare). --faa forces one, and
+// --id faa-<site>-<camera> picks one.
 
 // exec's own error.message is the command plus all of ffmpeg's output, which
 // pushes the actual reason past what run telemetry keeps. Lead with the reason.
@@ -587,6 +592,7 @@ class TrafficBot {
    * @returns {Promise<boolean>} True if aborted early, false if completed normally
    */
   async collectImages(numImages, prefix = '') {
+    if (this.chosenCamera?.faa) return this.collectFaaFrames(prefix);
     let currentDelay = this.delayBetweenImageFetches;
     const maxDelay = this.delayBetweenImageFetches * 4;
     const collectionStart = Date.now();
@@ -930,7 +936,8 @@ class TrafficBot {
    * @returns {string}
    */
   buildAltText(weatherStart, weatherEnd) {
-    const type = this.is24HourTimelapse ? '24-hour traffic camera timelapse' : 'Traffic camera footage';
+    const type = this.chosenCamera?.timelapseTitle ? `${this.chosenCamera.timelapseTitle.toLowerCase()} weather camera view`
+      : this.is24HourTimelapse ? '24-hour traffic camera timelapse' : 'Traffic camera footage';
     let text = `${type} of ${cleanName(this.accountName, this.chosenCamera.name)}`;
     if (this.startTime && this.endTime) {
       const formatTime = (date) => date.toLocaleTimeString('en-US', {
@@ -1097,7 +1104,8 @@ class TrafficBot {
     const timeRange = `${formatTime(this.startTime)} - ${formatTime(this.endTime)} ${this.tzAbbrev}`;
     const speedSuffix = this.videoSpeedFactor ? ` (${this.videoSpeedFactor}x speed)` : '';
     const eventPrefix = this.sunEvent === 'sunrise' ? 'Sunrise: ' : this.sunEvent === 'sunset' ? 'Sunset: ' : '';
-    const timeLabel = this.is24HourTimelapse ? `24-Hour Timelapse: ${timeRange}${speedSuffix}` : `${eventPrefix}${timeRange}${speedSuffix}`;
+    const timeLabel = this.chosenCamera?.timelapseTitle ? `${this.chosenCamera.timelapseTitle}: ${timeRange}`
+      : this.is24HourTimelapse ? `24-Hour Timelapse: ${timeRange}${speedSuffix}` : `${eventPrefix}${timeRange}${speedSuffix}`;
 
     const startHour = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: this.timezone }).format(this.startTime));
     const { text: postText, facets } = buildPost({
@@ -1391,6 +1399,75 @@ class TrafficBot {
   // ─────────────────────────────────────────────────────────────────────────
 
   /**
+   * The cameras this run chooses from: now and then the FAA's in the state,
+   * otherwise the state's own.
+   * @returns {Promise<Camera[]>}
+   */
+  async fetchRunCameras() {
+    const forced = argv.id !== undefined ? String(argv.id).startsWith('faa-') : !!argv.faa;
+    if (forced || (argv.id === undefined && !this.sunEvent)) {
+      try {
+        const cameras = await faaCameras(this.accountName);
+        if (cameras.length > 0 && (forced || Math.random() < faaShare(cameras.length))) {
+          console.log(`Using ${cameras.length} FAA WeatherCams`);
+          return cameras;
+        }
+        if (forced) console.log('No FAA WeatherCams ready in this state');
+      } catch (err) {
+        console.log(`FAA WeatherCams unavailable: ${err.message}`);
+      }
+    }
+    return this.fetchCameras();
+  }
+
+  /**
+   * Build a timelapse from the pictures an FAA camera has already taken.
+   * @returns {Promise<boolean>} True if the camera had too little to use
+   */
+  async collectFaaFrames(prefix = '') {
+    const { frames, title } = await faaFrames(this.chosenCamera, Math.random() < 0.5 ? 'day' : '24h');
+    this.chosenCamera.timelapseTitle = title;
+    if (frames.length < FAA_MIN_FRAMES) {
+      console.error(`${prefix}Only ${frames.length} pictures from ${this.chosenCamera.name}`);
+      return true;
+    }
+    console.log(`${prefix}Downloading ${frames.length} FAA pictures for a ${title.toLowerCase()}...`);
+    const downloaded = [];
+    for (const [i, frame] of frames.entries()) {
+      const path = this.getImagePath(i);
+      try {
+        const response = await Axios({ url: frame.url, method: 'GET', responseType: 'stream', timeout: 20000, headers: FAA_HEADERS });
+        await this.saveImageStream(response.data, path);
+        if (this.checkAndStoreImage(path, i)) downloaded.push(frame);
+      } catch (err) {
+        console.log(`${prefix}Error downloading FAA picture ${i}: ${err.message}`);
+        if (Fs.existsSync(path)) Fs.removeSync(path);
+      }
+    }
+    if (downloaded.length < FAA_MIN_FRAMES) return true;
+
+    this.startTime = downloaded[0].at;
+    this.chosenCamera.endedAt = downloaded[downloaded.length - 1].at;
+    this.framerate = Math.min(12, Math.max(5, Math.round(downloaded.length / 12)));
+    // Weather at the times of the first and last pictures, not now
+    this.weatherStart = await this.fetchWeatherAt(this.chosenCamera, this.startTime).catch(() => null);
+    this.weatherEnd = await this.fetchWeatherAt(this.chosenCamera, this.chosenCamera.endedAt).catch(() => null);
+    return false;
+  }
+
+  /** Weather at a past hour of today or yesterday. */
+  async fetchWeatherAt({ latitude, longitude }, when) {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&hourly=temperature_2m,weather_code&temperature_unit=fahrenheit&past_days=1&forecast_days=1&timezone=UTC`;
+    const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error(`Weather API returned ${response.status}`);
+    const { hourly } = await response.json();
+    const hour = new Date(when).toISOString().slice(0, 13);
+    const i = hourly.time.findIndex(t => t.startsWith(hour));
+    if (i < 0) throw new Error('No weather for that hour');
+    return { tempF: hourly.temperature_2m[i], description: this.getWeatherDescription(hourly.weather_code[i]) };
+  }
+
+  /**
    * List all available cameras and exit.
    * @returns {Promise<void>}
    */
@@ -1476,7 +1553,7 @@ class TrafficBot {
 
       console.log(`Logged in as @${this.agent.session.handle}`);
 
-      const cameras = await this.fetchCameras();
+      const cameras = await this.fetchRunCameras();
       if (cameras.length === 0) {
         console.error('No cameras available');
         process.exitCode = 1;
@@ -1597,7 +1674,7 @@ class TrafficBot {
               this.startTime = new Date();
             }
 
-            if (this.weatherStart) {
+            if (this.weatherStart && !this.chosenCamera.faa) {
               try {
                 this.weatherEnd = await this.fetchWeather(this.chosenCamera.latitude, this.chosenCamera.longitude);
               } catch (err) {
@@ -1615,7 +1692,7 @@ class TrafficBot {
             await this.createVideo();
           }
 
-          this.endTime = new Date();
+          this.endTime = this.chosenCamera.endedAt || new Date();
 
           if (argv['dry-run']) {
             console.log(`${prefix}Dry run - skipping post to Bluesky`);
