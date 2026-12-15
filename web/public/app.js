@@ -26,12 +26,18 @@ const NAME_BY_KEY = new Map(STATES.map(name => [keyOf(name), name]));
 const CODES = 'AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
 const CODE_BY_KEY = new Map(STATES.map((name, i) => [keyOf(name), CODES[i]]));
 const BOARD_MS = 4500;
+const FIRST_DAY = '2026-01-28';   // the oldest day in our records
 
 const $ = id => document.getElementById(id);
 const posts = new Map();          // uri -> post
 const accounts = new Map();       // state key -> {did, handle}
 const fetchedStates = new Set();  // states whose own feed has been read
-let selectedState = '';
+let selectedState = null;
+let selectedDay = '';             // '' is live, otherwise YYYY-MM-DD where the visitor is
+let dayPosts = new Map();         // uri -> post, for the selected day
+let dayStatus = '';               // '', 'loading' or 'failed'
+const dayCache = new Map();       // UTC date -> records, for days that won't change
+const current = () => selectedDay ? dayPosts : posts;
 let shown = PAGE_SIZE;
 let activeUri = null;
 let hls = null;
@@ -88,7 +94,7 @@ async function loadRecords() {
     if (Date.now() - new Date(data.generatedAt) > MAX_DATA_AGE_MS) return false;
     for (const record of data.posts) {
       if (!NAME_BY_KEY.has(record.state)) continue;
-      posts.set(record.uri, { ...record, details: detailsOf(record.text), created: new Date(record.postedAt) });
+      posts.set(record.uri, fromRecord(record));
     }
     render();
     return true;
@@ -96,6 +102,47 @@ async function loadRecords() {
     console.error(err);
     return false;
   }
+}
+
+const fromRecord = record => ({ ...record, details: detailsOf(record.text), created: new Date(record.postedAt) });
+
+// ── The archive ─────────────────────────────────────────────────────────────
+
+const localDay = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+const utcDay = date => date.toISOString().slice(0, 10);
+
+/** One UTC day's records; a day with no posts has no file */
+async function fetchRecords(day) {
+  if (dayCache.has(day)) return dayCache.get(day);
+  const res = await fetch(`${DATA_URL}/days/${day}.json`);
+  if (!res.ok && res.status !== 404) throw new Error(`${day}: ${res.status}`);
+  const records = res.ok ? (await res.json()).posts : [];
+  // Today's and yesterday's files are still being written
+  if (day < utcDay(new Date(Date.now() - 864e5))) dayCache.set(day, records);
+  return records;
+}
+
+// The files are split by UTC date, so the visitor's day usually spans two
+async function loadDay(day) {
+  const start = new Date(`${day}T00:00:00`);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
+  dayStatus = dayPosts.size ? '' : 'loading';
+  render();
+  try {
+    const files = await Promise.all([...new Set([utcDay(start), utcDay(new Date(end - 1))])].map(fetchRecords));
+    if (day !== selectedDay) return; // another day was picked meanwhile
+    dayPosts = new Map(files.flat()
+      .map(fromRecord)
+      .filter(p => p.created >= start && p.created < end && NAME_BY_KEY.has(p.state))
+      .map(p => [p.uri, p]));
+    dayStatus = '';
+  } catch (err) {
+    if (day !== selectedDay) return;
+    console.error(err);
+    dayStatus = 'failed';
+  }
+  render();
 }
 
 async function loadPosts() {
@@ -319,7 +366,8 @@ function openCard(post) {
 
   $('card-shield').textContent = CODE_BY_KEY.get(post.state);
   $('card-name').textContent = post.name;
-  $('card-meta').textContent = `${NAME_BY_KEY.get(post.state)} · ${ago(post.created)}\n${post.details}`;
+  const posted = selectedDay ? `${dayName({ month: 'short', day: 'numeric', year: 'numeric' })}, ${when(post)}` : ago(post.created);
+  $('card-meta').textContent = `${NAME_BY_KEY.get(post.state)} · ${posted}\n${post.details}`;
   $('card-post').href = post.url;
   $('card-map').hidden = post.lat === null;
   if (post.lat !== null) $('card-map').href = `https://www.google.com/maps?q=${post.lat},${post.lng}`;
@@ -359,13 +407,19 @@ const el = (tag, className, ...children) => {
   return node;
 };
 
+// How long ago while live; the time of day when looking back
+const when = post => selectedDay
+  ? post.created.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  : ago(post.created);
+const dayName = options => new Date(`${selectedDay}T12:00:00`).toLocaleDateString('en-US', options);
+
 function gridItem(post) {
   const img = Object.assign(document.createElement('img'), { src: post.thumb, alt: '', loading: 'lazy' });
   const weather = weatherOf(post);
   const text = el('span', '',
     el('strong', '', post.name),
     el('small', '', [NAME_BY_KEY.get(post.state), weather && `${weather.temp}°F ${weather.sky.toLowerCase()}`].filter(Boolean).join(' · ')),
-    el('small', '', ago(post.created)));
+    el('small', '', when(post)));
   const button = el('button', '',
     el('span', 'photo', img, el('span', 'cam', '● CAM')),
     el('span', 'caption', el('span', 'state-shield', CODE_BY_KEY.get(post.state)), text));
@@ -423,33 +477,66 @@ function showBoard(advance = true) {
   text.replaceWith(Object.assign(document.createElement('span'), { id: 'board-text', textContent: message.text }));
 }
 
+function statusText(count) {
+  const how = 'Tap a dot to watch it, or tap a state to pull over there.';
+  if (!selectedDay) return count ? `Each red dot is a camera clip. ${how}` : 'Loading recent posts…';
+  if (dayStatus === 'loading') return 'Digging through the archive…';
+  if (dayStatus === 'failed') return "Couldn't load that day. Pick it again to retry.";
+  if (!count) return 'No clips from that day. Try another.';
+  return `${count.toLocaleString('en-US')} clips from ${dayName({ month: 'long', day: 'numeric', year: 'numeric' })}. ${how}`;
+}
+
+function gridTitle() {
+  const state = NAME_BY_KEY.get(selectedState);
+  if (!selectedDay) return state ? `Greetings from ${state}` : 'Fresh off the road';
+  const day = dayName({ month: 'short', day: 'numeric', year: 'numeric' });
+  return state ? `${state} · ${day}` : day;
+}
+
 function render() {
-  const all = [...posts.values()].sort((a, b) => b.created - a.created);
+  const all = [...current().values()].sort((a, b) => b.created - a.created);
   const list = selectedState ? all.filter(p => p.state === selectedState) : all;
   renderDots(all);
   $('grid').replaceChildren(...list.slice(0, shown).map(gridItem));
   $('more').hidden = list.length <= shown;
-  $('status').textContent = all.length
-    ? `Each red dot is a camera clip. Tap one to watch it, or tap a state to pull over there.`
-    : 'Loading recent posts…';
-  showFreshness(all);
+  $('grid-title').textContent = gridTitle();
+  $('status').textContent = statusText(all.length);
   if ($('board-text').textContent.startsWith('WARMING')) showBoard(false);
 }
 
-// How far back the clips go. A few stragglers from quiet states don't count.
-function showFreshness(newestFirst) {
-  if (!newestFirst.length) return;
-  const hours = Math.max(1, Math.ceil((Date.now() - newestFirst[Math.floor((newestFirst.length - 1) * 0.95)].created) / 36e5));
-  const days = hours >= 48;
-  $('hours').textContent = days ? Math.round(hours / 24) : hours;
-  $('hours-unit').textContent = days ? 'days' : hours === 1 ? 'hr' : 'hrs';
+// The address holds the state and the day, as in #ohio/2026-09-15
+const hashFor = (state, day) => [state, day].filter(Boolean).join('/');
+
+function go(state, day = selectedDay) {
+  const hash = hashFor(state, day);
+  if (location.hash.slice(1) === hash) route();
+  else location.hash = hash;
+}
+
+function route() {
+  const parts = location.hash.slice(1).split('/');
+  const today = localDay(new Date());
+  const day = parts.find(p => /^\d{4}-\d\d-\d\d$/.test(p) && p >= FIRST_DAY && p <= today) ?? '';
+  const state = parts.find(p => NAME_BY_KEY.has(p)) ?? '';
+  const newDay = day !== selectedDay;
+  const newState = state !== selectedState;
+  selectedDay = day;
+  if (newDay) {
+    dayPosts = new Map();
+    dayStatus = '';
+    $('date').value = day;
+    $('live').hidden = !day;
+  }
+  shown = PAGE_SIZE;
+  // A new day alone leaves the map where it is
+  if (newState || !newDay) selectState(state);
+  if (day && (newDay || dayStatus === 'failed')) loadDay(day);
+  else render();
 }
 
 function selectState(key) {
-  selectedState = NAME_BY_KEY.has(key) ? key : '';
-  shown = PAGE_SIZE;
+  selectedState = key;
   $('state-select').value = selectedState;
-  $('grid-title').textContent = selectedState ? `Greetings from ${NAME_BY_KEY.get(selectedState)}` : 'Fresh off the road';
   const account = accounts.get(selectedState);
   $('account-link').hidden = !account;
   if (account) {
@@ -459,18 +546,26 @@ function selectState(key) {
   stateLayer.selectAll('path').classed('selected', f => keyOf(f.properties.name) === selectedState);
   $('reset').hidden = !selectedState;
   zoomToState(selectedState);
-  render();
   loadState(selectedState);
 }
 
 async function init() {
   for (const [key, name] of NAME_BY_KEY) $('state-select').add(new Option(name, key));
-  $('state-select').addEventListener('change', event => { location.hash = event.target.value; });
-  $('reset').addEventListener('click', () => { location.hash = ''; selectState(''); });
+  $('state-select').addEventListener('change', event => go(event.target.value));
+  $('reset').addEventListener('click', () => go(''));
+  $('date').min = FIRST_DAY;
+  $('date').max = localDay(new Date());
+  $('date').addEventListener('change', ({ target }) => {
+    // Typing a year passes through values like 0002, so wait for a real one
+    if (!target.value) go(selectedState, '');
+    else if (target.value >= FIRST_DAY && target.value <= target.max) go(selectedState, target.value);
+  });
+  $('live').addEventListener('click', () => go(selectedState, ''));
+  $('days').textContent = Math.floor((Date.now() - new Date(`${FIRST_DAY}T00:00:00`)) / 864e5) + 1;
   $('more').addEventListener('click', () => { shown += PAGE_SIZE; render(); });
   $('close').addEventListener('click', closeCard);
   $('detour').addEventListener('click', () => {
-    const choices = [...posts.values()].filter(p => p.uri !== activeUri && (!selectedState || p.state === selectedState));
+    const choices = [...current().values()].filter(p => p.uri !== activeUri && (!selectedState || p.state === selectedState));
     if (choices.length) openCard(choices[Math.floor(Math.random() * choices.length)]);
   });
   $('board').addEventListener('click', () => { if (boardPost) openCard(boardPost); else showBoard(); });
@@ -478,7 +573,7 @@ async function init() {
   setInterval(() => { if (!$('board').matches(':hover, :focus-visible')) showBoard(); }, BOARD_MS);
   addEventListener('keydown', event => { if (event.key === 'Escape') closeCard(); });
   addEventListener('resize', () => { sizeDots(); drawShields(); });
-  addEventListener('hashchange', () => selectState(location.hash.slice(1)));
+  addEventListener('hashchange', route);
 
   const us = await d3.json('states-10m.json');
   features = topojson.feature(us, us.objects.states).features.filter(f => NAME_BY_KEY.has(keyOf(f.properties.name)));
@@ -495,15 +590,21 @@ async function init() {
   stateLayer.selectAll('path').data(features).join('path')
     .attr('class', f => `state tint-${tintOf.get(f.properties.name)}`)
     .attr('d', path)
-    .on('click', (_, f) => { location.hash = keyOf(f.properties.name); })
+    .on('click', (_, f) => go(keyOf(f.properties.name)))
     .append('title').text(f => f.properties.name);
 
   loadRoads().catch(console.error); // the map works without them
   namedLocations = await d3.json('camera-locations.json').catch(() => ({}));
   await loadAccounts();
-  selectState(location.hash.slice(1));
+  route();
   await loadPosts();
-  setInterval(() => { fetchedStates.clear(); loadPosts().catch(console.error); loadState(selectedState); }, REFRESH_MS);
+  setInterval(() => {
+    fetchedStates.clear();
+    loadPosts().catch(console.error);
+    loadState(selectedState);
+    $('date').max = localDay(new Date());
+    if (selectedDay && selectedDay === $('date').max) loadDay(selectedDay); // today is still filling up
+  }, REFRESH_MS);
 }
 
 init().catch(err => {

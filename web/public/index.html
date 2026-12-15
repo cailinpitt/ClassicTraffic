@@ -40,6 +40,8 @@
       <div class="section-head">
         <h2 id="grid-title">Fresh off the road</h2>
         <select id="state-select" aria-label="Choose a state"><option value="">All states</option></select>
+        <label class="time-travel">Time travel <input id="date" type="date"></label>
+        <button id="live" type="button" hidden>Back to live</button>
         <a id="account-link" hidden></a>
       </div>
       <ul id="grid"></ul>
@@ -80,8 +82,8 @@
           <dd>between new clips from each state</dd>
         </div>
         <div>
-          <dt><b id="hours">–</b> <span id="hours-unit">hrs</span></dt>
-          <dd>how far back nearly every clip here goes</dd>
+          <dt><b id="days">–</b> days</dt>
+          <dd>how far back you can time travel</dd>
         </div>
       </dl>
     </div>

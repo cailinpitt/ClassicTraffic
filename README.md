@@ -188,7 +188,7 @@ This fetches route geometry from OpenStreetMap, computes total mileage, determin
 
 ## Website
 
-[classictraffic.fyi](https://classictraffic.fyi) maps the recent posts from every bot. It's a static site in `web/public/`, published to GitHub Pages by `.github/workflows/pages.yml` on every push that changes it. It reads the post records from `data.classictraffic.fyi` (see Post Records) and falls back to Bluesky's public API.
+[classictraffic.fyi](https://classictraffic.fyi) maps the recent posts from every bot. It's a static site in `web/public/`, published to GitHub Pages by `.github/workflows/pages.yml` on every push that changes it. It reads the post records from `data.classictraffic.fyi` (see Post Records) and falls back to Bluesky's public API. The date picker reads the per-day files, back to 2026-01-28; an address like `#ohio/2026-09-15` links to a state on a day.
 
 ```
 python3 -m http.server 8765 --directory web/public
