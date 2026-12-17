@@ -253,6 +253,17 @@ Highways come from Natural Earth and, for Alaska and Hawaii, the Census Bureau; 
 
 Each post is also appended to `cron/posts/YYYY-MM-DD.jsonl`. Every five minutes `run-push-web-data.sh` publishes `latest.json` and `days/YYYY-MM-DD.json` to the `classictraffic-data` R2 bucket, served at `data.classictraffic.fyi`, using the `r2classictraffic` rclone remote on the bot server. The same script also writes `cameras/<state>.json` (`{generatedAt, cameras: {cameraId: {name, lat, lng, clips: [{uri, url, postedAt, thumb, playlist, weatherStart, weatherEnd, sunEvent, name}]}}}`, newest first) for the camera pages, rebuilt at most every half hour and only when the day files changed. Video and thumbnails still come from Bluesky.
 
+Posts made before 2026-12-14 have `cameraId: null`. `scripts/backfill-camera-ids.js` fills them in by matching each record's name (and coordinates, when several cameras share a name) against what each state lists today (`cameraMatch.js`). Ambiguous records, road trips and cameras that no longer exist stay null. On the bot server:
+
+```
+node scripts/backfill-camera-ids.js catalog /tmp/catalog.json                     # fetches every state's camera list
+node scripts/backfill-camera-ids.js apply /tmp/catalog.json                      # dry run: match rate per state
+node scripts/backfill-camera-ids.js apply /tmp/catalog.json --write --backup-dir ~/posts-backup
+node scripts/export-web-data.js <output-dir> --all-days                           # republish every days/<day>.json
+```
+
+`--write` rewrites only days before today (UTC) and copies each changed file to the backup dir first. Then sync the output dir to R2 as `run-push-web-data.sh` does.
+
 ## Installation
 
 Create a `keys.js` file (gitignored):

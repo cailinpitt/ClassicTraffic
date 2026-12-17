@@ -71,3 +71,16 @@ test('writes one file per state and only rebuilds when records change', t => {
   assert.equal(exportCameraIndex(out, records, NOW), 2);
   assert.ok(JSON.parse(Fs.readFileSync(Path.join(out, 'cameras', 'ohio.json'), 'utf8')).cameras[9]);
 });
+
+test('--all-days writes a day file for every day on record', () => {
+  const { exportWebData } = require('../scripts/export-web-data.js');
+  const dir = Fs.mkdtempSync(Path.join(Os.tmpdir(), 'alldays-'));
+  const posts = Path.join(dir, 'posts');
+  const out = Path.join(dir, 'out');
+  saveRecord(record('ohio', 1, 1), posts);
+  saveRecord(record('ohio', 1, 24 * 20), posts);
+  exportWebData(out, posts, NOW);
+  assert.deepStrictEqual(Fs.readdirSync(Path.join(out, 'days')), ['2026-12-14.json']);
+  exportWebData(out, posts, NOW, { allDays: true });
+  assert.deepStrictEqual(Fs.readdirSync(Path.join(out, 'days')).sort(), ['2026-11-24.json', '2026-12-14.json']);
+});

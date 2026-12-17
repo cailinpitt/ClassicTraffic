@@ -47,3 +47,19 @@ test('records that already have an id are kept, and recent records extend the in
   assert.deepStrictEqual(fillCameraIds(records, withKnown), { matched: 1, total: 2 });
   assert.deepStrictEqual(records.map(r => r.cameraId), ['z9', 'keep', null]);
 });
+
+test('a name cut short with an ellipsis matches when only one camera starts that way', () => {
+  const idx = buildIndex({ ohio: [
+    { id: 'l1', name: 'I-270 Outerbelt at Cleveland Avenue Interchange' },
+    { id: 'l2', name: 'I-270 Outerbelt at Sawmill Road Interchange' },
+  ] });
+  assert.strictEqual(matchRecord(rec('ohio', 'I-270 Outerbelt at Cleveland…'), idx), 'l1');
+  assert.strictEqual(matchRecord(rec('ohio', 'I-270 Outerbelt at…'), idx), null);
+  assert.strictEqual(matchRecord(rec('ohio', 'I-27…'), idx), null);
+});
+
+test('FAA cameras match by their name and ids, and road trips stay null', () => {
+  const idx = buildIndex({ montana: [{ id: 'faa-12-34', name: 'Kalispell City, looking north', lat: 48.2, lng: -114.3 }] });
+  assert.strictEqual(matchRecord(rec('montana', 'Kalispell City, looking north', 48.2, -114.3), idx), 'faa-12-34');
+  assert.strictEqual(matchRecord(rec('roadtrip', 'Columbus to Denver'), idx), null);
+});

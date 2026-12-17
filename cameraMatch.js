@@ -54,6 +54,17 @@ function matchRecord(record, index) {
   const here = located(record.lat, record.lng) ? { lat: record.lat, lng: record.lng } : null;
 
   let candidates = state.byName.get(record.name) || [];
+  // A long name cut short with an ellipsis: every camera whose name starts the same way
+  if (!candidates.length && /…$/.test(record.name || '')) {
+    const prefix = record.name.replace(/…$/, '').trim();
+    if (prefix.length >= 10) {
+      const byId = new Map();
+      for (const [name, list] of state.byName) {
+        if (name.startsWith(prefix)) for (const c of list) byId.set(c.id, c);
+      }
+      candidates = [...byId.values()];
+    }
+  }
   // A name shared by several cameras: where the post was made decides
   if (candidates.length > 1 && here) {
     candidates = candidates.filter(c => c.lat !== null && apart(c, here) <= NEAR_DEGREES);

@@ -77,10 +77,13 @@ function addRecords(records, into = emptyPartial()) {
     const sky = SKY_BY_DESCRIPTION[String(record.weatherStart?.description || '').toLowerCase()];
     if (sky) bump(into.weather, sky);
 
-    const key = `${state}|${record.cameraId}`;
-    const camera = into.cameras[key] ||= { n: 0, state, id: String(record.cameraId), name: record.name || '' };
-    camera.n++;
-    if (record.name) camera.name = record.name;
+    // Old records have no cameraId (see scripts/backfill-camera-ids.js): they are clips, not a camera
+    if (record.cameraId !== null && record.cameraId !== undefined) {
+      const key = `${state}|${record.cameraId}`;
+      const camera = into.cameras[key] ||= { n: 0, state, id: String(record.cameraId), name: record.name || '' };
+      camera.n++;
+      if (record.name) camera.name = record.name;
+    }
 
     if (record.sunEvent === 'sunrise') into.special.sunrise++;
     if (record.sunEvent === 'sunset') into.special.sunset++;

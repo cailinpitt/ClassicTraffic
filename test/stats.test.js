@@ -90,3 +90,14 @@ test('exportStats folds finished days once and matches a full build', t => {
   assert.deepEqual(JSON.parse(Fs.readFileSync(Path.join(out, 'stats.json'), 'utf8')), first);
   assert.deepEqual(first, buildStats(RECORDS, NOW));
 });
+
+test('records without a cameraId count as clips but not as cameras', () => {
+  const partial = addRecords([
+    rec('ohio', 1, '2026-12-14T15:00:00Z'),
+    rec('ohio', null, '2026-12-14T15:10:00Z', { cameraId: null }),
+    rec('ohio', null, '2026-12-14T15:20:00Z', { cameraId: undefined }),
+  ]);
+  assert.strictEqual(partial.clips, 3);
+  assert.strictEqual(partial.byState.ohio, 3);
+  assert.deepStrictEqual(Object.keys(partial.cameras), ['ohio|1']);
+});

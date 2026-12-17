@@ -4,7 +4,10 @@
 //   cameras/<state>.json   every clip ever posted, grouped by camera (the camera pages)
 //   stats.json             totals and charts for stats.html (see buildStats.js)
 //
-//   node scripts/export-web-data.js <output-dir> [records-dir]
+//   node scripts/export-web-data.js <output-dir> [records-dir] [--all-days]
+//
+// --all-days writes days/<day>.json for every day on record, not just today and
+// yesterday (to republish the day files after the camera id backfill).
 const Fs = require('fs');
 const Path = require('path');
 const { readDay, RECORDS_DIR } = require('../records.js');
@@ -112,7 +115,7 @@ function exportStats(outDir, recordsDir, now) {
   Fs.writeFileSync(Path.join(outDir, 'stats.json'), JSON.stringify(finalize(total, now)));
 }
 
-function exportWebData(outDir, recordsDir = RECORDS_DIR, now = Date.now()) {
+function exportWebData(outDir, recordsDir = RECORDS_DIR, now = Date.now(), { allDays = false } = {}) {
   const days = Array.from({ length: LOOKBACK_DAYS }, (_, i) => dayBefore(now, i));
   const byDay = days.map(day => [day, readDay(day, recordsDir)]);
   const posts = latestPosts(byDay.flatMap(([, records]) => records), now);
@@ -120,7 +123,8 @@ function exportWebData(outDir, recordsDir = RECORDS_DIR, now = Date.now()) {
   if (posts.length === 0) return 0;
 
   Fs.mkdirSync(Path.join(outDir, 'days'), { recursive: true });
-  for (const [day, records] of byDay.slice(0, 2)) {
+  const toWrite = allDays ? recordDays(recordsDir).map(day => [day, readDay(day, recordsDir)]) : byDay.slice(0, 2);
+  for (const [day, records] of toWrite) {
     if (records.length) Fs.writeFileSync(Path.join(outDir, 'days', `${day}.json`), JSON.stringify({ posts: records }));
   }
   Fs.writeFileSync(Path.join(outDir, 'latest.json'), JSON.stringify({ generatedAt: new Date(now).toISOString(), posts }));
@@ -133,12 +137,14 @@ function exportWebData(outDir, recordsDir = RECORDS_DIR, now = Date.now()) {
 }
 
 if (require.main === module) {
-  const [outDir, recordsDir] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const allDays = args.includes('--all-days');
+  const [outDir, recordsDir] = args.filter(a => !a.startsWith('--'));
   if (!outDir) {
     console.error('Usage: node scripts/export-web-data.js <output-dir> [records-dir]');
     process.exit(1);
   }
-  const count = exportWebData(outDir, recordsDir);
+  const count = exportWebData(outDir, recordsDir, Date.now(), { allDays });
   console.log(count ? `Exported ${count} posts` : 'No post records yet');
   const states = exportCameraIndex(outDir, recordsDir);
   if (states) console.log(`Indexed cameras in ${states} states`);
