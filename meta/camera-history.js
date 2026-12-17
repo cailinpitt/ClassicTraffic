@@ -17,7 +17,10 @@ const { chooseThrowbacks, bestThrowback, buildText, cameraUrl, DAY_MS } = requir
 
 const argv = require('minimist')(process.argv.slice(2), { string: ['post', 'posts-dir', 'state-file'] });
 const dryRun = !!argv['dry-run'];
-const MAX_PER_RUN = 3;
+// Bluesky's spam detection labeled the account after six replies in 35 seconds, so: one reply per run,
+// and never two within MIN_GAP_MINUTES of each other, however the runs are started.
+const MAX_PER_RUN = 1;
+const MIN_GAP_MINUTES = 90;
 const MAX_PER_DAY = 6;
 const CAMERA_COOLDOWN_DAYS = 30;
 const STATE_FILE = argv['state-file'] || Path.join(__dirname, '..', 'cron', 'camera-history.json');
@@ -70,6 +73,8 @@ async function main() {
     if (!found) { console.log(`No contrasting older post for ${post.name} (${post.state})`); return; }
     picks = [{ post, old: found.old, score: found.score }];
   } else {
+    const sinceLast = now - Math.max(0, ...history.map(h => Date.parse(h.at)));
+    if (sinceLast < MIN_GAP_MINUTES * 60000) { console.log(`Last reply was ${Math.round(sinceLast / 60000)} minutes ago; waiting ${MIN_GAP_MINUTES}`); return; }
     const room = Math.min(MAX_PER_RUN, MAX_PER_DAY - today.length);
     if (room <= 0) { console.log(`Already sent ${today.length} in the last day`); return; }
     const cameraLast = new Map();
