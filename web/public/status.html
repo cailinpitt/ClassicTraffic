@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Camera status | Classic Traffic</title>
+  <link rel="icon" href="favicon.svg">
+  <meta name="description" content="Is every Classic Traffic camera bot reporting? A live board of all 50 states.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="stats.css">
+  <link rel="stylesheet" href="status.css">
+</head>
+<body class="stats-page status-page">
+  <header>
+    <div class="gantry" aria-hidden="true"></div>
+    <div class="guide-sign">
+      <span class="exit-tab">EXIT 52 STATUS</span>
+      <h1><a href="./">Classic Traffic</a></h1>
+      <p>Who's reporting right now <span class="arrow" aria-hidden="true">↓</span></p>
+    </div>
+    <a class="service-sign" href="./">← Back to<small>the map</small></a>
+  </header>
+
+  <main>
+    <div id="headline" role="status" aria-live="polite">Checking the cameras…</div>
+    <p class="lede" id="updated"></p>
+    <ul id="board" class="lamps"></ul>
+    <p class="legend key" aria-hidden="true">
+      <span class="lamp ok"></span> reporting
+      <span class="lamp late"></span> running late
+      <span class="lamp down"></span> silent
+      <span class="lamp unknown"></span> no posts yet
+    </p>
+    <p class="lede">A bot is "late" once it goes quiet for 2.5 times its usual gap between posts (at least an hour), and "silent" after twice that. Some states take hours to gather a clip, so their usual gap is long.</p>
+  </main>
+
+  <footer>
+    <p class="fine-print"><a href="./">Classic Traffic</a> · <a href="stats.html">Traffic report</a> · Checked from the bots' post records, refreshed every minute ·
+      <a href="https://github.com/CailinPitt/ClassicTraffic">Source code</a></p>
+  </footer>
+  <script src="status.js"></script>
+</body>
+</html>

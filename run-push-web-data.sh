@@ -29,6 +29,8 @@ publish() {
     timeout 120 rclone copyto "$OUT/stats.json" "$REMOTE/stats.json" --s3-no-check-bucket \
       --header-upload "Cache-Control: public, max-age=300" || true   # never hold back latest.json
   fi
+  /usr/bin/node "$DIR/scripts/export-status.js" "$OUT" && timeout 60 rclone copyto "$OUT/status.json" "$REMOTE/status.json" --s3-no-check-bucket \
+    --header-upload "Cache-Control: public, max-age=60" || true   # status never holds back latest.json
   timeout 120 rclone copyto "$OUT/latest.json" "$REMOTE/latest.json" --s3-no-check-bucket \
     --header-upload "Cache-Control: public, max-age=60"
 }

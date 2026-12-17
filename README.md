@@ -431,7 +431,7 @@ Every bot uses the base `run()`. Whether a camera is recorded as video or stills
 
 ## Monitoring
 
-`status.js` reads all `cron/*.log` files and reports when each bot last successfully posted. Bots run every 30 minutes, so any bot without a post in over an hour is flagged as stale.
+`status.js` reads all `cron/*.log` files and reports when each bot last successfully posted. A bot is flagged stale when it has gone longer than max(1 hour, 2.5 x its own typical gap between posts) without one; slow image bots legitimately take hours per run (see `botHealth.js`). The same rule drives the public status page (`web/public/status.html`, fed by `scripts/export-status.js`).
 
 ```
 node scripts/status.js
