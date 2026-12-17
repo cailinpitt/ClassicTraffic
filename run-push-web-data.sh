@@ -22,6 +22,11 @@ publish() {
     timeout 120 rclone copy "$OUT/cameras" "$REMOTE/cameras" --s3-no-check-bucket \
       --header-upload "Cache-Control: public, max-age=900" || return 1
   fi
+  # Per-state stats pages (only files that changed are rewritten)
+  if [ -d "$OUT/states" ]; then
+    timeout 120 rclone copy "$OUT/states" "$REMOTE/states" --s3-no-check-bucket \
+      --header-upload "Cache-Control: public, max-age=300" || true
+  fi
   # Past days first, so latest.json never gets ahead of them
   timeout 120 rclone copy "$OUT/days" "$REMOTE/days" --s3-no-check-bucket \
     --header-upload "Cache-Control: public, max-age=300" || return 1

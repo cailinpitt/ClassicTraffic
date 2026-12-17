@@ -142,6 +142,7 @@ if (require.main === module) {
   console.log(count ? `Exported ${count} posts` : 'No post records yet');
   const states = exportCameraIndex(outDir, recordsDir);
   if (states) console.log(`Indexed cameras in ${states} states`);
+  try { require('./export-state-stats.js').exportStateStats(outDir, recordsDir); } catch (err) { console.error(`Could not build states/: ${err.message}`); }
 }
 
 module.exports = { exportWebData, exportStats, exportCameraIndex, buildCameraIndex, latestPosts };

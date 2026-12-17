@@ -243,6 +243,7 @@ const shortDate = date => date.toLocaleDateString('en-US', { month: 'short', day
 function renderCamera() {
   const state = NAME_BY_KEY.get(selectedState);
   $('camera-shield').textContent = CODE_BY_KEY.get(selectedState);
+  $('camera-shield').href = `state.html#${selectedState}`;
   $('camera-back').href = `#${selectedState}`;
   $('camera-back').textContent = `← Back to ${state}`;
   const view = cameraView;
@@ -258,7 +259,8 @@ function renderCamera() {
   }
   const { clips } = view;
   $('camera-title').textContent = view.name;
-  const meta = el('span', '', `${state} · ${clips.length.toLocaleString('en-US')} clip${clips.length === 1 ? '' : 's'}`
+  const meta = el('span', '', Object.assign(el('a', '', state), { href: `state.html#${selectedState}` }),
+    ` · ${clips.length.toLocaleString('en-US')} clip${clips.length === 1 ? '' : 's'}`
     + ` · first seen ${shortDate(clips.at(-1).created)}, last seen ${shortDate(clips[0].created)} `);
   if (view.lat != null) {
     meta.append(Object.assign(el('a', '', '📍 Camera location'),
@@ -507,6 +509,7 @@ function openCard(post) {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) video.play().catch(() => {});
 
   $('card-shield').textContent = CODE_BY_KEY.get(post.state);
+  $('card-shield').href = `state.html#${post.state}`;
   $('card-name').textContent = post.name;
   const posted = selectedDay ? `${dayName({ month: 'short', day: 'numeric', year: 'numeric' })}, ${when(post)}` : selectedCamera ? when(post) : ago(post.created);
   $('card-meta').textContent = `${NAME_BY_KEY.get(post.state)} · ${posted}\n${post.details}`;

@@ -50,3 +50,9 @@
   .swatch.s1 { background: #1f5c4a; } .swatch.s2 { background: #2f8f70; } .swatch.s3 { background: #55c29b; } .swatch.s4 { background: #a6ecc9; }
 }
 @media (prefers-reduced-motion: reduce) { .bars .fill { animation: none; } }
+
+/* State names link to their state page */
+.bars .label a, .bars .label small a { color: inherit; text-decoration-color: var(--road); text-underline-offset: 3px; }
+.bars .label a:hover { color: var(--link); }
+.chart svg a text { cursor: pointer; }
+.chart svg a:hover text { fill: var(--link); text-decoration: underline; }
