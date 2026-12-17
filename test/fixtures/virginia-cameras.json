@@ -1,0 +1,191 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "coordinates": [
+     -77.3055,
+     38.84519
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "distance": null,
+    "image_url": "https://snapshot.vdotcameras.com/thumbs/0i6a7bfbs60yq2lbgivq0b8xk3scij3c.flv.png",
+    "ios_url": "https://media-sfs7.vdotcameras.com/rtplive/0i6a7bfbs60yq2lbgivq0b8xk3scij3c/playlist_sfm4s.m3u8",
+    "route": "",
+    "rtmp_url": "rtmp://media-sfs7.vdotcameras.com:1935/rtplive/0i6a7bfbs60yq2lbgivq0b8xk3scij3c",
+    "description": "University Drive and Sager Avenue",
+    "id": "3958",
+    "mrm": 0,
+    "jurisdiction": "City of Fairfax",
+    "preroll_url": "https://media-sfs7.vdotcameras.com/preroll/0i6a7bfbs60yq2lbgivq0b8xk3scij3c/playlist.m3u8",
+    "direction": "",
+    "rtsp_url": "rtsp://media-sfs7.vdotcameras.com:554/rtplive/0i6a7bfbs60yq2lbgivq0b8xk3scij3c",
+    "name": "0i6a7bfbs60yq2lbgivq0b8xk3scij3c",
+    "deviceid": 0,
+    "problem_stream": false,
+    "https_url": "https://media-sfs7.vdotcameras.com/rtplive/0i6a7bfbs60yq2lbgivq0b8xk3scij3c/playlist.m3u8",
+    "clsps_url": "clsps://media-sfs7.vdotcameras.com/0i6a7bfbs60yq2lbgivq0b8xk3scij3c",
+    "guid": "9abf486c0af547aab109c34c",
+    "active": true
+   }
+  },
+  {
+   "properties": {
+    "guid": "c81b9f1a82b6484db1e9a356",
+    "active": true,
+    "problem_stream": false,
+    "https_url": "https://media-sfs1.vdotcameras.com/rtplive/0wyvj6n16r826rz758qn5mf48ogpj1fp/playlist.m3u8",
+    "clsps_url": "clsps://media-sfs1.vdotcameras.com/0wyvj6n16r826rz758qn5mf48ogpj1fp",
+    "name": "0wyvj6n16r826rz758qn5mf48ogpj1fp",
+    "deviceid": 0,
+    "direction": "",
+    "rtsp_url": "rtsp://media-sfs1.vdotcameras.com:554/rtplive/0wyvj6n16r826rz758qn5mf48ogpj1fp",
+    "jurisdiction": "Arlington County",
+    "preroll_url": "https://media-sfs1.vdotcameras.com/preroll/0wyvj6n16r826rz758qn5mf48ogpj1fp/playlist.m3u8",
+    "mrm": 0,
+    "description": "RT 50 AT PATRICK HENRY DR.",
+    "rtmp_url": "rtmp://media-sfs1.vdotcameras.com:1935/rtplive/0wyvj6n16r826rz758qn5mf48ogpj1fp",
+    "route": "RT 50",
+    "id": "3379",
+    "distance": null,
+    "image_url": "https://snapshot.vdotcameras.com/thumbs/0wyvj6n16r826rz758qn5mf48ogpj1fp.flv.png",
+    "ios_url": "https://media-sfs1.vdotcameras.com/rtplive/0wyvj6n16r826rz758qn5mf48ogpj1fp/playlist_sfm4s.m3u8"
+   },
+   "geometry": {
+    "coordinates": [
+     -77.14676,
+     38.868556
+    ],
+    "type": "Point"
+   },
+   "type": "Feature"
+  },
+  {
+   "properties": {
+    "name": "0xeNZWRQ41OTW1NFGPzNz4o5W7aW9McR",
+    "deviceid": 0,
+    "direction": "",
+    "rtsp_url": "rtsp://media-sfs5.vdotcameras.com:554/rtplive/0xeNZWRQ41OTW1NFGPzNz4o5W7aW9McR",
+    "guid": "779cc6c29322408fa65e2611",
+    "active": true,
+    "problem_stream": false,
+    "https_url": "https://media-sfs5.vdotcameras.com/rtplive/0xeNZWRQ41OTW1NFGPzNz4o5W7aW9McR/playlist.m3u8",
+    "clsps_url": "clsps://media-sfs5.vdotcameras.com/0xeNZWRQ41OTW1NFGPzNz4o5W7aW9McR",
+    "route": "",
+    "rtmp_url": "rtmp://media-sfs5.vdotcameras.com:1935/rtplive/0xeNZWRQ41OTW1NFGPzNz4o5W7aW9McR",
+    "description": "University Driver and Fire Station 3",
+    "id": "3637",
+    "image_url": "https://snapshot.vdotcameras.com/thumbs/0xeNZWRQ41OTW1NFGPzNz4o5W7aW9McR.flv.png",
+    "distance": null,
+    "ios_url": "https://media-sfs5.vdotcameras.com/rtplive/0xeNZWRQ41OTW1NFGPzNz4o5W7aW9McR/playlist_sfm4s.m3u8",
+    "jurisdiction": "Fairfax",
+    "preroll_url": "https://media-sfs5.vdotcameras.com/preroll/0xeNZWRQ41OTW1NFGPzNz4o5W7aW9McR/playlist.m3u8",
+    "mrm": 0
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.30601,
+     38.84381
+    ]
+   },
+   "type": "Feature"
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "coordinates": [
+     -77.30884,
+     38.84273
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "mrm": 5.51,
+    "preroll_url": "https://media-sfs7.vdotcameras.com/preroll/1utwmpb5x6r1dfjg4tnroce24mp25v6p/playlist.m3u8",
+    "jurisdiction": "City of Fairfax",
+    "image_url": "https://snapshot.vdotcameras.com/thumbs/1utwmpb5x6r1dfjg4tnroce24mp25v6p.flv.png",
+    "ios_url": "https://media-sfs7.vdotcameras.com/rtplive/1utwmpb5x6r1dfjg4tnroce24mp25v6p/playlist_sfm4s.m3u8",
+    "distance": null,
+    "id": "3252",
+    "description": "Chain Bridge Rd and Judicial Dr",
+    "rtmp_url": "rtmp://media-sfs7.vdotcameras.com:1935/rtplive/1utwmpb5x6r1dfjg4tnroce24mp25v6p",
+    "route": "VA-123",
+    "https_url": "https://media-sfs7.vdotcameras.com/rtplive/1utwmpb5x6r1dfjg4tnroce24mp25v6p/playlist.m3u8",
+    "clsps_url": "clsps://media-sfs7.vdotcameras.com/1utwmpb5x6r1dfjg4tnroce24mp25v6p",
+    "problem_stream": false,
+    "guid": "b422c0abe35547beb3dfcfca",
+    "active": true,
+    "rtsp_url": "rtsp://media-sfs7.vdotcameras.com:554/rtplive/1utwmpb5x6r1dfjg4tnroce24mp25v6p",
+    "direction": "",
+    "deviceid": 0,
+    "name": "1utwmpb5x6r1dfjg4tnroce24mp25v6p"
+   }
+  },
+  {
+   "properties": {
+    "jurisdiction": "Arlington County",
+    "preroll_url": "https://media-sfs2.vdotcameras.com/preroll/1xs4a5sge2479r8f849r41mi62hgytl6/playlist.m3u8",
+    "mrm": 0,
+    "description": "LEE HWY AT N. GLEBE RD.",
+    "rtmp_url": "rtmp://media-sfs2.vdotcameras.com:1935/rtplive/1xs4a5sge2479r8f849r41mi62hgytl6",
+    "route": "Lee Hwy",
+    "id": "3431",
+    "image_url": "https://snapshot.vdotcameras.com/thumbs/1xs4a5sge2479r8f849r41mi62hgytl6.flv.png",
+    "ios_url": "https://media-sfs2.vdotcameras.com/rtplive/1xs4a5sge2479r8f849r41mi62hgytl6/playlist_sfm4s.m3u8",
+    "distance": null,
+    "guid": "c7fda92e6b8e4d22ad25a3a3",
+    "active": true,
+    "problem_stream": false,
+    "https_url": "https://media-sfs2.vdotcameras.com/rtplive/1xs4a5sge2479r8f849r41mi62hgytl6/playlist.m3u8",
+    "clsps_url": "clsps://media-sfs2.vdotcameras.com/1xs4a5sge2479r8f849r41mi62hgytl6",
+    "name": "1xs4a5sge2479r8f849r41mi62hgytl6",
+    "deviceid": 0,
+    "direction": "",
+    "rtsp_url": "rtsp://media-sfs2.vdotcameras.com:554/rtplive/1xs4a5sge2479r8f849r41mi62hgytl6"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.12359,
+     38.897559
+    ]
+   },
+   "type": "Feature"
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "coordinates": [
+     -77.30413,
+     38.84572
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "guid": "432f4413a299479b984feff4",
+    "active": true,
+    "problem_stream": false,
+    "https_url": "https://media-sfs8.vdotcameras.com/rtplive/248i6tdv9tp65068hlhrvhftfbv3bd50/playlist.m3u8",
+    "clsps_url": "clsps://media-sfs8.vdotcameras.com/248i6tdv9tp65068hlhrvhftfbv3bd50",
+    "name": "248i6tdv9tp65068hlhrvhftfbv3bd50",
+    "deviceid": 0,
+    "direction": "",
+    "rtsp_url": "rtsp://media-sfs8.vdotcameras.com:554/rtplive/248i6tdv9tp65068hlhrvhftfbv3bd50",
+    "jurisdiction": "City of Fairfax",
+    "preroll_url": "https://media-sfs8.vdotcameras.com/preroll/248i6tdv9tp65068hlhrvhftfbv3bd50/playlist.m3u8",
+    "mrm": 0.3,
+    "rtmp_url": "rtmp://media-sfs8.vdotcameras.com:1935/rtplive/248i6tdv9tp65068hlhrvhftfbv3bd50",
+    "route": "VA-236",
+    "description": "LEE HWY AT SCOTT ST. (WB)",
+    "id": "3238",
+    "image_url": "https://snapshot.vdotcameras.com/thumbs/248i6tdv9tp65068hlhrvhftfbv3bd50.flv.png",
+    "distance": null,
+    "ios_url": "https://media-sfs8.vdotcameras.com/rtplive/248i6tdv9tp65068hlhrvhftfbv3bd50/playlist_sfm4s.m3u8"
+   }
+  }
+ ]
+}

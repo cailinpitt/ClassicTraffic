@@ -1,0 +1,370 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "1",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -103.21688,
+     48.34177
+    ]
+   },
+   "properties": {
+    "ObjectID": 1,
+    "Region": "Williston Area",
+    "Cameras": [
+     {
+      "Description": "Ray - West (US 2 MP 51.3) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/US2RP51Raywest.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/US2RP51Raywest.jpg",
+      "Direction": "West"
+     },
+     {
+      "Description": "Ray - North (US 2 MP 51.3) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/US2RP51Raycenter.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/US2RP51Raycenter.jpg",
+      "Direction": "North"
+     },
+     {
+      "Description": "Ray - East (US 2 MP 51.3) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/US2RP51Rayeast.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/US2RP51Rayeast.jpg",
+      "Direction": "East"
+     },
+     {
+      "Description": "Ray - Pavement (US 2 MP 51.3) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/US2RP51Raypavement.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/US2RP51Raypavement.jpg",
+      "Direction": "Pavement"
+     }
+    ],
+    "CRouteIDs": [
+     {
+      "CRouteID": "8"
+     },
+     {
+      "CRouteID": "17"
+     }
+    ],
+    "Highways": [
+     {
+      "HwyNum": 2,
+      "Direction": "E",
+      "MPFrom": 51.3,
+      "HwyDesc": "US 2",
+      "TypeDesc": "US",
+      "Type": "U",
+      "HwyTypeSort": 2
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "6",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -100.78243,
+     46.82074
+    ]
+   },
+   "properties": {
+    "ObjectID": 6,
+    "Region": "Bismarck/Mandan Area",
+    "Cameras": [
+     {
+      "Description": "Capital - West - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/capitalnw00001.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/capitalnw00001.jpg",
+      "Direction": "West"
+     },
+     {
+      "Description": "Capital - Northeast - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/capitalse00001.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/capitalse00001.jpg",
+      "Direction": "Pavement"
+     }
+    ],
+    "CRouteIDs": [
+     {
+      "CRouteID": "5"
+     },
+     {
+      "CRouteID": "16"
+     }
+    ],
+    "Highways": [
+     {
+      "HwyNum": 83,
+      "Direction": "N",
+      "MPFrom": 901.9,
+      "HwyDesc": "US 83",
+      "TypeDesc": "US",
+      "Type": "U",
+      "HwyTypeSort": 2
+     },
+     {
+      "HwyNum": 94,
+      "Direction": "W",
+      "MPFrom": 159.94,
+      "HwyDesc": "I 94",
+      "TypeDesc": "I",
+      "Type": "I",
+      "HwyTypeSort": 1
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "7",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.75162,
+     46.25554
+    ]
+   },
+   "properties": {
+    "ObjectID": 7,
+    "Region": "Jamestown/ValleyCity Area",
+    "Cameras": [
+     {
+      "Description": "Wishek - West (ND 3 MP 40.7) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/wishekwest.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/wishekwest.jpg",
+      "Direction": "West"
+     },
+     {
+      "Description": "Wishek - North (ND 3 MP 40.7) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/wishekcenter.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/wishekcenter.jpg",
+      "Direction": "North"
+     },
+     {
+      "Description": "Wishek - East (ND 3 MP 40.7) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/wishekeast.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/wishekeast.jpg",
+      "Direction": "East"
+     },
+     {
+      "Description": "Wishek - Pavement (ND 3 MP 40.7) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/wishekpavement.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/wishekpavement.jpg",
+      "Direction": "Pavement"
+     }
+    ],
+    "CRouteIDs": [],
+    "Highways": [
+     {
+      "HwyNum": 3,
+      "Direction": "N",
+      "MPFrom": 40.759,
+      "HwyDesc": "ND 3",
+      "TypeDesc": "ND",
+      "Type": "S",
+      "HwyTypeSort": 3
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "8",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.84091,
+     46.84736
+    ]
+   },
+   "properties": {
+    "ObjectID": 8,
+    "Region": "Fargo Area",
+    "Cameras": [
+     {
+      "Description": "Fargo - West (I 29 & I 94 Interchange) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/fargotrilevelwest.jpg ",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/fargotrilevelwest.jpg ",
+      "Direction": "West"
+     },
+     {
+      "Description": "Fargo - North (I 29 & I 94 Interchange) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/fargotrilevelnorth.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/fargotrilevelnorth.jpg",
+      "Direction": "North"
+     },
+     {
+      "Description": "Fargo - East (I 29 & I 94 Interchange) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/fargotrileveleast.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/fargotrileveleast.jpg",
+      "Direction": "East"
+     },
+     {
+      "Description": "Fargo - South (I 29 & I 94 Interchange) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/fargotrilevelsouth.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/fargotrilevelsouth.jpg",
+      "Direction": "South"
+     }
+    ],
+    "CRouteIDs": [
+     {
+      "CRouteID": "2"
+     },
+     {
+      "CRouteID": "15"
+     },
+     {
+      "CRouteID": "7"
+     },
+     {
+      "CRouteID": "16"
+     }
+    ],
+    "Highways": [
+     {
+      "HwyNum": 29,
+      "Direction": "N",
+      "MPFrom": 63.267,
+      "HwyDesc": "I 29",
+      "TypeDesc": "I",
+      "Type": "I",
+      "HwyTypeSort": 1
+     },
+     {
+      "HwyNum": 94,
+      "Direction": "E",
+      "MPFrom": 349.584,
+      "HwyDesc": "I 94",
+      "TypeDesc": "I",
+      "Type": "I",
+      "HwyTypeSort": 1
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "9",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.78184,
+     46.84769
+    ]
+   },
+   "properties": {
+    "ObjectID": 9,
+    "Region": "Fargo Area",
+    "Cameras": [
+     {
+      "Description": "Fargo Red River Bridge - West (I 94 MP 352.4) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/I94RP352FargoRedRiverWest.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/I94RP352FargoRedRiverWest.jpg",
+      "Direction": "West"
+     },
+     {
+      "Description": "Fargo Red River Bridge - North (I 94 MP 352.4) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/I94RP352FargoRedRiverCenter.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/I94RP352FargoRedRiverCenter.jpg",
+      "Direction": "North"
+     },
+     {
+      "Description": "Fargo Red River Bridge - East (I 94 MP 352.4) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/I94RP352FargoRedRiverEast.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/I94RP352FargoRedRiverEast.jpg",
+      "Direction": "East"
+     },
+     {
+      "Description": "Fargo Red River Bridge - Pavement (I 94 MP 352.4) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/I94RP352FargoRedRiverPavement.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/I94RP352FargoRedRiverPavement.jpg",
+      "Direction": "Pavement"
+     }
+    ],
+    "CRouteIDs": [
+     {
+      "CRouteID": "7"
+     },
+     {
+      "CRouteID": "16"
+     }
+    ],
+    "Highways": [
+     {
+      "HwyNum": 94,
+      "Direction": "E",
+      "MPFrom": 352.45,
+      "HwyDesc": "I 94",
+      "TypeDesc": "I",
+      "Type": "I",
+      "HwyTypeSort": 1
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "10",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -101.23038,
+     47.54586
+    ]
+   },
+   "properties": {
+    "ObjectID": 10,
+    "Region": "Minot Area",
+    "Cameras": [
+     {
+      "Description": "Coleharbor - West (US 83 MP 151.6) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/US83RP151coleharbornorth.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/US83RP151coleharbornorth.jpg",
+      "Direction": "North"
+     },
+     {
+      "Description": "Coleharbor - North (US 83 MP 151.6) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/US83RP151Coleharborcenter.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/US83RP151Coleharborcenter.jpg",
+      "Direction": "West"
+     },
+     {
+      "Description": "Coleharbor - South (US 83 MP 151.6) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/US83RP151coleharborsouth.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/US83RP151coleharborsouth.jpg",
+      "Direction": "South"
+     },
+     {
+      "Description": "Coleharbor - Pavement (US 83 MP 151.6) - NDDOT",
+      "LinkPath": "https://www.dot.nd.gov/travel-info/cameras/US83RP151coleharborpavement.jpg",
+      "FullPath": "https://www.dot.nd.gov/travel-info/cameras/US83RP151coleharborpavement.jpg",
+      "Direction": "Pavement"
+     }
+    ],
+    "CRouteIDs": [
+     {
+      "CRouteID": "12"
+     },
+     {
+      "CRouteID": "18"
+     }
+    ],
+    "Highways": [
+     {
+      "HwyNum": 83,
+      "Direction": "N",
+      "MPFrom": 151.6,
+      "HwyDesc": "US 83",
+      "TypeDesc": "US",
+      "Type": "U",
+      "HwyTypeSort": 2
+     }
+    ]
+   }
+  }
+ ]
+}

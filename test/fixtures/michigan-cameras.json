@@ -1,0 +1,44 @@
+[
+ {
+  "route": "11 Mile",
+  "county": "Wayne County <a href=\"/MiDrive/map?cameras=true&lat=42.491304&lon=-83.04479&zoom=15&id=1129\"target=\"_blank\">Go to</a>",
+  "location": " @ Mound NB",
+  "direction": "Traffic closest to camera is traveling north.",
+  "image": "<img alt=\"Traffic closest to camera is traveling north.\" class=\"cameraImageForActivePane\" id=\"1129Img\" src=\"https://micamerasimages.net/thumbs/semtoc_cam_253.flv.jpg?item=1\" height=\"170\" width=\"250\" onerror=\"cameraImageBroken(this)\"><div id=\"1129Div\"><a href=\"\" onclick=\"event.preventDefault(); reportCamera(1129)\">Report a problem with this camera</a></div><div id=\"1129StatusMessage\" style=\"padding-left: 15%;\"></div>"
+ },
+ {
+  "route": "11 Mile",
+  "county": "Wayne County <a href=\"/MiDrive/map?cameras=true&lat=42.491267&lon=-83.04671&zoom=15&id=1128\"target=\"_blank\">Go to</a>",
+  "location": " @ Mound SB",
+  "direction": "Traffic closest to camera is traveling south.",
+  "image": "<img alt=\"Traffic closest to camera is traveling south.\" class=\"cameraImageForActivePane\" id=\"1128Img\" src=\"https://micamerasimages.net/thumbs/semtoc_cam_252.flv.jpg?item=1\" height=\"170\" width=\"250\" onerror=\"cameraImageBroken(this)\"><div id=\"1128Div\"><a href=\"\" onclick=\"event.preventDefault(); reportCamera(1128)\">Report a problem with this camera</a></div><div id=\"1128StatusMessage\" style=\"padding-left: 15%;\"></div>"
+ },
+ {
+  "route": "44th Street",
+  "county": "Kent County <a href=\"/MiDrive/map?cameras=true&lat=42.8841&lon=-85.6646&zoom=15&id=2113\"target=\"_blank\">Go to</a>",
+  "location": " @ Division Ave",
+  "direction": "",
+  "image": "<img alt=\"\" class=\"cameraImageForActivePane\" id=\"2113Img\" src=\"https://micamerasimages.net/thumbs/grand_cam_036.flv.jpg?item=1\" height=\"170\" width=\"250\" onerror=\"cameraImageBroken(this)\"><div id=\"2113Div\"><a href=\"\" onclick=\"event.preventDefault(); reportCamera(2113)\">Report a problem with this camera</a></div><div id=\"2113StatusMessage\" style=\"padding-left: 15%;\"></div>"
+ },
+ {
+  "route": "Ashmun St",
+  "county": "Chippewa County <a href=\"/MiDrive/map?cameras=true&lat=46.48075&lon=-84.353594444&zoom=15&id=756\"target=\"_blank\">Go to</a>",
+  "location": " @ 12th Ave",
+  "direction": "Traffic closest to camera is traveling north.",
+  "image": "<img alt=\"Traffic closest to camera is traveling north.\" class=\"cameraImageForActivePane\" id=\"756Img\" src=\"https://micamerasimages.net/image-000705044-00-00.jpg?bucket=ftp\" height=\"170\" width=\"250\" onerror=\"cameraImageBroken(this)\"><div id=\"756Div\"><a href=\"\" onclick=\"event.preventDefault(); reportCamera(756)\">Report a problem with this camera</a></div><div id=\"756StatusMessage\" style=\"padding-left: 15%;\"></div>"
+ },
+ {
+  "route": "Dequindre Rd",
+  "county": "Macomb County <a href=\"/MiDrive/map?cameras=true&lat=42.534982&lon=-83.087115&zoom=15&id=2590\"target=\"_blank\">Go to</a>",
+  "location": " @  14 MILE",
+  "direction": "",
+  "image": "<img alt=\"\" class=\"cameraImageForActivePane\" id=\"2590Img\" src=\"https://micamerasimages.net/thumbs/semtoc_cam_335.flv.jpg?item=1\" height=\"170\" width=\"250\" onerror=\"cameraImageBroken(this)\"><div id=\"2590Div\"><a href=\"\" onclick=\"event.preventDefault(); reportCamera(2590)\">Report a problem with this camera</a></div><div id=\"2590StatusMessage\" style=\"padding-left: 15%;\"></div>"
+ },
+ {
+  "route": "Gratiot",
+  "county": "Wayne County <a href=\"/MiDrive/map?cameras=true&lat=42.334996&lon=-83.045246&zoom=15&id=2599\"target=\"_blank\">Go to</a>",
+  "location": " @  Randolph",
+  "direction": "",
+  "image": "<img alt=\"\" class=\"cameraImageForActivePane\" id=\"2599Img\" src=\"https://micamerasimages.net/thumbs/semtoc_cam_324.flv.jpg?item=1\" height=\"170\" width=\"250\" onerror=\"cameraImageBroken(this)\"><div id=\"2599Div\"><a href=\"\" onclick=\"event.preventDefault(); reportCamera(2599)\">Report a problem with this camera</a></div><div id=\"2599StatusMessage\" style=\"padding-left: 15%;\"></div>"
+ }
+]

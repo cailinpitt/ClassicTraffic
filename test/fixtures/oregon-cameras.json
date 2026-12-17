@@ -1,0 +1,160 @@
+{
+ "fields": [
+  {
+   "name": "cameraId",
+   "alias": "Camera ID",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "publishedImageId",
+   "alias": "Published Image ID",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "filename",
+   "alias": "Filename",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "iconType",
+   "alias": "Icon Type",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "latitude",
+   "alias": "Latitude",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "longitude",
+   "alias": "Longitude",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "route",
+   "alias": "Route Name",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "title",
+   "alias": "Title",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "videoId",
+   "alias": "Video ID",
+   "type": "esriFieldTypeInteger"
+  }
+ ],
+ "geometryType": "esriGeometryPoint",
+ "spatialReference": {
+  "wkid": 3857
+ },
+ "features": [
+  {
+   "attributes": {
+    "cameraId": 277,
+    "publishedImageId": 392,
+    "filename": "AstoriaUS101MeglerBrNB_pid392.jpg",
+    "iconType": 1,
+    "latitude": 46.18785,
+    "longitude": -123.85347,
+    "route": "US101 ",
+    "title": "US101 at Astoria - ODOT District Office",
+    "videoId": 0
+   },
+   "geometry": {
+    "x": -13787305.211460777,
+    "y": 5810503.585109143
+   }
+  },
+  {
+   "attributes": {
+    "cameraId": 157,
+    "publishedImageId": 404,
+    "filename": "217allen_pid404.jpg",
+    "iconType": 1,
+    "latitude": 45.47911,
+    "longitude": -122.79119,
+    "route": "OR217 ",
+    "title": "OR217 at Allen",
+    "videoId": 5419
+   },
+   "geometry": {
+    "x": -13669052.742797358,
+    "y": 5697265.564834039
+   }
+  },
+  {
+   "attributes": {
+    "cameraId": 227,
+    "publishedImageId": 497,
+    "filename": "i205powl_pid497.jpg",
+    "iconType": 1,
+    "latitude": 45.49769,
+    "longitude": -122.56558,
+    "route": "I-205 ",
+    "title": "I-205 at Powell",
+    "videoId": 5925
+   },
+   "geometry": {
+    "x": -13643937.952482983,
+    "y": 5700215.861372177
+   }
+  },
+  {
+   "attributes": {
+    "cameraId": 281,
+    "publishedImageId": 498,
+    "filename": "26Zoo_pid498.jpg",
+    "iconType": 1,
+    "latitude": 45.50701,
+    "longitude": -122.71921,
+    "route": "US26  ",
+    "title": "US26 at Zoo Bridge",
+    "videoId": 5435
+   },
+   "geometry": {
+    "x": -13661039.965851175,
+    "y": 5701696.139941101
+   }
+  },
+  {
+   "attributes": {
+    "cameraId": 158,
+    "publishedImageId": 516,
+    "filename": "217denney_pid516.jpg",
+    "iconType": 1,
+    "latitude": 45.47169,
+    "longitude": -122.78583,
+    "route": "OR217 ",
+    "title": "OR217 at Denney",
+    "videoId": 5421
+   },
+   "geometry": {
+    "x": -13668456.070326788,
+    "y": 5696087.623529942
+   }
+  },
+  {
+   "attributes": {
+    "cameraId": 161,
+    "publishedImageId": 517,
+    "filename": "217green_pid517.jpg",
+    "iconType": 1,
+    "latitude": 45.44269,
+    "longitude": -122.77623,
+    "route": "OR217 ",
+    "title": "OR217 at Greenburg",
+    "videoId": 5422
+   },
+   "geometry": {
+    "x": -13667387.403215323,
+    "y": 5691485.29664365
+   }
+  }
+ ]
+}

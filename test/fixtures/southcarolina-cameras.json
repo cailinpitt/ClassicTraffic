@@ -1,0 +1,192 @@
+{
+ "total_streams": 799,
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "coordinates": [
+     -79.062775,
+     33.845627
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "guid": "0714d4c4b00b4f238b279cec",
+    "id": "e71ff390-d2a0-11e6-8996-0123456789ab",
+    "name": "50001",
+    "description": "US 501 N @ 16th Ave",
+    "deviceid": 0,
+    "route": "US 501",
+    "mrm": 18.5,
+    "direction": "NB",
+    "distance": null,
+    "jurisdiction": "Myrtle Beach",
+    "rtmp_url": "rtmp://s18.us-east-1.skyvdn.com:1935/rtplive/50001",
+    "rtsp_url": "rtsp://s18.us-east-1.skyvdn.com:554/rtplive/50001",
+    "ios_url": "https://s18.us-east-1.skyvdn.com/rtplive/50001/playlist_sfm4s.m3u8",
+    "https_url": "https://s18.us-east-1.skyvdn.com/rtplive/50001/playlist.m3u8",
+    "preroll_url": "https://s18.us-east-1.skyvdn.com/preroll/50001/playlist.m3u8",
+    "clsps_url": "clsps://s18.us-east-1.skyvdn.com/50001",
+    "image_url": "https://scdotsnap.us-east-1.skyvdn.com/thumbs/50001.flv.png",
+    "active": true,
+    "problem_stream": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "coordinates": [
+     -79.058746,
+     33.831668
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "guid": "41e55c38eccc4491b0750148",
+    "id": "e7201aa0-d2a0-11e6-8996-0123456789ab",
+    "name": "50002",
+    "description": "US 501 S @ US 701",
+    "deviceid": 0,
+    "route": "US 501",
+    "mrm": 19.4,
+    "direction": "SB",
+    "distance": null,
+    "jurisdiction": "Myrtle Beach",
+    "rtmp_url": "rtmp://s18.us-east-1.skyvdn.com:1935/rtplive/50002",
+    "rtsp_url": "rtsp://s18.us-east-1.skyvdn.com:554/rtplive/50002",
+    "ios_url": "https://s18.us-east-1.skyvdn.com/rtplive/50002/playlist_sfm4s.m3u8",
+    "https_url": "https://s18.us-east-1.skyvdn.com/rtplive/50002/playlist.m3u8",
+    "preroll_url": "https://s18.us-east-1.skyvdn.com/preroll/50002/playlist.m3u8",
+    "clsps_url": "clsps://s18.us-east-1.skyvdn.com/50002",
+    "image_url": "https://scdotsnap.us-east-1.skyvdn.com/thumbs/50002.flv.png",
+    "active": true,
+    "problem_stream": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "coordinates": [
+     -79.01484,
+     33.807244
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "guid": "866f9e1b793e45e2b7cc233e",
+    "id": "e7201aa1-d2a0-11e6-8996-0123456789ab",
+    "name": "50003",
+    "description": "US 501 N @ SC 544",
+    "deviceid": 0,
+    "route": "US 501",
+    "mrm": 22.6,
+    "direction": "NB",
+    "distance": null,
+    "jurisdiction": "Myrtle Beach",
+    "rtmp_url": "rtmp://s18.us-east-1.skyvdn.com:1935/rtplive/50003",
+    "rtsp_url": "rtsp://s18.us-east-1.skyvdn.com:554/rtplive/50003",
+    "ios_url": "https://s18.us-east-1.skyvdn.com/rtplive/50003/playlist_sfm4s.m3u8",
+    "https_url": "https://s18.us-east-1.skyvdn.com/rtplive/50003/playlist.m3u8",
+    "preroll_url": "https://s18.us-east-1.skyvdn.com/preroll/50003/playlist.m3u8",
+    "clsps_url": "clsps://s18.us-east-1.skyvdn.com/50003",
+    "image_url": "https://scdotsnap.us-east-1.skyvdn.com/thumbs/50003.flv.png",
+    "active": true,
+    "problem_stream": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "coordinates": [
+     -78.982832,
+     33.775376
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "guid": "1546902544cb413ca157df6c",
+    "id": "e72041b1-d2a0-11e6-8996-0123456789ab",
+    "name": "50005",
+    "description": "US 501 N @ Gardner Lacy Rd",
+    "deviceid": 0,
+    "route": "US 501",
+    "mrm": 25.5,
+    "direction": "NB",
+    "distance": null,
+    "jurisdiction": "Myrtle Beach",
+    "rtmp_url": "rtmp://s18.us-east-1.skyvdn.com:1935/rtplive/50005",
+    "rtsp_url": "rtsp://s18.us-east-1.skyvdn.com:554/rtplive/50005",
+    "ios_url": "https://s18.us-east-1.skyvdn.com/rtplive/50005/playlist_sfm4s.m3u8",
+    "https_url": "https://s18.us-east-1.skyvdn.com/rtplive/50005/playlist.m3u8",
+    "preroll_url": "https://s18.us-east-1.skyvdn.com/preroll/50005/playlist.m3u8",
+    "clsps_url": "clsps://s18.us-east-1.skyvdn.com/50005",
+    "image_url": "https://scdotsnap.us-east-1.skyvdn.com/thumbs/50005.flv.png",
+    "active": true,
+    "problem_stream": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "coordinates": [
+     -78.977701,
+     33.768852
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "guid": "c316d50db4314f9dbda41fd0",
+    "id": "e72041b2-d2a0-11e6-8996-0123456789ab",
+    "name": "50006",
+    "description": "US 501 S @ South of Gardner Lacy Rd",
+    "deviceid": 0,
+    "route": "US 501",
+    "mrm": 26,
+    "direction": "SB",
+    "distance": null,
+    "jurisdiction": "Myrtle Beach",
+    "rtmp_url": "rtmp://s18.us-east-1.skyvdn.com:1935/rtplive/50006",
+    "rtsp_url": "rtsp://s18.us-east-1.skyvdn.com:554/rtplive/50006",
+    "ios_url": "https://s18.us-east-1.skyvdn.com/rtplive/50006/playlist_sfm4s.m3u8",
+    "https_url": "https://s18.us-east-1.skyvdn.com/rtplive/50006/playlist.m3u8",
+    "preroll_url": "https://s18.us-east-1.skyvdn.com/preroll/50006/playlist.m3u8",
+    "clsps_url": "clsps://s18.us-east-1.skyvdn.com/50006",
+    "image_url": "https://scdotsnap.us-east-1.skyvdn.com/thumbs/50006.flv.png",
+    "active": true,
+    "problem_stream": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "coordinates": [
+     -78.958568,
+     33.748562
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "guid": "0096446640364ce0973dc7fa",
+    "id": "e72041b3-d2a0-11e6-8996-0123456789ab",
+    "name": "50008",
+    "description": "US 501 N @ Waccamaw Pines Dr",
+    "deviceid": 0,
+    "route": "US 501",
+    "mrm": 27.8,
+    "direction": "NB",
+    "distance": null,
+    "jurisdiction": "Myrtle Beach",
+    "rtmp_url": "rtmp://s18.us-east-1.skyvdn.com:1935/rtplive/50008",
+    "rtsp_url": "rtsp://s18.us-east-1.skyvdn.com:554/rtplive/50008",
+    "ios_url": "https://s18.us-east-1.skyvdn.com/rtplive/50008/playlist_sfm4s.m3u8",
+    "https_url": "https://s18.us-east-1.skyvdn.com/rtplive/50008/playlist.m3u8",
+    "preroll_url": "https://s18.us-east-1.skyvdn.com/preroll/50008/playlist.m3u8",
+    "clsps_url": "clsps://s18.us-east-1.skyvdn.com/50008",
+    "image_url": "https://scdotsnap.us-east-1.skyvdn.com/thumbs/50008.flv.png",
+    "active": true,
+    "problem_stream": false
+   }
+  }
+ ],
+ "type": "FeatureCollection"
+}

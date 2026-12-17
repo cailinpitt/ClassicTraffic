@@ -1,0 +1,114 @@
+{
+ "timestamp": "2026-12-17T03:20:50Z",
+ "timestampMS": "1797477650073",
+ "version": "1.1",
+ "uid": "-8569684966613574390",
+ "status": "normal",
+ "message": "",
+ "cameraCount": 377,
+ "cameraHash": "1405543678",
+ "videoCameras": [
+  {
+   "urls": {
+    "rtmp": "rtmpt://video.deldot.gov:80/live/KCAM001.stream",
+    "f4m": "http://video.deldot.gov:1935/live/KCAM001.stream/manifest.f4m",
+    "m3u8": "http://video.deldot.gov:1935/live/KCAM001.stream/playlist.m3u8",
+    "m3u8s": "https://video.deldot.gov:443/live/KCAM001.stream/playlist.m3u8",
+    "mssmooth": "http://video.deldot.gov:1935/live/KCAM001.stream/Manifest"
+   },
+   "id": "KCAM001",
+   "title": "DE 1 @ MILFORD NECK RD (NORTH OFF)",
+   "county": "Kent",
+   "lat": 38.990956,
+   "lon": -75.448636,
+   "hash": "369001885",
+   "enabled": true,
+   "status": "Active"
+  },
+  {
+   "urls": {
+    "rtmp": "rtmpt://video.deldot.gov:80/live/KCAM002.stream",
+    "f4m": "http://video.deldot.gov:1935/live/KCAM002.stream/manifest.f4m",
+    "m3u8": "http://video.deldot.gov:1935/live/KCAM002.stream/playlist.m3u8",
+    "m3u8s": "https://video.deldot.gov:443/live/KCAM002.stream/playlist.m3u8",
+    "mssmooth": "http://video.deldot.gov:1935/live/KCAM002.stream/Manifest"
+   },
+   "id": "KCAM002",
+   "title": "W NORTH ST @ WEST DOVER CONNECTOR",
+   "county": "Kent",
+   "lat": 39.153462,
+   "lon": -75.542016,
+   "hash": "-118494871",
+   "enabled": true,
+   "status": "Active"
+  },
+  {
+   "urls": {
+    "rtmp": "rtmpt://video.deldot.gov:80/live/KCAM003.stream",
+    "f4m": "http://video.deldot.gov:1935/live/KCAM003.stream/manifest.f4m",
+    "m3u8": "http://video.deldot.gov:1935/live/KCAM003.stream/playlist.m3u8",
+    "m3u8s": "https://video.deldot.gov:443/live/KCAM003.stream/playlist.m3u8",
+    "mssmooth": "http://video.deldot.gov:1935/live/KCAM003.stream/Manifest"
+   },
+   "id": "KCAM003",
+   "title": "US 13 SB @ WEST DOVER CONNECTOR",
+   "county": "Kent",
+   "lat": 39.124642,
+   "lon": -75.532336,
+   "hash": "-1824221177",
+   "enabled": true,
+   "status": "Active"
+  },
+  {
+   "urls": {
+    "rtmp": "rtmpt://video.deldot.gov:80/live/KCAM004.stream",
+    "f4m": "http://video.deldot.gov:1935/live/KCAM004.stream/manifest.f4m",
+    "m3u8": "http://video.deldot.gov:1935/live/KCAM004.stream/playlist.m3u8",
+    "m3u8s": "https://video.deldot.gov:443/live/KCAM004.stream/playlist.m3u8",
+    "mssmooth": "http://video.deldot.gov:1935/live/KCAM004.stream/Manifest"
+   },
+   "id": "KCAM004",
+   "title": "US 13 @ RD 88",
+   "county": "Kent",
+   "lat": 39.180998,
+   "lon": -75.529771,
+   "hash": "949924810",
+   "enabled": true,
+   "status": "Active"
+  },
+  {
+   "urls": {
+    "rtmp": "rtmpt://video.deldot.gov:80/live/KCAM005.stream",
+    "f4m": "http://video.deldot.gov:1935/live/KCAM005.stream/manifest.f4m",
+    "m3u8": "http://video.deldot.gov:1935/live/KCAM005.stream/playlist.m3u8",
+    "m3u8s": "https://video.deldot.gov:443/live/KCAM005.stream/playlist.m3u8",
+    "mssmooth": "http://video.deldot.gov:1935/live/KCAM005.stream/Manifest"
+   },
+   "id": "KCAM005",
+   "title": "NEW BURTON RD S @ WEST DOVER CONNECTOR",
+   "county": "Kent",
+   "lat": 39.129917,
+   "lon": -75.54346,
+   "hash": "2030851011",
+   "enabled": true,
+   "status": "Active"
+  },
+  {
+   "urls": {
+    "rtmp": "rtmpt://video.deldot.gov:80/live/KCAM020.stream",
+    "f4m": "http://video.deldot.gov:1935/live/KCAM020.stream/manifest.f4m",
+    "m3u8": "http://video.deldot.gov:1935/live/KCAM020.stream/playlist.m3u8",
+    "m3u8s": "https://video.deldot.gov:443/live/KCAM020.stream/playlist.m3u8",
+    "mssmooth": "http://video.deldot.gov:1935/live/KCAM020.stream/Manifest"
+   },
+   "id": "KCAM020",
+   "title": "US 13 @ HARRINGTON FAIR RD - HARRINGTON",
+   "county": "Kent",
+   "lat": 38.908166,
+   "lon": -75.569731,
+   "hash": "858214283",
+   "enabled": true,
+   "status": "Active"
+  }
+ ]
+}

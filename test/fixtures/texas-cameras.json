@@ -1,0 +1,196 @@
+{
+ "cameras": {
+  "id": "b19bc7a1d25042e4b36c83cf362b3ca8",
+  "hash": null,
+  "success": true,
+  "processingComplete": true,
+  "isCached": false,
+  "authorized": true,
+  "errors": [],
+  "timestamp": 1797477791,
+  "data": {
+   "data": {
+    "imageurl": [
+     "https://localhost/thumbs/TX_ELP_209.flv.jpg",
+     "https://localhost/thumbs/TX_ELP_210.flv.jpg",
+     "https://localhost/thumbs/TX_ELP_211.flv.jpg",
+     "https://localhost/thumbs/TX_ELP_212.flv.jpg",
+     "https://localhost/thumbs/TX_ELP_213.flv.jpg",
+     "https://localhost/thumbs/TX_ELP_222.flv.jpg"
+    ],
+    "clspsurl": [
+     "clsps://s69.us-east-1.skyvdn.com/TX_ELP_209?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTc0Nzc2MDUsImV4cCI6MTc5NzQ3ODIwNX0.P9uHHlYrZexeDakp7Uyoo5i5kwZbJk8qUpxczXTH6fE",
+     "clsps://s69.us-east-1.skyvdn.com/TX_ELP_210?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTc0Nzc2MDUsImV4cCI6MTc5NzQ3ODIwNX0.P9uHHlYrZexeDakp7Uyoo5i5kwZbJk8qUpxczXTH6fE",
+     "clsps://s69.us-east-1.skyvdn.com/TX_ELP_211?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTc0Nzc2MDUsImV4cCI6MTc5NzQ3ODIwNX0.P9uHHlYrZexeDakp7Uyoo5i5kwZbJk8qUpxczXTH6fE",
+     "clsps://s69.us-east-1.skyvdn.com/TX_ELP_212?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTc0Nzc2MDUsImV4cCI6MTc5NzQ3ODIwNX0.P9uHHlYrZexeDakp7Uyoo5i5kwZbJk8qUpxczXTH6fE",
+     "clsps://s69.us-east-1.skyvdn.com/TX_ELP_213?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTc0Nzc2MDUsImV4cCI6MTc5NzQ3ODIwNX0.P9uHHlYrZexeDakp7Uyoo5i5kwZbJk8qUpxczXTH6fE",
+     "clsps://s69.us-east-1.skyvdn.com/TX_ELP_222?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTc0Nzc2MDUsImV4cCI6MTc5NzQ3ODIwNX0.P9uHHlYrZexeDakp7Uyoo5i5kwZbJk8qUpxczXTH6fE"
+    ],
+    "iosurl": [
+     "https://s69.us-east-1.skyvdn.com/rtplive/TX_ELP_209/playlist_sfm4s.m3u8",
+     "https://s69.us-east-1.skyvdn.com/rtplive/TX_ELP_210/playlist_sfm4s.m3u8",
+     "https://s69.us-east-1.skyvdn.com/rtplive/TX_ELP_211/playlist_sfm4s.m3u8",
+     "https://s69.us-east-1.skyvdn.com/rtplive/TX_ELP_212/playlist_sfm4s.m3u8",
+     "https://s69.us-east-1.skyvdn.com/rtplive/TX_ELP_213/playlist_sfm4s.m3u8",
+     "https://s69.us-east-1.skyvdn.com/rtplive/TX_ELP_222/playlist_sfm4s.m3u8"
+    ],
+    "rtspurl": [
+     "rtsp://s69.us-east-1.skyvdn.com:554/rtplive/TX_ELP_209",
+     "rtsp://s69.us-east-1.skyvdn.com:554/rtplive/TX_ELP_210",
+     "rtsp://s69.us-east-1.skyvdn.com:554/rtplive/TX_ELP_211",
+     "rtsp://s69.us-east-1.skyvdn.com:554/rtplive/TX_ELP_212",
+     "rtsp://s69.us-east-1.skyvdn.com:554/rtplive/TX_ELP_213",
+     "rtsp://s69.us-east-1.skyvdn.com:554/rtplive/TX_ELP_222"
+    ],
+    "description": [
+     "IH10 @ MM 98.6",
+     "IH10 @ MM 99.8",
+     "IH10 @ MM 100.6",
+     "IH10 @ MM 102.3",
+     "IH10 @ MM 103.3",
+     "IH10 @ CLINT"
+    ],
+    "name": [
+     "TX_ELP_209",
+     "TX_ELP_210",
+     "TX_ELP_211",
+     "TX_ELP_212",
+     "TX_ELP_213",
+     "TX_ELP_222"
+    ],
+    "lastUpdated": [
+     1797477604570,
+     1797477604570,
+     1797477604570,
+     1797477604570,
+     1797477604570,
+     1797477604570
+    ],
+    "metadata": [
+     "{ \"deviceid\": null, \"route\": \"\", \"mrm\": 98.600000, \"direction\": \"EB\", \"jurisdiction\": \"El Paso\" }",
+     "{ \"deviceid\": null, \"route\": \"\", \"mrm\": 99.800000, \"direction\": \"EB\", \"jurisdiction\": \"El Paso\" }",
+     "{ \"deviceid\": null, \"route\": \"\", \"mrm\": 100.600000, \"direction\": \"EB\", \"jurisdiction\": \"El Paso\" }",
+     "{ \"deviceid\": null, \"route\": \"\", \"mrm\": 102.300000, \"direction\": \"EB\", \"jurisdiction\": \"El Paso\" }",
+     "{ \"deviceid\": \"\", \"route\": \"\", \"mrm\": 103.300000, \"direction\": \"EB\", \"jurisdiction\": \"El Paso\" }",
+     "{ \"deviceid\": null, \"route\": \"\", \"mrm\": 0, \"direction\": \"EB\", \"jurisdiction\": \"El Paso\" }"
+    ],
+    "problemstream": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "active": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "snapshotinterval": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "prerollurl": [
+     "https://s69.us-east-1.skyvdn.com/preroll/TX_ELP_209/playlist.m3u8",
+     "https://s69.us-east-1.skyvdn.com/preroll/TX_ELP_210/playlist.m3u8",
+     "https://s69.us-east-1.skyvdn.com/preroll/TX_ELP_211/playlist.m3u8",
+     "https://s69.us-east-1.skyvdn.com/preroll/TX_ELP_212/playlist.m3u8",
+     "https://s69.us-east-1.skyvdn.com/preroll/TX_ELP_213/playlist.m3u8",
+     "https://s69.us-east-1.skyvdn.com/preroll/TX_ELP_222/playlist.m3u8"
+    ],
+    "httpsurl": [
+     "https://s69.us-east-1.skyvdn.com/rtplive/TX_ELP_209/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTc0Nzc2MDUsImV4cCI6MTc5NzQ3ODIwNX0.P9uHHlYrZexeDakp7Uyoo5i5kwZbJk8qUpxczXTH6fE",
+     "https://s69.us-east-1.skyvdn.com/rtplive/TX_ELP_210/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTc0Nzc2MDUsImV4cCI6MTc5NzQ3ODIwNX0.P9uHHlYrZexeDakp7Uyoo5i5kwZbJk8qUpxczXTH6fE",
+     "https://s69.us-east-1.skyvdn.com/rtplive/TX_ELP_211/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTc0Nzc2MDUsImV4cCI6MTc5NzQ3ODIwNX0.P9uHHlYrZexeDakp7Uyoo5i5kwZbJk8qUpxczXTH6fE",
+     "https://s69.us-east-1.skyvdn.com/rtplive/TX_ELP_212/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTc0Nzc2MDUsImV4cCI6MTc5NzQ3ODIwNX0.P9uHHlYrZexeDakp7Uyoo5i5kwZbJk8qUpxczXTH6fE",
+     "https://s69.us-east-1.skyvdn.com/rtplive/TX_ELP_213/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTc0Nzc2MDUsImV4cCI6MTc5NzQ3ODIwNX0.P9uHHlYrZexeDakp7Uyoo5i5kwZbJk8qUpxczXTH6fE",
+     "https://s69.us-east-1.skyvdn.com/rtplive/TX_ELP_222/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTc0Nzc2MDUsImV4cCI6MTc5NzQ3ODIwNX0.P9uHHlYrZexeDakp7Uyoo5i5kwZbJk8qUpxczXTH6fE"
+    ],
+    "rtmpurl": [
+     "rtmp://s69.us-east-1.skyvdn.com:1935/rtplive/TX_ELP_209",
+     "rtmp://s69.us-east-1.skyvdn.com:1935/rtplive/TX_ELP_210",
+     "rtmp://s69.us-east-1.skyvdn.com:1935/rtplive/TX_ELP_211",
+     "rtmp://s69.us-east-1.skyvdn.com:1935/rtplive/TX_ELP_212",
+     "rtmp://s69.us-east-1.skyvdn.com:1935/rtplive/TX_ELP_213",
+     "rtmp://s69.us-east-1.skyvdn.com:1935/rtplive/TX_ELP_222"
+    ],
+    "distance": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "id": [
+     "9ab253690ded41128e8a6056",
+     "5da8f275c8874c06b41ba530",
+     "a2bb403ba3c84f11826cf198",
+     "185131e8f6d34875a3e074e9",
+     "059ef88271984fe18e2f0796",
+     "a5f6d16ed25e4a62946e98ae"
+    ]
+   },
+   "allGeo": {},
+   "totals": {
+    "Records": 3595
+   },
+   "tablename": "appgeo/cameraPoint/639330744526585926",
+   "stats": null,
+   "removedColumnNames": []
+  },
+  "core": "ML",
+  "actionCategory": "table",
+  "actionVerb": "query",
+  "post": "success"
+ },
+ "locations": {
+  "id": "8ab2b75009204ed988de866676153781",
+  "hash": null,
+  "success": true,
+  "processingComplete": true,
+  "isCached": false,
+  "authorized": true,
+  "errors": [],
+  "timestamp": 1797477792,
+  "data": {
+   "data": {
+    "XY": [
+     "POINT (-105.491805 31.214949)",
+     "POINT (-105.470636 31.212435)",
+     "POINT (-105.461059 31.204309)",
+     "POINT (-105.434202 31.19293)",
+     "POINT (-105.42466 31.19042)",
+     "POINT (-106.194351 31.600087)"
+    ],
+    "id": [
+     "9ab253690ded41128e8a6056",
+     "5da8f275c8874c06b41ba530",
+     "a2bb403ba3c84f11826cf198",
+     "185131e8f6d34875a3e074e9",
+     "059ef88271984fe18e2f0796",
+     "a5f6d16ed25e4a62946e98ae"
+    ]
+   },
+   "allGeo": {},
+   "totals": {
+    "Records": 3595
+   },
+   "tablename": "appgeo/cameraPoint/639330744526585926",
+   "stats": null,
+   "removedColumnNames": []
+  },
+  "core": "ML",
+  "actionCategory": "table",
+  "actionVerb": "query",
+  "post": "success"
+ }
+}

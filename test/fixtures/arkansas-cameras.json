@@ -1,0 +1,215 @@
+{
+ "type": "FeatureCollection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 50,
+    "status": "online",
+    "name": "I-40 W. of State Hwy. 191 (Exit 278)",
+    "description": "West of State Highway 191 (Exit 278)",
+    "layer_id": "cameras",
+    "route_type": "Interstate",
+    "route_type_abbr": "Interstate",
+    "route": "40",
+    "default_direction": "E",
+    "direction_name": "East",
+    "camera": "Tennessee: 344",
+    "ahtd_camera_number": "TN344",
+    "inventory_location_code": "",
+    "event_color": "",
+    "sister_north": null,
+    "sister_south": null,
+    "sister_east": null,
+    "sister_west": null,
+    "hls_stream_protected": "https://mcleansfs1.us-east-1.skyvdn.com/rtplive/R4_031/playlist.m3u8",
+    "elevation": "222.04",
+    "primary": true,
+    "camera_type_name": "Traffic"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.182105,
+     35.167258
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 112,
+    "status": "online",
+    "name": "I-40 at I-240 Interchange",
+    "description": "Interstate 240 Interchange",
+    "layer_id": "cameras",
+    "route_type": "Interstate",
+    "route_type_abbr": "Interstate",
+    "route": "40",
+    "default_direction": "N",
+    "direction_name": "North",
+    "camera": "Tennessee: 345",
+    "ahtd_camera_number": "TN345",
+    "inventory_location_code": "",
+    "event_color": "",
+    "sister_north": null,
+    "sister_south": null,
+    "sister_east": null,
+    "sister_west": null,
+    "hls_stream_protected": "https://mcleansfs1.us-east-1.skyvdn.com/rtplive/R4_032/playlist.m3u8",
+    "elevation": "256.56",
+    "primary": true,
+    "camera_type_name": "Traffic"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.022632,
+     35.149826
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 51,
+    "status": "online",
+    "name": "I-40 W. of Ingram Blvd. (Exit 279-A)",
+    "description": "West of Ingram Blvd. (Exit 279-A)",
+    "layer_id": "cameras",
+    "route_type": "Interstate",
+    "route_type_abbr": "Interstate",
+    "route": "40",
+    "default_direction": "E",
+    "direction_name": "East",
+    "camera": "Tennessee: 434",
+    "ahtd_camera_number": "TN434",
+    "inventory_location_code": "",
+    "event_color": "",
+    "sister_north": null,
+    "sister_south": null,
+    "sister_east": null,
+    "sister_west": null,
+    "hls_stream_protected": "https://mcleansfs3.us-east-1.skyvdn.com/rtplive/R4_001/playlist.m3u8",
+    "elevation": "222.00",
+    "primary": true,
+    "camera_type_name": "Traffic"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.16626,
+     35.161149
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 111,
+    "status": "online",
+    "name": "I-40 W. of I-240 Interchange",
+    "description": "West of the I-240 Interchange",
+    "layer_id": "cameras",
+    "route_type": "Interstate",
+    "route_type_abbr": "Interstate",
+    "route": "40",
+    "default_direction": "E",
+    "direction_name": "East",
+    "camera": "Tennessee: 486",
+    "ahtd_camera_number": "TN486",
+    "inventory_location_code": "",
+    "event_color": "",
+    "sister_north": null,
+    "sister_south": null,
+    "sister_east": null,
+    "sister_west": null,
+    "hls_stream_protected": "https://mcleansfs4.us-east-1.skyvdn.com/rtplive/R4_013/playlist.m3u8",
+    "elevation": "262.79",
+    "primary": true,
+    "camera_type_name": "Traffic"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.029854,
+     35.149952
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 84,
+    "status": "online",
+    "name": "I-55 N. of I-40 W. Interchange",
+    "description": "North of the I-40 West Interchange",
+    "layer_id": "cameras",
+    "route_type": "Interstate",
+    "route_type_abbr": "Interstate",
+    "route": "55",
+    "default_direction": "S",
+    "direction_name": "South",
+    "camera": "Tennessee: 562",
+    "ahtd_camera_number": "TN562",
+    "inventory_location_code": "",
+    "event_color": "",
+    "sister_north": null,
+    "sister_south": null,
+    "sister_east": null,
+    "sister_west": null,
+    "hls_stream_protected": "https://mcleansfs5.us-east-1.skyvdn.com/rtplive/R4_029/playlist.m3u8",
+    "elevation": "238.25",
+    "primary": true,
+    "camera_type_name": "Traffic"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.196763,
+     35.18316
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 66,
+    "status": "online",
+    "name": "I-55 W. of Tennessee State Line",
+    "description": "West of the Tennessee State Line",
+    "layer_id": "cameras",
+    "route_type": "Interstate",
+    "route_type_abbr": "Interstate",
+    "route": "55",
+    "default_direction": "N",
+    "direction_name": "North",
+    "camera": "Tennessee: 493",
+    "ahtd_camera_number": "TN493",
+    "inventory_location_code": "",
+    "event_color": "",
+    "sister_north": null,
+    "sister_south": null,
+    "sister_east": null,
+    "sister_west": null,
+    "hls_stream_protected": "https://mcleansfs4.us-east-1.skyvdn.com/rtplive/R4_018/playlist.m3u8",
+    "elevation": "304.38",
+    "primary": true,
+    "camera_type_name": "Traffic"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.079118,
+     35.130162
+    ]
+   }
+  }
+ ]
+}

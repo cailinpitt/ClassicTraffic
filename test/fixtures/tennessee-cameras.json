@@ -1,0 +1,182 @@
+[
+ {
+  "id": 3165,
+  "name": "R1_010",
+  "title": "I-40/75 @ West Hills",
+  "description": "I-40/75 @ West Hills",
+  "thumbnailUrl": "https://tnsnapshots.com/thumbs/R1_010.flv.png",
+  "httpVideoUrl": "https://mcleansfs1.us-east-1.skyvdn.com/rtplive/R1_010/playlist.m3u8",
+  "httpsVideoUrl": "https://mcleansfs1.us-east-1.skyvdn.com/rtplive/R1_010/playlist.m3u8",
+  "rtmpVideoUrl": "rtmp://mcleansfs1.us-east-1.skyvdn.com:1935/rtplive/R1_010",
+  "rtspVideoUrl": "rtsp://mcleansfs1.us-east-1.skyvdn.com:554/rtplive/R1_010",
+  "clspUrl": null,
+  "clspsUrl": "clsps://mcleansfs1.us-east-1.skyvdn.com/R1_010",
+  "active": "true",
+  "jurisdiction": "Knoxville",
+  "route": "I-40",
+  "mileMarker": "380.8",
+  "county": "Knox",
+  "region": "Region 1",
+  "lat": 35.928889,
+  "lng": -84.039167,
+  "location": {
+   "type": "point",
+   "coordinates": [
+    {
+     "lat": 35.928889,
+     "lng": -84.039167
+    }
+   ]
+  }
+ },
+ {
+  "id": 3166,
+  "name": "R1_011",
+  "title": "I-40/75 @ East of West Hills",
+  "description": "I-40/75 @ East of West Hills",
+  "thumbnailUrl": "https://tnsnapshots.com/thumbs/R1_011.flv.png",
+  "httpVideoUrl": "https://mcleansfs1.us-east-1.skyvdn.com/rtplive/R1_011/playlist.m3u8",
+  "httpsVideoUrl": "https://mcleansfs1.us-east-1.skyvdn.com/rtplive/R1_011/playlist.m3u8",
+  "rtmpVideoUrl": "rtmp://mcleansfs1.us-east-1.skyvdn.com:1935/rtplive/R1_011",
+  "rtspVideoUrl": "rtsp://mcleansfs1.us-east-1.skyvdn.com:554/rtplive/R1_011",
+  "clspUrl": null,
+  "clspsUrl": "clsps://mcleansfs1.us-east-1.skyvdn.com/R1_011",
+  "active": "true",
+  "jurisdiction": "Knoxville",
+  "route": "I-40",
+  "mileMarker": "381.5",
+  "county": "Knox",
+  "region": "Region 1",
+  "lat": 35.932222,
+  "lng": -84.025278,
+  "location": {
+   "type": "point",
+   "coordinates": [
+    {
+     "lat": 35.932222,
+     "lng": -84.025278
+    }
+   ]
+  }
+ },
+ {
+  "id": 3167,
+  "name": "R1_012",
+  "title": "I-40/75 @ Wiesgarber",
+  "description": "I-40/75 @ Wiesgarber",
+  "thumbnailUrl": "https://tnsnapshots.com/thumbs/R1_012.flv.png",
+  "httpVideoUrl": "https://mcleansfs1.us-east-1.skyvdn.com/rtplive/R1_012/playlist.m3u8",
+  "httpsVideoUrl": "https://mcleansfs1.us-east-1.skyvdn.com/rtplive/R1_012/playlist.m3u8",
+  "rtmpVideoUrl": "rtmp://mcleansfs1.us-east-1.skyvdn.com:1935/rtplive/R1_012",
+  "rtspVideoUrl": "rtsp://mcleansfs1.us-east-1.skyvdn.com:554/rtplive/R1_012",
+  "clspUrl": null,
+  "clspsUrl": "clsps://mcleansfs1.us-east-1.skyvdn.com/R1_012",
+  "active": "true",
+  "jurisdiction": "Knoxville",
+  "route": "I-40",
+  "mileMarker": "382.2",
+  "county": "Knox",
+  "region": "Region 1",
+  "lat": 35.934722,
+  "lng": -84.015556,
+  "location": {
+   "type": "point",
+   "coordinates": [
+    {
+     "lat": 35.934722,
+     "lng": -84.015556
+    }
+   ]
+  }
+ },
+ {
+  "id": 3168,
+  "name": "R1_013",
+  "title": "I-40/75 @ Papermill Rd",
+  "description": "I-40/75 @ Papermill Rd",
+  "thumbnailUrl": "https://tnsnapshots.com/thumbs/R1_013.flv.png",
+  "httpVideoUrl": "https://mcleansfs1.us-east-1.skyvdn.com/rtplive/R1_013/playlist.m3u8",
+  "httpsVideoUrl": "https://mcleansfs1.us-east-1.skyvdn.com/rtplive/R1_013/playlist.m3u8",
+  "rtmpVideoUrl": "rtmp://mcleansfs1.us-east-1.skyvdn.com:1935/rtplive/R1_013",
+  "rtspVideoUrl": "rtsp://mcleansfs1.us-east-1.skyvdn.com:554/rtplive/R1_013",
+  "clspUrl": null,
+  "clspsUrl": "clsps://mcleansfs1.us-east-1.skyvdn.com/R1_013",
+  "active": "true",
+  "jurisdiction": "Knoxville",
+  "route": "I-40",
+  "mileMarker": "383",
+  "county": "Knox",
+  "region": "Region 1",
+  "lat": 35.94152,
+  "lng": -84.002016,
+  "location": {
+   "type": "point",
+   "coordinates": [
+    {
+     "lat": 35.94152,
+     "lng": -84.002016
+    }
+   ]
+  }
+ },
+ {
+  "id": 3169,
+  "name": "R1_014",
+  "title": "I-40/75 @ Coleman Rd",
+  "description": "I-40/75 @ Coleman Rd",
+  "thumbnailUrl": "https://tnsnapshots.com/thumbs/R1_014.flv.png",
+  "httpVideoUrl": "https://mcleansfs1.us-east-1.skyvdn.com/rtplive/R1_014/playlist.m3u8",
+  "httpsVideoUrl": "https://mcleansfs1.us-east-1.skyvdn.com/rtplive/R1_014/playlist.m3u8",
+  "rtmpVideoUrl": "rtmp://mcleansfs1.us-east-1.skyvdn.com:1935/rtplive/R1_014",
+  "rtspVideoUrl": "rtsp://mcleansfs1.us-east-1.skyvdn.com:554/rtplive/R1_014",
+  "clspUrl": null,
+  "clspsUrl": "clsps://mcleansfs1.us-east-1.skyvdn.com/R1_014",
+  "active": "true",
+  "jurisdiction": "Knoxville",
+  "route": "I-40",
+  "mileMarker": "383.8",
+  "county": "Knox",
+  "region": "Region 1",
+  "lat": 35.94841,
+  "lng": -83.991924,
+  "location": {
+   "type": "point",
+   "coordinates": [
+    {
+     "lat": 35.94841,
+     "lng": -83.991924
+    }
+   ]
+  }
+ },
+ {
+  "id": 3170,
+  "name": "R1_015",
+  "title": "I-40/75 @ Hollywood Rd",
+  "description": "I-40/75 @ Hollywood Rd",
+  "thumbnailUrl": "https://tnsnapshots.com/thumbs/R1_015.flv.png",
+  "httpVideoUrl": "https://mcleansfs1.us-east-1.skyvdn.com/rtplive/R1_015/playlist.m3u8",
+  "httpsVideoUrl": "https://mcleansfs1.us-east-1.skyvdn.com/rtplive/R1_015/playlist.m3u8",
+  "rtmpVideoUrl": "rtmp://mcleansfs1.us-east-1.skyvdn.com:1935/rtplive/R1_015",
+  "rtspVideoUrl": "rtsp://mcleansfs1.us-east-1.skyvdn.com:554/rtplive/R1_015",
+  "clspUrl": null,
+  "clspsUrl": "clsps://mcleansfs1.us-east-1.skyvdn.com/R1_015",
+  "active": "true",
+  "jurisdiction": "Knoxville",
+  "route": "I-40",
+  "mileMarker": "384.5",
+  "county": "Knox",
+  "region": "Region 1",
+  "lat": 35.9525,
+  "lng": -83.979167,
+  "location": {
+   "type": "point",
+   "coordinates": [
+    {
+     "lat": 35.9525,
+     "lng": -83.979167
+    }
+   ]
+  }
+ }
+]

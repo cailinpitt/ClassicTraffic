@@ -1,0 +1,104 @@
+{
+ "ConstructionMarkers": [],
+ "DangerousSlowdownMarkers": [],
+ "TrafficAlertMarkers": [],
+ "TravelDelayMarkers": [],
+ "CameraMarkers": [
+  {
+   "Id": "00000000000001",
+   "Latitude": 41.50557,
+   "Longitude": -82.84921,
+   "Location": "SR-2 at S Lightner Rd, 5060",
+   "Category": "",
+   "Description": "SR-2 at S Lightner Rd, 5060",
+   "Provider": null,
+   "Cameras": [
+    {
+     "Direction": "View",
+     "SmallURL": "https://itscameras.dot.state.oh.us:443/images/toledo/SR2-EB-WestSign.jpg",
+     "LargeURL": "https://itscameras.dot.state.oh.us:443/images/toledo/SR2-EB-WestSign.jpg"
+    }
+   ]
+  },
+  {
+   "Id": "00000000000002",
+   "Latitude": 39.2482,
+   "Longitude": -84.59682,
+   "Location": "Colerain Ave at Springdale Rd, 4389",
+   "Category": "",
+   "Description": "Colerain Ave at Springdale Rd, 4389",
+   "Provider": null,
+   "Cameras": [
+    {
+     "Direction": "View",
+     "SmallURL": "https://itscameras.dot.state.oh.us:443/images/artimis/Colerain_Ave_at_Springdale.jpg",
+     "LargeURL": "https://itscameras.dot.state.oh.us:443/images/artimis/Colerain_Ave_at_Springdale.jpg"
+    }
+   ]
+  },
+  {
+   "Id": "00000000000003",
+   "Latitude": 40.098986,
+   "Longitude": -83.160191,
+   "Location": "US-33 at W of Avery Rd, 2134",
+   "Category": "",
+   "Description": "US-33 at W of Avery Rd, 2134",
+   "Provider": null,
+   "Cameras": [
+    {
+     "Direction": "View",
+     "SmallURL": "https://itscameras.dot.state.oh.us:443/images/CMH/2134.jpg",
+     "LargeURL": "https://itscameras.dot.state.oh.us:443/images/CMH/2134.jpg"
+    }
+   ]
+  },
+  {
+   "Id": "00000000000004",
+   "Latitude": 39.94731,
+   "Longitude": -82.45306,
+   "Location": "I-70 WB Licking county rest area, 4",
+   "Category": "",
+   "Description": "I-70 WB Licking county rest area, 4",
+   "Provider": null,
+   "Cameras": [
+    {
+     "Direction": "View",
+     "SmallURL": "https://itscameras.dot.state.oh.us:443/images/rest_area/I-70_Licking_WB-4.jpg",
+     "LargeURL": "https://itscameras.dot.state.oh.us:443/images/rest_area/I-70_Licking_WB-4.jpg"
+    }
+   ]
+  },
+  {
+   "Id": "00000000000005",
+   "Latitude": 41.4721,
+   "Longitude": -81.90194,
+   "Location": "I-90 at SR-252 / Columbia Rd, 3030",
+   "Category": "",
+   "Description": "I-90 at SR-252 / Columbia Rd, 3030",
+   "Provider": null,
+   "Cameras": [
+    {
+     "Direction": "View",
+     "SmallURL": "https://itscameras.dot.state.oh.us:443/images/CLE/CLE104.jpg",
+     "LargeURL": "https://itscameras.dot.state.oh.us:443/images/CLE/CLE104.jpg"
+    }
+   ]
+  },
+  {
+   "Id": "00000000000006",
+   "Latitude": 39.15586,
+   "Longitude": -84.545774,
+   "Location": "I-74 at Elmore St, 4140",
+   "Category": "",
+   "Description": "I-74 at Elmore St, 4140",
+   "Provider": null,
+   "Cameras": [
+    {
+     "Direction": "View",
+     "SmallURL": "https://itscameras.dot.state.oh.us:443/images/artimis/CCTV140.jpg",
+     "LargeURL": "https://itscameras.dot.state.oh.us:443/images/artimis/CCTV140.jpg"
+    }
+   ]
+  }
+ ]
+}

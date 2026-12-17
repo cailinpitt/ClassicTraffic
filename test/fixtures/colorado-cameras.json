@@ -1,0 +1,172 @@
+[
+ {
+  "id": 26624,
+  "public": true,
+  "name": "I-225 MP 010.10 SB : 0.1 miles N of E Colfax Ave",
+  "lastUpdated": 1797477574999,
+  "location": {
+   "fips": 8,
+   "latitude": 39.74221,
+   "longitude": -104.825805,
+   "routeId": "I-225",
+   "linearReference": 10.082201855491382,
+   "localRoad": false,
+   "cityReference": "in Aurora"
+  },
+  "cameraOwner": {
+   "name": "Colorado DOT"
+  },
+  "views": [
+   {
+    "name": "I-225 MP 010.10 SB : 0.1 miles N of E Colfax Ave",
+    "type": "WMP",
+    "url": "https://publicstreamer1.cotrip.org/rtplive/225S01010CAM1RP2/playlist.m3u8",
+    "videoPreviewUrl": "https://cocam.carsprogram.org/Snapshots/225S01010CAM1RP2.flv.png",
+    "imageTimestamp": 1797477489000
+   }
+  ],
+  "active": true
+ },
+ {
+  "id": 26625,
+  "public": true,
+  "name": "I-25 MP 241.70 NB : 1.9 miles S of CO 66",
+  "lastUpdated": 1797477567338,
+  "location": {
+   "fips": 8,
+   "latitude": 40.183231,
+   "longitude": -104.97982,
+   "routeId": "I-25",
+   "linearReference": 241.70490762108545,
+   "localRoad": false,
+   "cityReference": "in Mead"
+  },
+  "cameraOwner": {
+   "name": "Colorado DOT"
+  },
+  "views": [
+   {
+    "name": "I-25 MP 241.70 NB : 1.9 miles S of CO 66",
+    "type": "WMP",
+    "url": "https://publicstreamer1.cotrip.org/rtplive/025N24170CAM1RHS/playlist.m3u8",
+    "videoPreviewUrl": "https://cocam.carsprogram.org/Snapshots/025N24170CAM1RHS.flv.png",
+    "imageTimestamp": 1797477490000
+   }
+  ],
+  "active": true,
+  "coLocatedWeatherStationId": "OpenTMS-Weather515019"
+ },
+ {
+  "id": 26626,
+  "public": true,
+  "name": "I-25 MP 205.90 NB at S Downing St",
+  "lastUpdated": 1797477562298,
+  "location": {
+   "fips": 8,
+   "latitude": 39.689502,
+   "longitude": -104.973487,
+   "routeId": "I-25",
+   "linearReference": 205.90526166266798,
+   "localRoad": false,
+   "cityReference": "in Denver"
+  },
+  "cameraOwner": {
+   "name": "Colorado DOT"
+  },
+  "views": [
+   {
+    "name": "I-25 MP 205.90 NB at S Downing St",
+    "type": "WMP",
+    "url": "https://publicstreamer1.cotrip.org/rtplive/025N20590CAM1RP1/playlist.m3u8",
+    "videoPreviewUrl": "https://cocam.carsprogram.org/Snapshots/025N20590CAM1RP1.flv.png",
+    "imageTimestamp": 1797477490000
+   }
+  ],
+  "active": true,
+  "coLocatedWeatherStationId": "OpenTMS-Weather515636"
+ },
+ {
+  "id": 26627,
+  "public": true,
+  "name": "I-70 MP 257.00 EB : 1.0 mile E of Lookout Mountain",
+  "lastUpdated": 1797477557038,
+  "location": {
+   "fips": 8,
+   "latitude": 39.698375,
+   "longitude": -105.23404,
+   "routeId": "I-70",
+   "linearReference": 257.00346729094315,
+   "localRoad": false,
+   "cityReference": "near Genesee"
+  },
+  "cameraOwner": {
+   "name": "Colorado DOT"
+  },
+  "views": [
+   {
+    "name": "I-70 MP 257.00 EB : 1.0 mile E of Lookout Mountain",
+    "type": "WMP",
+    "url": "https://publicstreamer1.cotrip.org/rtplive/070E25700CAM1MED/playlist.m3u8",
+    "videoPreviewUrl": "https://cocam.carsprogram.org/Snapshots/070E25700CAM1MED.flv.png",
+    "imageTimestamp": 1797477491000
+   }
+  ],
+  "active": true
+ },
+ {
+  "id": 26628,
+  "public": true,
+  "name": "I-25 MP 203.55 NB at Evans Ave",
+  "lastUpdated": 1797477567922,
+  "location": {
+   "fips": 8,
+   "latitude": 39.678051,
+   "longitude": -104.933838,
+   "routeId": "I-25",
+   "linearReference": 203.5260791740233,
+   "localRoad": false,
+   "cityReference": "in Denver"
+  },
+  "cameraOwner": {
+   "name": "Colorado DOT"
+  },
+  "views": [
+   {
+    "name": "I-25 MP 203.55 NB at Evans Ave",
+    "type": "WMP",
+    "url": "https://publicstreamer1.cotrip.org/rtplive/025N20355CAM1RP1/playlist.m3u8",
+    "videoPreviewUrl": "https://cocam.carsprogram.org/Snapshots/025N20355CAM1RP1.flv.png",
+    "imageTimestamp": 1797477491000
+   }
+  ],
+  "active": true
+ },
+ {
+  "id": 26629,
+  "public": true,
+  "name": "US 6 MP 275.85 EB : 0.3 miles E of I-70",
+  "lastUpdated": 1797477571960,
+  "location": {
+   "fips": 8,
+   "latitude": 39.72513,
+   "longitude": -105.174606,
+   "routeId": "US 6",
+   "linearReference": 275.8446607884715,
+   "localRoad": false,
+   "cityReference": "in West Pleasant View"
+  },
+  "cameraOwner": {
+   "name": "Colorado DOT"
+  },
+  "views": [
+   {
+    "name": "US 6 MP 275.85 EB : 0.3 miles E of I-70",
+    "type": "WMP",
+    "url": "https://publicstreamer1.cotrip.org/rtplive/006E27585CAM1RHS/playlist.m3u8",
+    "videoPreviewUrl": "https://cocam.carsprogram.org/Snapshots/006E27585CAM1RHS.flv.png",
+    "imageTimestamp": 1797477491000
+   }
+  ],
+  "active": true
+ }
+]
