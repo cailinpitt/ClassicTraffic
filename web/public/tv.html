@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classic Traffic TV</title>
+  <meta name="description" content="A lean-back shuffle of live traffic camera clips from across the US.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tv.css">
+</head>
+<body class="tv">
+  <div id="stage" aria-live="off">
+    <video id="v0" class="slot" muted playsinline loop preload="auto"></video>
+    <video id="v1" class="slot" muted playsinline loop preload="auto"></video>
+  </div>
+
+  <div id="overlay" class="overlay" hidden>
+    <div class="sign">
+      <span class="shield" id="shield"></span>
+      <div class="lines">
+        <strong id="cam-name"></strong>
+        <span id="cam-meta"></span>
+        <span id="cam-weather"></span>
+      </div>
+    </div>
+    <span class="mark">classictraffic.fyi</span>
+  </div>
+
+  <div id="empty" class="empty" hidden>
+    <div class="empty-sign">
+      <strong id="empty-title">Road work ahead</strong>
+      <span id="empty-text"></span>
+    </div>
+  </div>
+
+  <nav id="controls" class="controls" hidden aria-label="Playback">
+    <button type="button" id="prev" aria-label="Previous clip">&#9664;&#9664;</button>
+    <button type="button" id="pause" aria-label="Pause">&#10074;&#10074;</button>
+    <button type="button" id="next" aria-label="Next clip">&#9654;&#9654;</button>
+    <button type="button" id="info" aria-label="Show or hide the sign">Sign</button>
+    <button type="button" id="full" aria-label="Fullscreen">Full</button>
+    <a href="./" class="exit">Exit</a>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js" integrity="sha384-z+tuLqMWl1/cPv7O+39RO0EURSNvorimpcCaMgeNwU+qFBx+AlUIl7jaAwg0cYil" crossorigin="anonymous"></script>
+  <script src="tv-queue.js"></script>
+  <script src="tv.js"></script>
+</body>
+</html>

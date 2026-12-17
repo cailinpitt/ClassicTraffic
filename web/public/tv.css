@@ -1,0 +1,29 @@
+/* TV mode: nothing but the road. Variables and fonts come from style.css. */
+body.tv { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; background: #000; color: #fff; cursor: none; }
+body.tv.show-ui { cursor: default; }
+#stage { position: fixed; inset: 0; background: #000; }
+.slot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; opacity: 0; transition: opacity .9s ease; }
+.slot.live { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .slot, .overlay, .controls, .sign { transition: none !important; } }
+
+.overlay { position: fixed; left: clamp(12px, 3vw, 40px); bottom: clamp(12px, 3vw, 40px); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; transition: opacity .9s ease; pointer-events: none; }
+.overlay.fading { opacity: 0; }
+.overlay.dim { opacity: .35; }
+.overlay.off { opacity: 0; }
+.sign { display: flex; align-items: center; gap: 16px; background: var(--sign-green); color: #fff; border-radius: 12px; padding: 12px 22px 12px 14px; outline: 3px solid #fff; outline-offset: -6px; box-shadow: 0 6px 0 #0006; max-width: min(92vw, 720px); }
+.shield { flex: none; display: grid; place-items: center; min-width: 3.2em; height: 3.2em; padding: 0 .3em; background: #fff; color: var(--sign-green); border: 3px solid #000; border-radius: 40% 40% 50% 50%; font-weight: 900; font-size: clamp(1rem, 2.4vw, 1.6rem); }
+.lines { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.lines strong { font-weight: 900; font-size: clamp(1.2rem, 3vw, 2.2rem); overflow-wrap: anywhere; }
+.lines span { font-weight: 700; font-size: clamp(.9rem, 1.8vw, 1.3rem); }
+#cam-weather { color: var(--yellow); }
+.mark { font-weight: 700; font-size: clamp(.75rem, 1.2vw, .95rem); letter-spacing: .06em; background: #0009; padding: 2px 10px; border-radius: 6px; }
+
+.empty { position: fixed; inset: 0; display: grid; place-items: center; background: #111; padding: 16px; }
+.empty-sign { background: var(--yellow); color: #111; border: 6px solid #111; outline: 3px solid var(--yellow); outline-offset: 0; border-radius: 14px; padding: 24px 40px; text-align: center; max-width: 640px; rotate: -1deg; display: flex; flex-direction: column; gap: 8px; }
+.empty-sign strong { font-weight: 900; font-size: clamp(1.8rem, 6vw, 3.4rem); text-transform: uppercase; }
+.empty-sign span { font-weight: 700; font-size: clamp(1rem, 2.4vw, 1.4rem); }
+
+.controls { position: fixed; left: 50%; top: 16px; translate: -50% 0; display: flex; gap: 10px; align-items: center; background: #000a; padding: 8px 12px; border-radius: 14px; transition: opacity .3s ease; }
+.controls button, .controls .exit { min-width: 48px; min-height: 44px; display: grid; place-items: center; }
+.controls .exit { color: #fff; font-weight: 700; padding: 0 10px; }
+.controls button { color: var(--fg); }
