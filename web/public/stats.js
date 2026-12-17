@@ -22,6 +22,9 @@ function el(tag, attrs = {}, children = []) {
   return node;
 }
 const svgTags = new Set(['rect', 'text', 'line', 'g', 'title']);
+// The road trip has no state page
+const stateHref = key => (key === 'roadtrip' ? null : `state.html#${key}`);
+const stateLink = key => (stateHref(key) ? el('a', { href: stateHref(key) }, stateName(key)) : stateName(key));
 
 // ── Pieces ─────────────────────────────────────────────────────────────────
 
@@ -33,7 +36,7 @@ function tiles(target, items) {
 function bars(target, rows) {
   const max = Math.max(1, ...rows.map(r => r.n));
   target.replaceChildren(...rows.map(({ label, note, n }) => el('li', {}, [
-    el('span', { class: 'label' }, [label, ...(note ? [el('small', {}, ` ${note}`)] : [])]),
+    el('span', { class: 'label' }, [label, ...(note ? [el('small', {}, [' ', note])] : [])]),
     el('span', { class: 'track', 'aria-hidden': 'true' }, [el('span', { class: 'fill', style: `--w:${(n / max * 100).toFixed(1)}%` })]),
     el('span', { class: 'n' }, fmt(n)),
   ])));
@@ -69,7 +72,13 @@ function heatmap(target, summary, { days, states, counts }) {
     if (day.endsWith('-01') || i === 0) svg.append(el('text', { x: labelW + i * (cell + gap), y: 11 }, new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })));
   });
   states.forEach((state, r) => {
-    svg.append(el('text', { x: labelW - 6, y: top + r * rowH + 8, 'text-anchor': 'end', style: 'font-size:9px' }, stateName(state)));
+    const label = el('text', { x: labelW - 6, y: top + r * rowH + 8, 'text-anchor': 'end', style: 'font-size:9px' }, stateName(state));
+    if (stateHref(state)) {
+      const link = document.createElementNS(SVG_NS, 'a');
+      link.setAttribute('href', stateHref(state));
+      link.append(label);
+      svg.append(link);
+    } else svg.append(label);
     counts[r].forEach((n, i) => {
       svg.append(el('rect', { class: `heat-cell s${level(n)}`, x: labelW + i * (cell + gap), y: top + r * rowH, width: cell, height: rowH - gap, rx: 1 },
         [el('title', {}, `${stateName(state)}, ${days[i]}: ${fmt(n)} clips`)]));
@@ -85,9 +94,9 @@ function heatmap(target, summary, { days, states, counts }) {
 function render(s) {
   tiles($('totals'), [['clips', s.totals.clips], ['states', s.totals.states], ['cameras', s.totals.cameras], ['days on the road', s.totals.days]]);
   hours($('hours'), s.byHour, $('hours-summary'));
-  bars($('states'), s.byState.map(([state, n]) => ({ label: stateName(state), n })));
+  bars($('states'), s.byState.map(([state, n]) => ({ label: stateLink(state), n })));
   bars($('weather'), s.weather.map(([sky, n]) => ({ label: sky, n })));
-  bars($('cameras'), s.topCameras.map(c => ({ label: c.name || `Camera ${c.id}`, note: stateName(c.state), n: c.n })));
+  bars($('cameras'), s.topCameras.map(c => ({ label: c.name || `Camera ${c.id}`, note: stateLink(c.state), n: c.n })));
   tiles($('special'), [['sunrises', s.special.sunrise], ['sunsets', s.special.sunset], ['storm watch', s.special.storm], ['FAA cameras', s.special.faa], ['road trip', s.special.roadtrip]]);
   heatmap($('heat'), $('heat-summary'), s.heatmap);
   $('totals-section').hidden = false;

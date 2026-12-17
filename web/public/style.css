@@ -158,3 +158,7 @@ footer { padding-block: 56px 40px; text-align: center; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* Shields that link to the state page */
+a.state-shield { color: #fff; text-decoration: none; }
+a.state-shield:hover { filter: brightness(1.2); }
