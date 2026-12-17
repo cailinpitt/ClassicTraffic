@@ -960,31 +960,13 @@ class TrafficBot {
   }
 
   /**
-   * Upload the video to Bluesky and create a post.
-   * Handles weather overlay, video upload, processing, and post creation with
-   * camera name, time range, optional location link, and accessibility alt text.
-   * @returns {Promise<void>}
+   * Upload an mp4 to Bluesky's video service and wait for processing.
+   * @param {string} videoPath
+   * @returns {Promise<object>} the processed video blob
    */
-  async postToBluesky(replyRef = null, titleOverride = null) {
-    const hasCoordinates = this.chosenCamera.latitude !== 0 && this.chosenCamera.longitude !== 0;
-
-    // Use weather captured during recording; fall back to a fresh fetch for video bots
-    // that override run() and don't set weatherStart/weatherEnd.
-    if (!this.weatherStart && hasCoordinates) {
-      try {
-        this.weatherStart = await this.fetchWeather(this.chosenCamera.latitude, this.chosenCamera.longitude);
-      } catch (err) {
-        console.log('Weather fetch failed:', err.message);
-      }
-    }
-
-    if (this.weatherStart) {
-      const w = this.weatherStart;
-      console.log(`Weather: ${Math.round(w.tempF)}°F, ${w.description}`);
-    }
-
-    const videoBuffer = Fs.readFileSync(this.pathToVideo);
-    const stats = Fs.statSync(this.pathToVideo);
+  async uploadVideoBlob(videoPath) {
+    const videoBuffer = Fs.readFileSync(videoPath);
+    const stats = Fs.statSync(videoPath);
     const fileSizeInMB = stats.size / (1024 * 1024);
 
     console.log(`Uploading video (${fileSizeInMB.toFixed(2)} MB)...`);
@@ -1089,6 +1071,35 @@ class TrafficBot {
         throw error;
       }
     }
+
+    return blob;
+  }
+
+  /**
+   * Upload the video to Bluesky and create a post.
+   * Handles weather overlay, video upload, processing, and post creation with
+   * camera name, time range, optional location link, and accessibility alt text.
+   * @returns {Promise<void>}
+   */
+  async postToBluesky(replyRef = null, titleOverride = null) {
+    const hasCoordinates = this.chosenCamera.latitude !== 0 && this.chosenCamera.longitude !== 0;
+
+    // Use weather captured during recording; fall back to a fresh fetch for video bots
+    // that override run() and don't set weatherStart/weatherEnd.
+    if (!this.weatherStart && hasCoordinates) {
+      try {
+        this.weatherStart = await this.fetchWeather(this.chosenCamera.latitude, this.chosenCamera.longitude);
+      } catch (err) {
+        console.log('Weather fetch failed:', err.message);
+      }
+    }
+
+    if (this.weatherStart) {
+      const w = this.weatherStart;
+      console.log(`Weather: ${Math.round(w.tempF)}°F, ${w.description}`);
+    }
+
+    const blob = await this.uploadVideoBlob(this.pathToVideo);
 
     const aspectRatio = await this.getAspectRatio();
 

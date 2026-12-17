@@ -1,6 +1,8 @@
 #!/bin/bash
-# Usage: ./run-road-trip.sh [--highway I-75] [extra args]
+# Usage: ./run-road-trip.sh [--highway I-75] [--mode thread|stitched|coast] [--auto] [--holiday-only] [extra args]
 # If --highway is omitted, road-trip.js picks the least recently attempted highway.
+# --auto: on US holiday travel days, pick a long, not-recently-run highway and post the end-to-end video.
+# --holiday-only: exit quietly (no run, no telemetry) when today isn't in a holiday travel window.
 # Runs a road trip with logging and Grafana Loki telemetry
 
 set -euo pipefail
@@ -18,6 +20,12 @@ for arg in "$@"; do
   fi
   if [[ "$arg" == "--highway" ]]; then
     HIGHWAY_NEXT=1
+  fi
+done
+
+for arg in "$@"; do
+  if [[ "$arg" == "--holiday-only" ]]; then
+    /usr/bin/node -e "process.exit(require('$DIR/roadtrip/holidays.js').holidayWindow(new Date()) ? 0 : 1)" || exit 0
   fi
 done
 

@@ -66,6 +66,12 @@
 # Road trip thread every 2 hours; picks stalest highway when no --highway given.
 0 */2 * * * /home/cailin/Development/ClassicTraffic/run-road-trip.sh
 
+# Holiday travel extra: on Thanksgiving Wed-Sun, July 4 weekend, Memorial Day, Labor Day and
+# Christmas/New Year's windows only (--holiday-only exits silently on other days), post a long,
+# not-recently-run highway as a single end-to-end video. Offset from the 2-hourly run above.
+# Additive; does not change the every-2-hours job.
+30 8,16 * * * /home/cailin/Development/ClassicTraffic/run-road-trip.sh --auto --holiday-only
+
 # Daily 5pm Jane Byrne Interchange timelapse (uses illinois bot with override).
 0 17  * * * /home/cailin/Development/ClassicTraffic/run-bot.sh illinois --lock-key illinois-janebyrne --id jane-byrne
 

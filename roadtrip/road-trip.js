@@ -13,6 +13,10 @@ const highways = require('./highways.json');
 const { generateRoadTripMap } = require('./generate-road-trip-map.js');
 const { STATE_NAMES } = require('../postText.js');
 const { buildIntroText, measureMotion } = require('./intro.js');
+const { holidayWindow } = require('./holidays.js');
+const { resolveMode, chooseHighway } = require('./modes.js');
+const { stitchClips, findCaptionFont, buildStitchedText } = require('./stitch.js');
+const Os = require('os');
 
 // An image timelapse needs a few frames to move. States that can't deliver them
 // within MAX_IMAGE_SPAN_MS (15-minute snapshots) sit the trip out.
@@ -37,24 +41,6 @@ function loadState() {
 function saveState(state) {
   Fs.ensureDirSync(Path.dirname(STATE_FILE));
   Fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
-}
-
-// Pick the highway that hasn't been attempted or run for the longest time (or ever).
-// Attempts count too, so a highway that keeps failing rotates out instead of
-// being picked forever.
-function pickStalestHighway(state) {
-  const highwayKeys = Object.keys(highways);
-  let best = null;
-  let bestTs = Infinity;
-  const toTs = iso => (iso ? new Date(iso).getTime() : 0);
-  for (const h of highwayKeys) {
-    const ts = Math.max(toTs(state.lastRunAt?.[h]), toTs(state.lastAttemptAt?.[h]));
-    if (ts < bestTs) {
-      bestTs = ts;
-      best = h;
-    }
-  }
-  return best;
 }
 
 // Run async tasks with bounded concurrency. Returns results in the same order as `tasks`.
@@ -196,6 +182,23 @@ function installShutdownHandler() {
 async function main() {
   installShutdownHandler();
 
+  // --date YYYY-MM-DD pretends today is that day (for testing holiday behaviour)
+  const today = argv.date ? new Date(`${argv.date}T12:00:00`) : new Date();
+  const holiday = (argv.auto || argv['holiday-only']) ? holidayWindow(today) : null;
+  if (argv['holiday-only'] && !holiday) {
+    console.log('Not inside a holiday travel window, nothing to do');
+    return;
+  }
+  let mode;
+  try {
+    mode = resolveMode(argv, holiday);
+  } catch (err) {
+    console.error(err.message);
+    process.exitCode = 1;
+    return;
+  }
+  const stitched = mode === 'stitched' || mode === 'coast';
+
   // Login the shared road trip account used for the intro post
   const roadtripAccount = keys.accounts.roadtrip;
   if (!roadtripAccount) {
@@ -213,7 +216,7 @@ async function main() {
 
   const state = loadState();
   const highwayKeys = Object.keys(highways);
-  const highway = argv.highway || pickStalestHighway(state);
+  const highway = chooseHighway({ argv, mode, highways, state, holiday, now: today.getTime() });
 
   const highwayConfig = highways[highway];
   if (!highwayConfig) {
@@ -228,7 +231,8 @@ async function main() {
   } else {
     console.log(`\n🛣️  Road Trip: ${highway} (never run)`);
   }
-  console.log(`States: ${highwayConfig.states.join(', ')}\n`);
+  console.log(`States: ${highwayConfig.states.join(', ')}`);
+  console.log(`Mode: ${mode}${holiday ? ` (${holiday.name})` : ''}\n`);
 
   if (!argv['dry-run']) {
     state.lastAttemptAt = state.lastAttemptAt || {};
@@ -316,7 +320,28 @@ async function main() {
       description: c.bot.weatherStart?.description,
       motion: c.bot.motionScore,
     })),
+    coast: mode === 'coast',
+    holiday,
   });
+
+  // End-to-end video: built before anything is posted, so a failure just falls back to the thread
+  let stitchedVideo = null;
+  if (stitched) {
+    try {
+      const fontFile = await findCaptionFont();
+      if (!fontFile) console.log('No drawtext/font available, stitching without state captions');
+      const outPath = Path.join(Os.tmpdir(), `roadtrip-${highway}-${Date.now()}.mp4`);
+      const info = await stitchClips(
+        captured.map(c => ({ path: c.bot.pathToVideo, name: STATE_NAMES[c.stateName] })),
+        outPath,
+        { fontFile },
+      );
+      stitchedVideo = { path: outPath, ...info, text: buildStitchedText({ highway, names: captured.map(c => STATE_NAMES[c.stateName]), coast: mode === 'coast' }) };
+      console.log(`Stitched ${captured.length} states into ${info.seconds.toFixed(0)}s, ${(info.bytes / 1048576).toFixed(1)} MB (${info.segmentSeconds}s segments${info.captioned ? ', captioned' : ''})`);
+    } catch (err) {
+      console.error(`Stitching failed (continuing with the thread only): ${err.message}`);
+    }
+  }
 
   let threadRoot = null;
   let threadParent = null;
@@ -348,6 +373,7 @@ async function main() {
 
   if (argv['dry-run']) {
     console.log(`Dry run — would post intro: "${introText}" ${mapGenerated ? '[with map]' : '[no map]'}`);
+    if (stitchedVideo) console.log(`Dry run — would post stitched video ${stitchedVideo.path}: "${stitchedVideo.text}"`);
   } else {
     try {
       const introPost = await roadtripAgent.post({
@@ -358,6 +384,30 @@ async function main() {
       threadRoot = introPost;
       threadParent = introPost;
       console.log(`Intro posted: "${introText}"`);
+      if (stitchedVideo) {
+        try {
+          // Reuse a captured bot's upload code, but as the road trip account
+          const uploader = Object.create(captured[0].bot);
+          uploader.agent = roadtripAgent;
+          const blob = await uploader.uploadVideoBlob(stitchedVideo.path);
+          const names = captured.map(c => STATE_NAMES[c.stateName]);
+          const videoPost = await roadtripAgent.post({
+            text: stitchedVideo.text,
+            createdAt: new Date().toISOString(),
+            reply: { root: introPost, parent: introPost },
+            embed: {
+              $type: 'app.bsky.embed.video',
+              video: blob,
+              aspectRatio: { width: 1280, height: 720 },
+              alt: `${highway} end to end: a short sped-up traffic camera clip from each state in order: ${names.join(', ')}.`,
+            },
+          });
+          threadParent = videoPost;
+          console.log('Stitched video posted');
+        } catch (err) {
+          console.error(`Stitched video post failed (continuing with the thread): ${err.message}`);
+        }
+      }
     } catch (err) {
       console.error(`Failed to post intro: ${err.message} — aborting thread to avoid orphan posts`);
       captured.forEach(c => { c.bot.cleanup(); activeBots.delete(c.bot); });
@@ -366,9 +416,13 @@ async function main() {
     }
   }
 
+  const skipStatePosts = Boolean(argv['stitched-only'] && stitched && (stitchedVideo && (argv['dry-run'] || threadParent !== threadRoot)));
   for (const { stateName, bot, titleOverride } of captured) {
     try {
-      if (argv['dry-run']) {
+      if (skipStatePosts) {
+        successCount++;
+        results.push({ state: stateName, success: true, cameraId: bot.chosenCamera?.id });
+      } else if (argv['dry-run']) {
         console.log(`[${stateName}] Would post: "${titleOverride}"`);
         successCount++;
         results.push({ state: stateName, success: true, cameraId: bot.chosenCamera?.id });
@@ -389,6 +443,8 @@ async function main() {
       activeBots.delete(bot);
     }
   }
+
+  if (stitchedVideo && !argv['dry-run']) Fs.rmSync(stitchedVideo.path, { force: true });
 
   // Persist state: update last-run timestamp and prepend chosen camera IDs to recency list
   if (!argv['dry-run'] && successCount > 0) {

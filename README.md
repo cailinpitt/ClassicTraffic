@@ -186,6 +186,18 @@ The thread requires at least 2 states to succeed. All states use the same random
 
 **Concurrency**: state captures run with a bounded concurrency of 6 (see `CAPTURE_CONCURRENCY` in `road-trip.js`) rather than sequentially, which meaningfully shortens longer road trips (e.g. I-95's 14 states).
 
+**Modes** (`--mode`, default `thread`, which is the behaviour described above):
+
+```
+./run-road-trip.sh --highway I-95 --mode stitched   # thread + one end-to-end video
+./run-road-trip.sh --mode coast                     # coast-to-coast highway, stitched
+./run-road-trip.sh --auto                           # holiday-aware (see below)
+```
+
+- `stitched` (`roadtrip/stitch.js`): captures one clip per state as usual, then ffmpeg normalises each to 1280x720/30fps with no audio, speeds it up to a ~8s segment (shortened for long highways so the total stays under about 170s, well inside Bluesky's 3 minute / 100MB limits), and concatenates them into one video. It is posted by the `roadtrip` account as the first reply to the intro, with the states listed in order; the per-state replies then continue the thread. State-name captions are burned in only when ffmpeg has `drawtext` and a known font file exists, otherwise they are skipped. If stitching or the upload fails, the thread carries on without it. `--stitched-only` skips the per-state posts when the video posted.
+- `coast`: picks the stalest interstate whose end states are on opposite coasts (derived from `highways.json`: I-10, I-40, I-80, I-90, then US routes as a fallback), runs `stitched`, and uses a "Coast to coast on I-10" intro. `--highway` still overrides the choice.
+- `--auto` (`roadtrip/holidays.js`, `roadtrip/modes.js`): inside a US travel window (Thanksgiving Wed-Sun, July 4 plus the adjoining weekend, Memorial Day and Labor Day Fri-Mon, Dec 22-27, Dec 29-Jan 2) picks the longest highway with 5+ states not attempted in the last 7 days, uses `stitched`, and adds a holiday line to the intro. Outside those windows it behaves like a normal run. `--holiday-only` exits silently outside a window (`run-road-trip.sh` checks this before taking the lock or logging), and `--date YYYY-MM-DD` pretends it is another day for testing. `cron/crontab.txt` has an extra `--auto --holiday-only` run at 8:30 and 16:30 that is separate from the every-2-hours job.
+
 **Supported interstates and US highways**: see `roadtrip/highways.json` (I-10, I-20, I-26, I-35, I-40, I-49, I-55, I-59, I-64, I-70, I-75, I-77, I-80, I-81, I-85, I-90, I-94, I-95, US-1, US-2, US-11, US-20, US-30, US-41, US-50, US-101). Each entry defines ordered states, total miles, and start/end endpoints.
 
 ## Meta Account
