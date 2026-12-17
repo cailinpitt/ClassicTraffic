@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026 Wrapped | Classic Traffic</title>
+  <link rel="icon" href="favicon.svg">
+  <meta name="description" content="Classic Traffic's year on the road: clips, states, extremes and superlatives from every traffic camera.">
+  <meta property="og:title" content="2026 Wrapped | Classic Traffic">
+  <meta property="og:description" content="A year of traffic cameras in numbers.">
+  <meta property="og:image" content="https://classictraffic.fyi/og.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="stats.css">
+  <link rel="stylesheet" href="wrapped.css">
+</head>
+<body class="stats-page wrapped-page">
+  <header>
+    <div class="gantry" aria-hidden="true"></div>
+    <div class="guide-sign">
+      <span class="exit-tab">EXIT 2026</span>
+      <h1><a href="./">Classic Traffic</a></h1>
+      <p>2026 Wrapped <span class="arrow" aria-hidden="true">↓</span></p>
+    </div>
+    <a class="service-sign" href="./">← Back to<small>the map</small></a>
+  </header>
+
+  <main>
+    <p id="wrapped-status" role="status">Tallying the year…</p>
+
+    <div id="wrapped" hidden>
+      <section aria-labelledby="hero-title">
+        <h2 id="hero-title">Your year on the road</h2>
+        <p class="lede" id="hero-lede"></p>
+        <dl id="totals" class="totals"></dl>
+        <p class="share-row"><button type="button" id="share" class="share-button">Share this</button> <span id="share-note" role="status"></span></p>
+      </section>
+
+      <section aria-labelledby="extremes-title">
+        <h2 id="extremes-title">Extremes</h2>
+        <div id="extremes" class="cards"></div>
+      </section>
+
+      <section aria-labelledby="months-title">
+        <h2 id="months-title">Month by month</h2>
+        <ol id="months" class="bars"></ol>
+      </section>
+
+      <section aria-labelledby="league-title">
+        <h2 id="league-title">State league table</h2>
+        <ol id="league" class="league"></ol>
+      </section>
+
+      <section aria-labelledby="fun-title">
+        <h2 id="fun-title">Fun superlatives</h2>
+        <ul id="fun" class="fun"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p class="fine-print"><a href="./">Classic Traffic</a> · <a href="stats.html">Live traffic report</a> ·
+      <a href="https://github.com/CailinPitt/ClassicTraffic">Source code</a></p>
+  </footer>
+  <script src="wrapped.js"></script>
+</body>
+</html>
