@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Reports when each bot last successfully posted to Bluesky.
-// Bots run every 30 min; flags any bot that hasn't posted in >1 hour.
+// A bot is stale when it hasn't posted for max(1h, 2.5 x its own typical gap); see botHealth.js.
 // Usage: node status.js
 
 const fs = require('fs');
@@ -9,7 +9,7 @@ const path = require('path');
 const cronDir = path.join(__dirname, '..', 'cron');
 const statesDir = path.join(__dirname, '..', 'states');
 const SUCCESS = 'Posted video to Bluesky successfully';
-const STALE_MS = 60 * 60 * 1000; // 1 hour = 2 missed runs
+const { assessBot, formatDuration } = require('../botHealth.js');
 
 const allStates = fs.readdirSync(statesDir)
   .filter(f => f.endsWith('.js'))
@@ -19,7 +19,7 @@ const allStates = fs.readdirSync(statesDir)
 function parseLastPost(state, dir) {
   const pattern = new RegExp(`^${state}-\\d{4}-\\d{2}-\\d{2}\\.log$`);
   const files = fs.readdirSync(dir).filter(f => pattern.test(f)).sort();
-  if (files.length === 0) return { lastPost: null, lastRun: null, status: 'no log' };
+  if (files.length === 0) return { lastPost: null, lastRun: null, status: 'no log', postTimes: [] };
 
   const content = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('');
 
@@ -30,6 +30,7 @@ function parseLastPost(state, dir) {
 
   let lastPost = null;
   let lastRun = null;
+  const postTimes = [];
 
   for (let i = 1; i < parts.length; i += 2) {
     const date = parts[i];
@@ -37,11 +38,12 @@ function parseLastPost(state, dir) {
     lastRun = date;
     if (body.includes(SUCCESS)) {
       lastPost = date;
+      postTimes.push(date);
     }
   }
 
   const status = lastPost ? 'ok' : lastRun ? 'never posted' : 'no runs';
-  return { lastPost, lastRun, status };
+  return { lastPost, lastRun, status, postTimes };
 }
 
 function timeSince(dateStr) {
@@ -60,9 +62,9 @@ const now = Date.now();
 
 const results = allStates.map(state => {
   const info = parseLastPost(state, cronDir);
-  const lastPostMs = info.lastPost ? new Date(info.lastPost).getTime() : null;
-  const stale = !lastPostMs || (now - lastPostMs > STALE_MS);
-  return { state, ...info, stale };
+  const health = assessBot(info.postTimes, now);
+  const stale = health.status !== 'ok';
+  return { state, ...info, stale, health };
 });
 
 // Sort: stale first (by last-post time ascending), then healthy (by last-post descending)
@@ -76,11 +78,11 @@ results.sort((a, b) => {
 const colW = Math.max(...results.map(r => r.state.length)) + 2;
 
 console.log(`\nBot post status — ${new Date().toLocaleString()}`);
-console.log(`Stale threshold: >1 hour without a successful post (bots run every 30 min)\n`);
-console.log('   ' + 'State'.padEnd(colW) + 'Last posted'.padEnd(38) + 'Since');
-console.log('   ' + '─'.repeat(colW + 52));
+console.log(`Stale: no successful post for max(1h, 2.5 x the bot's typical gap between posts)\n`);
+console.log('   ' + 'State'.padEnd(colW) + 'Last posted'.padEnd(38) + 'Since'.padEnd(16) + 'Typical gap / stale after');
+console.log('   ' + '─'.repeat(colW + 82));
 
-for (const { state, lastPost, lastRun, status, stale } of results) {
+for (const { state, lastPost, lastRun, status, stale, health } of results) {
   const flag = stale ? '[!]' : '   ';
 
   let dateCol, sinceCol;
@@ -98,7 +100,8 @@ for (const { state, lastPost, lastRun, status, stale } of results) {
     sinceCol = '';
   }
 
-  console.log(`${flag} ${state.padEnd(colW)}${dateCol.padEnd(38)}${sinceCol}`);
+  const gapCol = health.typicalGapMs == null ? `n/a / ${formatDuration(health.staleAfterMs)}` : `${formatDuration(health.typicalGapMs)} / ${formatDuration(health.staleAfterMs)}`;
+  console.log(`${flag} ${state.padEnd(colW)}${dateCol.padEnd(38)}${sinceCol.padEnd(16)}${gapCol}`);
 }
 
 const staleCount = results.filter(r => r.stale).length;
