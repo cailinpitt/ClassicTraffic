@@ -44,6 +44,11 @@ let hls = null;
 let namedLocations = {};          // for posts made without coordinates
 let boardIndex = 0;
 let boardPost = null;
+let selectedCamera = '';          // camera id, on a camera page (#ohio/camera/123)
+let cameraView = null;            // {name, lat, lng, clips} for the selected camera
+let cameraStatus = '';            // '', 'loading' or 'failed'
+let cameraShown = PAGE_SIZE;
+const cameraIndexes = new Map();  // state key -> promise of its camera index
 
 async function api(method, params) {
   const res = await fetch(`${API}/${method}?${new URLSearchParams(params)}`);
@@ -143,6 +148,143 @@ async function loadDay(day) {
     dayStatus = 'failed';
   }
   render();
+}
+
+// ── Cameras ─────────────────────────────────────────────────────────────────
+
+const cameraHash = post => `#${post.state}/camera/${encodeURIComponent(post.cameraId)}`;
+
+/** Every clip ever posted by each camera in a state; null if it isn't published */
+function fetchCameraIndex(state) {
+  if (!cameraIndexes.has(state)) {
+    const request = fetch(`${DATA_URL}/cameras/${state}.json`)
+      .then(res => res.ok ? res.json() : res.status === 404 ? null : Promise.reject(new Error(`cameras/${state}: ${res.status}`)))
+      .catch(err => { cameraIndexes.delete(state); throw err; });
+    cameraIndexes.set(state, request);
+  }
+  return cameraIndexes.get(state);
+}
+
+const weatherText = ({ tempF, description }) => `${Math.round(tempF)}°F, ${description}`;
+
+/** A clip from the camera index, shaped like a post (the index keeps no text) */
+function fromClip(state, cameraId, camera, clip) {
+  const [a, b] = [clip.weatherStart, clip.weatherEnd];
+  const details = !a ? '' : !b ? weatherText(a)
+    : `${Math.round(a.tempF)}${Math.abs(b.tempF - a.tempF) >= 3 ? `→${Math.round(b.tempF)}` : ''}°F, ${a.description}${b.description !== a.description ? `→${b.description}` : ''}`;
+  return { ...clip, state, cameraId, lat: camera.lat, lng: camera.lng, details, created: new Date(clip.postedAt) };
+}
+
+async function loadCamera(state, id) {
+  cameraStatus = 'loading';
+  cameraView = null;
+  cameraShown = PAGE_SIZE;
+  render();
+  const clips = new Map();
+  let camera = { name: '', lat: null, lng: null };
+  try {
+    const camerasOfState = (await fetchCameraIndex(state))?.cameras;
+    const entry = camerasOfState?.[id];
+    if (entry) {
+      camera = entry;
+      for (const clip of entry.clips) clips.set(clip.uri, fromClip(state, id, entry, clip));
+    }
+    cameraStatus = '';
+  } catch (err) {
+    console.error(err);
+    cameraStatus = 'failed';
+  }
+  if (state !== selectedState || id !== selectedCamera) return; // another page was opened meanwhile
+  // Clips from the live feed and the archive are fuller than the index's, and newer
+  for (const post of [...posts.values(), ...dayPosts.values()]) {
+    if (post.state === state && post.cameraId === id) clips.set(post.uri, post);
+  }
+  const list = [...clips.values()].sort((a, b) => b.created - a.created);
+  if (list.length) {
+    cameraStatus = '';
+    cameraView = { name: list[0].name || camera.name, lat: camera.lat ?? list[0].lat, lng: camera.lng ?? list[0].lng, clips: list };
+  }
+  render();
+  if (list.length) $('camera').scrollIntoView({ block: 'start' });
+}
+
+// Sky conditions in the order they're shown
+const SKIES = ['Clear', 'Cloudy', 'Fog', 'Rain', 'Snow', 'Storms'];
+const SKY_PATTERNS = [
+  ['Storms', /thunder|storm/i], ['Snow', /snow|sleet|flurr|blizzard|ice|freezing/i], ['Fog', /fog|mist|haze|smoke/i],
+  ['Rain', /rain|drizzle|shower/i], ['Cloudy', /cloud|overcast/i], ['Clear', /clear|sunny|fair/i],
+];
+
+/** One of SKIES for a weather description such as "Light rain", or null */
+const skyOf = description => SKY_PATTERNS.find(([, pattern]) => pattern.test(description || ''))?.[0] ?? null;
+
+/** The newest clip for each sky condition the camera has been seen in, with its temperatures */
+function skyGroups(clips) {
+  const groups = new Map();
+  for (const clip of clips) { // newest first
+    const sky = skyOf(clip.weatherStart?.description);
+    if (!sky) continue;
+    const group = groups.get(sky) || { sky, clip, count: 0, temps: [] };
+    group.count++;
+    if (typeof clip.weatherStart.tempF === 'number') group.temps.push(clip.weatherStart.tempF);
+    groups.set(sky, group);
+  }
+  return SKIES.filter(sky => groups.has(sky)).map(sky => groups.get(sky));
+}
+
+const tempRange = temps => {
+  if (!temps.length) return '';
+  const [lo, hi] = [Math.round(Math.min(...temps)), Math.round(Math.max(...temps))];
+  return lo === hi ? `${lo}°F` : `${lo} to ${hi}°F`;
+};
+
+const shortDate = date => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+function renderCamera() {
+  const state = NAME_BY_KEY.get(selectedState);
+  $('camera-shield').textContent = CODE_BY_KEY.get(selectedState);
+  $('camera-back').href = `#${selectedState}`;
+  $('camera-back').textContent = `← Back to ${state}`;
+  const view = cameraView;
+  if (!view) {
+    $('camera-title').textContent = 'Camera';
+    $('camera-meta').textContent = cameraStatus === 'loading' ? 'Pulling up the tape…'
+      : cameraStatus === 'failed' ? "Couldn't load this camera's clips. Reload to retry."
+        : "We haven't posted any clips from this camera.";
+    $('weather-strip').hidden = true;
+    $('camera-grid').replaceChildren();
+    $('camera-more').hidden = true;
+    return;
+  }
+  const { clips } = view;
+  $('camera-title').textContent = view.name;
+  const meta = el('span', '', `${state} · ${clips.length.toLocaleString('en-US')} clip${clips.length === 1 ? '' : 's'}`
+    + ` · first seen ${shortDate(clips.at(-1).created)}, last seen ${shortDate(clips[0].created)} `);
+  if (view.lat != null) {
+    meta.append(Object.assign(el('a', '', '📍 Camera location'),
+      { href: `https://www.google.com/maps?q=${view.lat},${view.lng}`, target: '_blank', rel: 'noopener' }));
+  }
+  $('camera-meta').replaceChildren(meta);
+
+  const groups = skyGroups(clips);
+  $('weather-strip').hidden = groups.length < 2;
+  if (groups.length >= 2) {
+    $('weather-list').replaceChildren(...groups.map(({ sky, clip, count, temps }) => {
+      const img = Object.assign(document.createElement('img'), { src: clip.thumb, alt: '', loading: 'lazy' });
+      const button = el('button', '',
+        el('span', 'photo', img, el('span', 'cam', '● CAM')),
+        el('strong', '', sky),
+        el('small', '', [tempRange(temps), `${count} clip${count === 1 ? '' : 's'}`].filter(Boolean).join(' · ')),
+        el('small', '', shortDate(clip.created)));
+      button.type = 'button';
+      button.addEventListener('click', () => openCard(clip));
+      return el('li', '', button);
+    }));
+    const all = groups.flatMap(g => g.temps);
+    $('weather-range').textContent = all.length ? `Seen from ${tempRange(all)} across ${groups.length} kinds of sky.` : '';
+  }
+  $('camera-grid').replaceChildren(...clips.slice(0, cameraShown).map(gridItem));
+  $('camera-more').hidden = clips.length <= cameraShown;
 }
 
 async function loadPosts() {
@@ -366,13 +508,68 @@ function openCard(post) {
 
   $('card-shield').textContent = CODE_BY_KEY.get(post.state);
   $('card-name').textContent = post.name;
-  const posted = selectedDay ? `${dayName({ month: 'short', day: 'numeric', year: 'numeric' })}, ${when(post)}` : ago(post.created);
+  const posted = selectedDay ? `${dayName({ month: 'short', day: 'numeric', year: 'numeric' })}, ${when(post)}` : selectedCamera ? when(post) : ago(post.created);
   $('card-meta').textContent = `${NAME_BY_KEY.get(post.state)} · ${posted}\n${post.details}`;
   $('card-post').href = post.url;
   $('card-map').hidden = post.lat === null;
   if (post.lat !== null) $('card-map').href = `https://www.google.com/maps?q=${post.lat},${post.lng}`;
+  const camera = $('card-camera');
+  camera.hidden = post.cameraId === undefined;
+  if (!camera.hidden) camera.href = cameraHash(post);
+  $('card-copy').textContent = 'Copy link';
+  $('card-copy').onclick = () => copyLink(post);
   $('card').hidden = false;
   dotLayer.selectAll('circle').classed('active', d => d.post.uri === activeUri);
+}
+
+/** A link that opens this clip's card; the day lets it be found in the archive */
+function clipLink(post) {
+  const url = new URL(location.href);
+  url.search = '';
+  url.hash = '';
+  url.searchParams.set('clip', post.uri.split('/').pop());
+  url.searchParams.set('day', utcDay(post.created));
+  if (post.cameraId !== undefined) url.hash = `${post.state}/camera/${encodeURIComponent(post.cameraId)}`;
+  return url.href;
+}
+
+async function copyLink(post) {
+  const link = clipLink(post);
+  try {
+    await navigator.clipboard.writeText(link);
+    $('card-copy').textContent = 'Link copied!';
+  } catch {
+    prompt('Copy this link', link);
+  }
+}
+
+/** Opens the clip named by ?clip=<rkey>, from the live feed or the archive */
+async function openSharedClip() {
+  const params = new URLSearchParams(location.search);
+  const rkey = params.get('clip');
+  if (!rkey) return;
+  const find = list => [...list].find(p => p.uri.split('/').pop() === rkey);
+  let post = find(posts.values()) || find(dayPosts.values()) || find(cameraView?.clips || []);
+  if (!post) {
+    // The link says which day it was posted; otherwise try today and yesterday
+    const given = /^\d{4}-\d\d-\d\d$/.test(params.get('day') || '') ? [params.get('day')] : [];
+    const days = given.length ? given : [utcDay(new Date()), utcDay(new Date(Date.now() - 864e5))];
+    for (const day of days) {
+      try {
+        const record = (await fetchRecords(day)).find(r => r.uri.split('/').pop() === rkey);
+        if (record) { post = fromRecord(record); break; }
+      } catch (err) { console.error(err); }
+    }
+  }
+  if (!post) {
+    // A link to a camera page can be found in that camera's index
+    const [state, , id] = location.hash.slice(1).split('/');
+    const entry = NAME_BY_KEY.has(state) && id
+      ? (await fetchCameraIndex(state).catch(() => null))?.cameras?.[decodeURIComponent(id)] : null;
+    const clip = entry?.clips.find(c => c.uri.split('/').pop() === rkey);
+    if (clip) post = fromClip(state, decodeURIComponent(id), entry, clip);
+  }
+  if (post) openCard(post);
 }
 
 function stopVideo() {
@@ -389,6 +586,7 @@ function closeCard() {
   activeUri = null;
   $('card').hidden = true;
   dotLayer.selectAll('circle').classed('active', false);
+  if (new URLSearchParams(location.search).has('clip')) history.replaceState(null, '', location.pathname + location.hash);
 }
 
 // ── Page ────────────────────────────────────────────────────────────────────
@@ -410,7 +608,9 @@ const el = (tag, className, ...children) => {
 // How long ago while live; the time of day when looking back
 const when = post => selectedDay
   ? post.created.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-  : ago(post.created);
+  : selectedCamera
+    ? `${shortDate(post.created)}, ${post.created.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
+    : ago(post.created);
 const dayName = options => new Date(`${selectedDay}T12:00:00`).toLocaleDateString('en-US', options);
 
 function gridItem(post) {
@@ -425,7 +625,12 @@ function gridItem(post) {
     el('span', 'caption', el('span', 'state-shield', CODE_BY_KEY.get(post.state)), text));
   button.type = 'button';
   button.addEventListener('click', () => openCard(post));
-  return el('li', '', button);
+  const item = el('li', '', button);
+  // Not on the camera's own page, and not for posts from before records had camera ids
+  if (post.cameraId !== undefined && !(selectedCamera && post.cameraId === selectedCamera)) {
+    item.append(Object.assign(el('a', 'cam-link', 'All clips from this camera →'), { href: cameraHash(post), title: `Every clip from ${post.name}` }));
+  }
+  return item;
 }
 
 // ── Message board ───────────────────────────────────────────────────────────
@@ -496,16 +701,59 @@ function gridTitle() {
 function render() {
   const all = [...current().values()].sort((a, b) => b.created - a.created);
   const list = selectedState ? all.filter(p => p.state === selectedState) : all;
+  $('camera').hidden = !selectedCamera;
+  $('archive').hidden = !!selectedCamera;
+  if (selectedCamera) {
+    renderDots(cameraView?.lat != null ? [cameraView.clips[0]] : []);
+    renderCamera();
+    $('status').textContent = 'The red dot is where this camera sits.';
+    return;
+  }
   renderDots(all);
   $('grid').replaceChildren(...list.slice(0, shown).map(gridItem));
   $('more').hidden = list.length <= shown;
   $('grid-title').textContent = gridTitle();
   $('status').textContent = statusText(all.length);
+  renderDayJumps();
   if ($('board-text').textContent.startsWith('WARMING')) showBoard(false);
 }
 
 // The address holds the state and the day, as in #ohio/2026-09-15
 const hashFor = (state, day) => [state, day].filter(Boolean).join('/');
+
+function addDays(day, n) {
+  const date = new Date(`${day}T12:00:00`);
+  date.setDate(date.getDate() + n);
+  return localDay(date);
+}
+
+/** The same date a month earlier, or the month's last day if it has no such date */
+function monthBefore(day) {
+  const [y, m, d] = day.split('-').map(Number);
+  const date = new Date(y, m - 2, 1, 12);
+  date.setDate(Math.min(d, new Date(y, m - 1, 0).getDate()));
+  return localDay(date);
+}
+
+// Quick jumps next to the date picker, and previous/next while on a day
+function renderDayJumps() {
+  const today = localDay(new Date());
+  const from = selectedDay || today;
+  const shortcuts = [['Yesterday', addDays(today, -1)], ['A week ago', addDays(today, -7)],
+    ['A month ago', addDays(today, -30)], [selectedDay ? 'Same day last month' : 'This day last month', monthBefore(from)]];
+  const seen = new Set();
+  const available = shortcuts.filter(([, day]) => day >= FIRST_DAY && day <= today && !seen.has(day) && seen.add(day));
+  $('shortcuts').replaceChildren(...available.map(([label, day]) => {
+    const button = el('button', '', label);
+    button.type = 'button';
+    button.title = day;
+    button.addEventListener('click', () => go(selectedState, day));
+    return button;
+  }));
+  $('day-step').hidden = !selectedDay;
+  $('day-prev').disabled = !selectedDay || addDays(selectedDay, -1) < FIRST_DAY;
+  $('day-next').disabled = !selectedDay || addDays(selectedDay, 1) > today;
+}
 
 function go(state, day = selectedDay) {
   const hash = hashFor(state, day);
@@ -514,13 +762,27 @@ function go(state, day = selectedDay) {
 }
 
 function route() {
-  const parts = location.hash.slice(1).split('/');
+  let parts = location.hash.slice(1).split('/');
   const today = localDay(new Date());
-  const day = parts.find(p => /^\d{4}-\d\d-\d\d$/.test(p) && p >= FIRST_DAY && p <= today) ?? '';
+  // #ohio/camera/123 is a camera's page
+  let camera = '';
+  const at = parts.indexOf('camera', 1);
+  if (at > 0 && parts[at + 1]) {
+    try { camera = decodeURIComponent(parts[at + 1]); } catch { camera = parts[at + 1]; }
+    parts = parts.slice(0, at);
+  }
+  if (!NAME_BY_KEY.has(parts[0])) camera = '';
+  const day = camera ? '' : parts.find(p => /^\d{4}-\d\d-\d\d$/.test(p) && p >= FIRST_DAY && p <= today) ?? '';
   const state = parts.find(p => NAME_BY_KEY.has(p)) ?? '';
   const newDay = day !== selectedDay;
   const newState = state !== selectedState;
+  const newCamera = camera !== selectedCamera;
   selectedDay = day;
+  selectedCamera = camera;
+  if (newCamera) {
+    cameraView = null;
+    cameraStatus = '';
+  }
   if (newDay) {
     dayPosts = new Map();
     dayStatus = '';
@@ -530,7 +792,8 @@ function route() {
   shown = PAGE_SIZE;
   // A new day alone leaves the map where it is
   if (newState || !newDay) selectState(state);
-  if (day && (newDay || dayStatus === 'failed')) loadDay(day);
+  if (camera && (newCamera || cameraStatus === 'failed')) loadCamera(state, camera);
+  else if (day && (newDay || dayStatus === 'failed')) loadDay(day);
   else render();
 }
 
@@ -563,6 +826,10 @@ async function init() {
   $('live').addEventListener('click', () => go(selectedState, ''));
   $('days').textContent = Math.floor((Date.now() - new Date(`${FIRST_DAY}T00:00:00`)) / 864e5) + 1;
   $('more').addEventListener('click', () => { shown += PAGE_SIZE; render(); });
+  $('camera-more').addEventListener('click', () => { cameraShown += PAGE_SIZE; render(); });
+  $('day-prev').addEventListener('click', () => go(selectedState, addDays(selectedDay, -1)));
+  $('day-next').addEventListener('click', () => go(selectedState, addDays(selectedDay, 1)));
+  $('card-camera').addEventListener('click', closeCard);
   $('close').addEventListener('click', closeCard);
   $('detour').addEventListener('click', () => {
     const choices = [...current().values()].filter(p => p.uri !== activeUri && (!selectedState || p.state === selectedState));
@@ -598,6 +865,7 @@ async function init() {
   await loadAccounts();
   route();
   await loadPosts();
+  await openSharedClip();
   setInterval(() => {
     fetchedStates.clear();
     loadPosts().catch(console.error);

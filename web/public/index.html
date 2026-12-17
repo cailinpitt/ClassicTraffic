@@ -6,6 +6,18 @@
   <title>Classic Traffic: postcards from America's traffic cameras</title>
   <link rel="icon" href="favicon.svg">
   <meta name="description" content="A live map of recent traffic camera clips posted by the Classic Traffic bots in all 50 states.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Classic Traffic">
+  <meta property="og:title" content="Classic Traffic: postcards from America's traffic cameras">
+  <meta property="og:description" content="A live map of recent traffic camera clips posted by the Classic Traffic bots in all 50 states.">
+  <meta property="og:url" content="https://classictraffic.fyi/">
+  <meta property="og:image" content="https://classictraffic.fyi/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Classic Traffic: postcards from America's traffic cameras">
+  <meta name="twitter:description" content="A live map of recent traffic camera clips posted by the Classic Traffic bots in all 50 states.">
+  <meta name="twitter:image" content="https://classictraffic.fyi/og.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -36,7 +48,7 @@
       </div>
     </div>
 
-    <section aria-labelledby="grid-title">
+    <section id="archive" aria-labelledby="grid-title">
       <div class="section-head">
         <h2 id="grid-title">Fresh off the road</h2>
         <select id="state-select" aria-label="Choose a state"><option value="">All states</option></select>
@@ -44,8 +56,31 @@
         <button id="live" type="button" hidden>Back to live</button>
         <a id="account-link" hidden></a>
       </div>
-      <ul id="grid"></ul>
+      <div class="day-jumps">
+        <span class="day-step" id="day-step" hidden>
+          <button id="day-prev" type="button" aria-label="Previous day">← Prev day</button>
+          <button id="day-next" type="button" aria-label="Next day">Next day →</button>
+        </span>
+        <span id="shortcuts" class="shortcuts"></span>
+      </div>
+      <ul id="grid" class="postcards"></ul>
       <button id="more" type="button" hidden>Keep driving</button>
+    </section>
+
+    <section id="camera" hidden aria-labelledby="camera-title">
+      <div class="section-head">
+        <span id="camera-shield" class="state-shield"></span>
+        <h2 id="camera-title"></h2>
+        <a id="camera-back" href="#">← Back to the map</a>
+      </div>
+      <p id="camera-meta" class="camera-meta"></p>
+      <div id="weather-strip" hidden>
+        <h3>Same spot, different weather</h3>
+        <ul id="weather-list"></ul>
+        <p id="weather-range"></p>
+      </div>
+      <ul id="camera-grid" class="postcards"></ul>
+      <button id="camera-more" type="button" hidden>Keep driving</button>
     </section>
   </main>
 
@@ -62,6 +97,8 @@
       <p class="links">
         <a id="card-post" target="_blank" rel="noopener">View post</a>
         <a id="card-map" target="_blank" rel="noopener">Camera location</a>
+        <a id="card-camera" hidden>All clips from this camera</a>
+        <button id="card-copy" type="button">Copy link</button>
       </p>
     </div>
   </aside>
@@ -89,7 +126,7 @@
     </div>
     <p class="fine-print">Unofficial. Footage comes from state transportation agencies' public cameras and the <a href="https://weathercams.faa.gov/">FAA WeatherCams</a> program.<br>
       Highways from <a href="https://www.naturalearthdata.com/">Natural Earth</a> and the US Census Bureau ·
-      <a href="https://github.com/CailinPitt/ClassicTraffic">Source code</a></p>
+      <a href="stats.html">Stats</a> · <a href="https://github.com/CailinPitt/ClassicTraffic">Source code</a></p>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>

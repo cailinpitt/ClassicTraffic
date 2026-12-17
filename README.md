@@ -213,7 +213,7 @@ This fetches route geometry from OpenStreetMap, computes total mileage, determin
 
 ## Website
 
-[classictraffic.fyi](https://classictraffic.fyi) maps the recent posts from every bot. It's a static site in `web/public/`, published to GitHub Pages by `.github/workflows/pages.yml` on every push that changes it. It reads the post records from `data.classictraffic.fyi` (see Post Records) and falls back to Bluesky's public API. The date picker reads the per-day files, back to 2026-01-28; an address like `#ohio/2026-09-15` links to a state on a day.
+[classictraffic.fyi](https://classictraffic.fyi) maps the recent posts from every bot. It's a static site in `web/public/`, published to GitHub Pages by `.github/workflows/pages.yml` on every push that changes it. It reads the post records from `data.classictraffic.fyi` (see Post Records) and falls back to Bluesky's public API. The date picker reads the per-day files, back to 2026-01-28; an address like `#ohio/2026-09-15` links to a state on a day. The date picker has shortcuts (yesterday, a week ago, a month ago) and previous/next day buttons. `#ohio/camera/<cameraId>` is a camera's page: every clip it has posted, plus a strip comparing its sky conditions when it has been seen in two or more. `?clip=<rkey>` (the card's Copy link button adds `&day=` too) opens a clip's card. `og.png` is the link preview image; `node scripts/build-og.js` redraws it.
 
 ```
 python3 -m http.server 8765 --directory web/public
@@ -227,7 +227,7 @@ Highways come from Natural Earth and, for Alaska and Hawaii, the Census Bureau; 
 
 ## Post Records
 
-Each post is also appended to `cron/posts/YYYY-MM-DD.jsonl`. Every five minutes `run-push-web-data.sh` publishes `latest.json` and `days/YYYY-MM-DD.json` to the `classictraffic-data` R2 bucket, served at `data.classictraffic.fyi`, using the `r2classictraffic` rclone remote on the bot server. Video and thumbnails still come from Bluesky.
+Each post is also appended to `cron/posts/YYYY-MM-DD.jsonl`. Every five minutes `run-push-web-data.sh` publishes `latest.json` and `days/YYYY-MM-DD.json` to the `classictraffic-data` R2 bucket, served at `data.classictraffic.fyi`, using the `r2classictraffic` rclone remote on the bot server. The same script also writes `cameras/<state>.json` (`{generatedAt, cameras: {cameraId: {name, lat, lng, clips: [{uri, url, postedAt, thumb, playlist, weatherStart, weatherEnd, sunEvent, name}]}}}`, newest first) for the camera pages, rebuilt at most every half hour and only when the day files changed. Video and thumbnails still come from Bluesky.
 
 ## Installation
 
