@@ -42,7 +42,8 @@ async function buildCatalog(states, timeoutMs = STATE_TIMEOUT_MS) {
     try {
       const cameras = await quietly(() => withTimeout((async () => {
         const Bot = require(Path.join(STATES_DIR, `${state}.js`));
-        const list = await new Bot().fetchCameras();
+        // The 511 states fetch one random page unless given a limit; ask for everything
+        const list = await new Bot().fetchCameras({ limit: 20000 });
         // FAA cameras are posted by the state bots too, and have ids of their own
         let faa = [];
         try { faa = await require('../faaCameras.js').faaCameras(state, 0); } catch { /* optional */ }
@@ -124,10 +125,15 @@ function printReport(result, write) {
 async function main(argv) {
   const [command, ...rest] = argv;
   const flag = name => { const i = rest.indexOf(name); return i === -1 ? null : rest[i + 1]; };
-  const positional = rest.filter((a, i) => !a.startsWith('--') && !['--posts-dir', '--backup-dir'].includes(rest[i - 1]));
+  const positional = rest.filter((a, i) => !a.startsWith('--') && !['--posts-dir', '--backup-dir', '--only'].includes(rest[i - 1]));
   if (command === 'catalog' && positional[0]) {
-    const states = Fs.readdirSync(STATES_DIR).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
-    const catalog = await buildCatalog(states);
+    const all = Fs.readdirSync(STATES_DIR).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
+    // --only a,b re-fetches just those states into an existing catalog file
+    const only = flag('--only') ? flag('--only').split(',') : null;
+    const states = only || all;
+    const fetched = await buildCatalog(states);
+    const existing = only && Fs.existsSync(positional[0]) ? JSON.parse(Fs.readFileSync(positional[0], 'utf8')) : {};
+    const catalog = { ...existing, ...fetched };
     Fs.writeFileSync(positional[0], JSON.stringify(catalog));
     console.log(`Wrote ${positional[0]}: ${Object.keys(catalog).length} of ${states.length} states`);
   } else if (command === 'apply' && positional[0]) {
