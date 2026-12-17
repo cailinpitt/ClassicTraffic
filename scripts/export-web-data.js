@@ -142,6 +142,7 @@ if (require.main === module) {
   console.log(count ? `Exported ${count} posts` : 'No post records yet');
   const states = exportCameraIndex(outDir, recordsDir);
   if (states) console.log(`Indexed cameras in ${states} states`);
+  require('./export-wrapped.js').exportWrapped(outDir, recordsDir); // wrapped-<year>.json, at most every few hours
 }
 
 module.exports = { exportWebData, exportStats, exportCameraIndex, buildCameraIndex, latestPosts };

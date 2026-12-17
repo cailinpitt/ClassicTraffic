@@ -97,6 +97,9 @@
 # Throwback replies (camera seen in very different conditions 60+ days ago) every 3 hours.
 50 */3 * * * /home/cailin/Development/ClassicTraffic/run-meta.sh camera-history
 
+# Weekly digest (Sunday 10:00): last week's extremes from the meta account; skips if already posted or < 1000 clips.
+0 10 * * 0 /home/cailin/Development/ClassicTraffic/run-meta.sh weekly-digest
+
 # Publish post records to R2 for the website.
 */5 * * * * /home/cailin/Development/ClassicTraffic/run-push-web-data.sh
 

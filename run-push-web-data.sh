@@ -29,6 +29,10 @@ publish() {
     timeout 120 rclone copyto "$OUT/stats.json" "$REMOTE/stats.json" --s3-no-check-bucket \
       --header-upload "Cache-Control: public, max-age=300" || true   # never hold back latest.json
   fi
+  for f in "$OUT"/wrapped-20*.json; do
+    [ -f "$f" ] && { timeout 120 rclone copyto "$f" "$REMOTE/$(basename "$f")" --s3-no-check-bucket \
+      --header-upload "Cache-Control: public, max-age=3600" || true; }
+  done
   timeout 120 rclone copyto "$OUT/latest.json" "$REMOTE/latest.json" --s3-no-check-bucket \
     --header-upload "Cache-Control: public, max-age=60"
 }

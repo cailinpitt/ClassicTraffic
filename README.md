@@ -227,6 +227,17 @@ node meta/camera-history.js --dry-run --posts-dir <dir>    # use records from an
 
 Cron runs it every 3 hours at :50.
 
+### Weekly Digest
+
+`meta/weekly-digest.js` posts "This week on the road" from the meta account once a week: the last 7 finished UTC days of `cron/posts` boiled down by `highlights.js` into 4-5 lines (clip total, coldest clip, snowiest state, busiest local hour, most-liked clip), the https://classictraffic.fyi/stats.html link, and a quote-post of the week's most-liked clip when Bluesky like counts are available (fetched with `getPosts`). Text is built in `meta/digestText.js` and kept under 300 graphemes. It's idempotent per ISO week via `cron/weekly-digest.json` and skips weeks with fewer than 1000 clips. Highlights use camera name, state and coordinates, never camera ids.
+
+```
+node meta/weekly-digest.js --dry-run                       # print the text; needs no keys.js
+node meta/weekly-digest.js --dry-run --posts-dir <dir> --date 2026-12-13
+```
+
+Cron runs it Sunday at 10:00. The same `highlights.js` feeds the year-in-review at `web/public/wrapped.html`, whose `wrapped-2026.json` is built by `scripts/export-wrapped.js` (finished days cached in `wrapped-base-2026.json`, rebuilt at most every 6 hours, published by `run-push-web-data.sh`).
+
 ### Adding Interstates
 
 ```

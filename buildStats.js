@@ -143,4 +143,4 @@ function buildStats(records, now = Date.now()) {
   return finalize(addRecords(records), now);
 }
 
-module.exports = { buildStats, addRecords, mergePartials, finalize, emptyPartial, localHour, HEATMAP_DAYS };
+module.exports = { buildStats, addRecords, mergePartials, finalize, emptyPartial, localHour, HEATMAP_DAYS, SKY_BY_DESCRIPTION };

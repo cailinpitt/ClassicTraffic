@@ -1,0 +1,25 @@
+/* 2026 Wrapped: builds on stats.css (green and blue signs, paper charts). */
+.wrapped-page .share-row { margin: 18px 0 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.share-button { font: 800 1rem Overpass, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: #fff; background: var(--sign-blue); border: 0; border-radius: 8px; outline: 2px solid #fff; outline-offset: -4px; padding: 12px 22px; cursor: pointer; box-shadow: 0 4px 0 #0003; }
+.share-button:hover { filter: brightness(1.1); }
+.share-button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+#share-note { color: var(--muted); font-size: .9rem; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 14px; }
+.card { background: var(--paper); border: 2px solid var(--line); border-radius: 6px; padding: 14px; box-shadow: 6px 6px 0 #00000026; display: flex; flex-direction: column; gap: 4px; }
+.card .kicker { font-weight: 800; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.card .big { font: 900 2.1rem/1.1 Overpass, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.card .where { font-size: .9rem; }
+.card a { font-weight: 700; font-size: .85rem; }
+
+.league { list-style: none; margin: 14px 0 0; padding: 0; background: var(--paper); border: 2px solid var(--line); border-radius: 6px; box-shadow: 6px 6px 0 #00000026; counter-reset: rank; }
+.league li { display: grid; grid-template-columns: 2.6em 1fr auto auto; gap: 10px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: .92rem; }
+.league li:last-child { border-bottom: 0; }
+.league .rank { font: 900 1rem Overpass, system-ui, sans-serif; color: var(--muted); }
+.league li:nth-child(-n+3) .rank { color: var(--accent); }
+.league .n { font-weight: 800; font-variant-numeric: tabular-nums; }
+.league .share { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+
+.fun { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.fun li { background: var(--paper); border: 2px solid var(--line); border-left: 8px solid var(--sign-green); border-radius: 6px; padding: 10px 14px; }
+.fun strong { font-variant-numeric: tabular-nums; }
