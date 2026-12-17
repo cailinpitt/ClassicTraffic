@@ -76,22 +76,26 @@ function weatherSummary(entries) {
  * @param {{miles?: number, endpoints?: {start: string, end: string}}} options.config
  * @param {{name: string, tempF?: number, description?: string, motion?: number}[]} options.entries
  *   one per captured state, in highway order
+ * @param {boolean} [options.coast] coast-to-coast special
+ * @param {{phrase: string}|null} [options.holiday] active holiday travel window
  * @returns {string}
  */
-function buildIntroText({ highway, config, entries }) {
+function buildIntroText({ highway, config, entries, coast = false, holiday = null }) {
   const miles = config.miles ? `${config.miles.toLocaleString('en-US')} miles` : null;
   const { start, end } = config.endpoints || {};
 
   let lead;
   if (start && end) {
-    lead = `${highway} from ${start} to ${end} 🛣️`;
+    lead = coast ? `Coast to coast on ${highway}: ${start} to ${end} 🛣️` : `${highway} from ${start} to ${end} 🛣️`;
     if (miles) lead += ` — ${miles}.`;
     lead += `\n\nHere's what traffic looks like right now.`;
   } else {
-    lead = `${highway} road trip!`;
+    lead = coast ? `Coast to coast on ${highway}!` : `${highway} road trip!`;
     if (miles) lead += ` ${miles} —`;
     lead += ` Here's what traffic looks like right now 🛣️`;
   }
+
+  if (holiday?.phrase) lead = `${holiday.phrase} on ${highway}\n\n${lead}`;
 
   const busiest = busiestState(entries);
   const extras = [
