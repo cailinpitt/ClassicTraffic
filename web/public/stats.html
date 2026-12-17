@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traffic report | Classic Traffic</title>
+  <link rel="icon" href="favicon.svg">
+  <meta name="description" content="Numbers from the road: how many clips the Classic Traffic bots have posted, from where, and when.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="stats.css">
+</head>
+<body class="stats-page">
+  <header>
+    <div class="gantry" aria-hidden="true"></div>
+    <div class="guide-sign">
+      <span class="exit-tab">EXIT 51 STATS</span>
+      <h1><a href="./">Classic Traffic</a></h1>
+      <p>The traffic report <span class="arrow" aria-hidden="true">↓</span></p>
+    </div>
+    <a class="service-sign" href="./">← Back to<small>the map</small></a>
+  </header>
+
+  <main>
+    <p id="stats-status" role="status">Counting cars…</p>
+
+    <section id="totals-section" aria-labelledby="totals-title" hidden>
+      <h2 id="totals-title" class="vh">Totals</h2>
+      <dl id="totals" class="totals"></dl>
+    </section>
+
+    <div id="charts" hidden>
+      <section aria-labelledby="hours-title">
+        <h2 id="hours-title">Busiest hours</h2>
+        <p class="lede" id="hours-summary"></p>
+        <div id="hours" class="chart"></div>
+      </section>
+
+      <section aria-labelledby="states-title">
+        <h2 id="states-title">Clips per state</h2>
+        <ol id="states" class="bars"></ol>
+      </section>
+
+      <section aria-labelledby="weather-title">
+        <h2 id="weather-title">Weather mix</h2>
+        <p class="lede">Sky conditions when each clip started.</p>
+        <ol id="weather" class="bars"></ol>
+      </section>
+
+      <section aria-labelledby="cams-title">
+        <h2 id="cams-title">Most-watched corners</h2>
+        <p class="lede">The cameras that have been posted most.</p>
+        <ol id="cameras" class="bars"></ol>
+      </section>
+
+      <section aria-labelledby="special-title">
+        <h2 id="special-title">Special deliveries</h2>
+        <dl id="special" class="totals small"></dl>
+      </section>
+
+      <section aria-labelledby="heat-title">
+        <h2 id="heat-title">Coverage, last 90 days</h2>
+        <p class="lede" id="heat-summary"></p>
+        <div id="heat" class="chart heat-scroll" tabindex="0" aria-label="Scrollable coverage chart"></div>
+        <p class="legend" aria-hidden="true">fewer <i class="swatch s1"></i><i class="swatch s2"></i><i class="swatch s3"></i><i class="swatch s4"></i> more clips</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p class="fine-print"><a href="./">Classic Traffic</a> · Counts come from the bots' post records, updated every few minutes ·
+      <a href="https://github.com/CailinPitt/ClassicTraffic">Source code</a></p>
+  </footer>
+  <script src="stats.js"></script>
+</body>
+</html>

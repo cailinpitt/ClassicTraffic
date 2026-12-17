@@ -1,0 +1,52 @@
+/* Stats page: charts use the same signs and paper as the map page. */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.stats-page main { padding-bottom: 8px; }
+.stats-page #stats-status { margin: 28px 0 0; color: var(--muted); }
+.stats-page section { margin-top: 36px; }
+.stats-page .lede { margin: 10px 0 12px; color: var(--muted); font-size: .9rem; }
+.stats-page #charts > section > h2, .stats-page #totals-section h2 { display: inline-block; }
+.stats-page .chart, .stats-page .bars { background: var(--paper); border: 2px solid var(--line); border-radius: 6px; padding: 14px; box-shadow: 6px 6px 0 #00000026; }
+.stats-page h2 + .bars, .stats-page h2 + .chart { margin-top: 14px; }
+
+/* Totals: green mileage signs */
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin: 28px 0 0; }
+.totals > div { background: var(--sign-green); color: #fff; border-radius: 10px; outline: 2px solid #fff; outline-offset: -5px; padding: 12px 12px 10px; text-align: center; box-shadow: 0 5px 0 #0003; }
+.totals dt { order: 2; font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+.totals dd { margin: 0; font: 900 clamp(1.8rem, 6vw, 2.6rem)/1.1 Overpass, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.totals > div { display: flex; flex-direction: column; }
+.totals.small { margin-top: 14px; }
+.totals.small > div { background: var(--sign-blue); }
+.totals.small dd { font-size: clamp(1.6rem, 5vw, 2.1rem); }
+
+/* Horizontal bars */
+.bars { list-style: none; margin: 0; display: grid; gap: 4px 16px; grid-template-columns: 1fr; }
+.bars li { display: grid; grid-template-columns: minmax(70px, 9.5em) 1fr 4.5em; align-items: center; gap: 10px; font-size: .88rem; }
+.bars .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bars .label small { color: var(--muted); }
+.bars .track { height: 14px; background: var(--tint-0); border-radius: 3px; overflow: hidden; }
+.bars .fill { display: block; height: 100%; width: var(--w); background: var(--sign-green); border-radius: 3px; transform-origin: left; animation: grow .6s ease-out; }
+.bars .n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+@keyframes grow { from { transform: scaleX(0); } }
+@media (min-width: 820px) { #states { grid-template-columns: 1fr 1fr; } }
+
+/* Charts drawn in SVG */
+.chart svg { display: block; width: 100%; height: auto; }
+.chart text { fill: var(--muted); font: 700 11px Overpass, system-ui, sans-serif; }
+.chart .grid { stroke: var(--road); stroke-width: 1; opacity: .35; }
+.chart .hour { fill: var(--sign-green); }
+.chart .hour.peak { fill: var(--accent); }
+.chart .hour:hover { fill: var(--amber); }
+.heat-scroll { overflow-x: auto; }
+.heat-scroll svg { min-width: 760px; }
+.heat-scroll:focus-visible { outline-offset: 0; }
+.heat-cell { fill: var(--tint-0); }
+.heat-cell.s1 { fill: #7fb8a3; } .heat-cell.s2 { fill: #3d9477; } .heat-cell.s3 { fill: #00684a; } .heat-cell.s4 { fill: #003b2a; }
+.legend { display: flex; align-items: center; gap: 4px; justify-content: flex-end; margin: 8px 0 0; color: var(--muted); font-size: .8rem; }
+.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 2px; border: 1px solid var(--line); }
+.swatch.s1 { background: #7fb8a3; } .swatch.s2 { background: #3d9477; } .swatch.s3 { background: #00684a; } .swatch.s4 { background: #003b2a; }
+@media (prefers-color-scheme: dark) {
+  .heat-cell { fill: #232a3b; }
+  .heat-cell.s1 { fill: #1f5c4a; } .heat-cell.s2 { fill: #2f8f70; } .heat-cell.s3 { fill: #55c29b; } .heat-cell.s4 { fill: #a6ecc9; }
+  .swatch.s1 { background: #1f5c4a; } .swatch.s2 { background: #2f8f70; } .swatch.s3 { background: #55c29b; } .swatch.s4 { background: #a6ecc9; }
+}
+@media (prefers-reduced-motion: reduce) { .bars .fill { animation: none; } }

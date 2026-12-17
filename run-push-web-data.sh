@@ -25,6 +25,10 @@ publish() {
   # Past days first, so latest.json never gets ahead of them
   timeout 120 rclone copy "$OUT/days" "$REMOTE/days" --s3-no-check-bucket \
     --header-upload "Cache-Control: public, max-age=300" || return 1
+  if [ -f "$OUT/stats.json" ]; then
+    timeout 120 rclone copyto "$OUT/stats.json" "$REMOTE/stats.json" --s3-no-check-bucket \
+      --header-upload "Cache-Control: public, max-age=300" || true   # never hold back latest.json
+  fi
   timeout 120 rclone copyto "$OUT/latest.json" "$REMOTE/latest.json" --s3-no-check-bucket \
     --header-upload "Cache-Control: public, max-age=60"
 }
