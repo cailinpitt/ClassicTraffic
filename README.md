@@ -203,6 +203,18 @@ The thread requires at least 2 states to succeed. All states use the same random
 
 Tune the constants at the top of the file. Cron runs it every 6 hours. Supports `--dry-run`.
 
+### Camera History Replies
+
+`meta/camera-history.js` replies, from the meta account, to a state bot's new post when that camera was last posted in clearly different conditions at least 60 days earlier: "Back on Jul 14 this camera looked like this ☀️ 91°F", quoting the old post and linking to `https://classictraffic.fyi/#<state>/camera/<id>`. It reads `cron/posts/*.jsonl`, looks at posts 30-120 minutes old, and picks the older post with the biggest contrast from `weatherStart`: 25°F or more apart, a different sky (clear, cloudy, fog, rain, snow, storm), or sunrise/sunset versus not. Limits, kept in `cron/camera-history.json`: 3 replies a run, 6 a day, a camera once per 30 days, an old post used once. FAA and storm-tagged posts are skipped, and it checks the thread so it never replies twice. The selection logic is in `meta/cameraHistory.js`.
+
+```
+node meta/camera-history.js --dry-run                      # print, send nothing (needs no keys.js)
+node meta/camera-history.js --post <uri|url>               # throwback for one post, ignoring age and limits
+node meta/camera-history.js --dry-run --posts-dir <dir>    # use records from another directory
+```
+
+Cron runs it every 3 hours at :50.
+
 ### Adding Interstates
 
 ```
