@@ -1,0 +1,164 @@
+[
+ {
+  "id": 524568,
+  "public": true,
+  "name": "T.H.5 EB @ Great Plains Blvd",
+  "lastUpdated": 1797477679409,
+  "location": {
+   "fips": 27,
+   "latitude": 44.85873074926598,
+   "longitude": -93.53163906877381,
+   "routeId": "MN 5",
+   "linearReference": 45.70702579591286,
+   "localRoad": false,
+   "cityReference": "in Chanhassen"
+  },
+  "cameraOwner": {
+   "name": "Iris"
+  },
+  "views": [
+   {
+    "name": "T.H.5 EB @ Great Plains Blvd",
+    "type": "WMP",
+    "url": "https://video.dot.state.mn.us/public/C5013.stream/playlist.m3u8",
+    "videoPreviewUrl": "https://public.carsprogram.org/cameras/MN/C5013",
+    "imageTimestamp": 1797477179000
+   }
+  ]
+ },
+ {
+  "id": 524569,
+  "public": true,
+  "name": "T.H.47 NB @ Pleasant St NB",
+  "lastUpdated": 1797477665572,
+  "location": {
+   "fips": 27,
+   "latitude": 45.2067114075755,
+   "longitude": -93.3897282241432,
+   "routeId": "MN 47",
+   "linearReference": 20.761813120988236,
+   "localRoad": false,
+   "cityReference": "in Anoka"
+  },
+  "cameraOwner": {
+   "name": "Iris"
+  },
+  "views": [
+   {
+    "name": "T.H.47 NB @ Pleasant St NB",
+    "type": "WMP",
+    "url": "https://video.dot.state.mn.us/public/C30476.stream/playlist.m3u8",
+    "videoPreviewUrl": "https://public.carsprogram.org/cameras/MN/C30476",
+    "imageTimestamp": 1797477659000
+   }
+  ]
+ },
+ {
+  "id": 524570,
+  "public": true,
+  "name": "T.H.52 SB @ Briggs Dr (MP 119.5)",
+  "lastUpdated": 1797477656174,
+  "location": {
+   "fips": 27,
+   "latitude": 44.794874922368926,
+   "longitude": -93.03736531373828,
+   "routeId": "US 52",
+   "linearReference": 119.47797966061529,
+   "localRoad": false,
+   "cityReference": "in Inver Grove Heights"
+  },
+  "cameraOwner": {
+   "name": "Iris"
+  },
+  "views": [
+   {
+    "name": "T.H.52 SB @ Briggs Dr (MP 119.5)",
+    "type": "WMP",
+    "url": "https://video.dot.state.mn.us/public/C30136.stream/playlist.m3u8",
+    "videoPreviewUrl": "https://public.carsprogram.org/cameras/MN/C30136",
+    "imageTimestamp": 1797477277000
+   }
+  ]
+ },
+ {
+  "id": 524571,
+  "public": true,
+  "name": "T.H.47 SB N of I-694",
+  "lastUpdated": 1797477679515,
+  "location": {
+   "fips": 27,
+   "latitude": 45.069689076159264,
+   "longitude": -93.26323550984465,
+   "routeId": "MN 47",
+   "linearReference": 7.739122788390184,
+   "localRoad": false,
+   "cityReference": "in Fridley"
+  },
+  "cameraOwner": {
+   "name": "Iris"
+  },
+  "views": [
+   {
+    "name": "T.H.47 SB N of I-694",
+    "type": "WMP",
+    "url": "https://video.dot.state.mn.us/public/C4707.stream/playlist.m3u8",
+    "videoPreviewUrl": "https://public.carsprogram.org/cameras/MN/C4707",
+    "imageTimestamp": 1797477177000
+   }
+  ]
+ },
+ {
+  "id": 524572,
+  "public": true,
+  "name": "T.H.280 SB @ Hennepin Ave (Larpenteur Av)",
+  "lastUpdated": 1797477669481,
+  "location": {
+   "fips": 27,
+   "latitude": 44.9920177854419,
+   "longitude": -93.20518827793245,
+   "routeId": "MN 280",
+   "linearReference": 2.3395747909115063,
+   "localRoad": false,
+   "cityReference": "in Lauderdale"
+  },
+  "cameraOwner": {
+   "name": "Iris"
+  },
+  "views": [
+   {
+    "name": "T.H.280 SB @ Hennepin Ave (Larpenteur Av)",
+    "type": "WMP",
+    "url": "https://video.dot.state.mn.us/public/C282.stream/playlist.m3u8",
+    "videoPreviewUrl": "https://public.carsprogram.org/cameras/MN/C282",
+    "imageTimestamp": 1797477262000
+   }
+  ]
+ },
+ {
+  "id": 524573,
+  "public": true,
+  "name": "T.H.47 SB @ 37th Ave",
+  "lastUpdated": 1797477660219,
+  "location": {
+   "fips": 27,
+   "latitude": 45.03546438278061,
+   "longitude": -93.26267148916983,
+   "routeId": "MN 47",
+   "linearReference": 5.365557870121407,
+   "localRoad": false,
+   "cityReference": "near Columbia Heights"
+  },
+  "cameraOwner": {
+   "name": "Iris"
+  },
+  "views": [
+   {
+    "name": "T.H.47 SB @ 37th Ave",
+    "type": "WMP",
+    "url": "https://video.dot.state.mn.us/public/C4701.stream/playlist.m3u8",
+    "videoPreviewUrl": "https://public.carsprogram.org/cameras/MN/C4701",
+    "imageTimestamp": 1797477175000
+   }
+  ]
+ }
+]

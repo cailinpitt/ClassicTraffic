@@ -1,0 +1,122 @@
+{
+ "data": [
+  {
+   "cameraCategories": [
+    "Wash. DC"
+   ],
+   "cctvIp": "strmr5.sha.maryland.gov",
+   "commMode": "ONLINE",
+   "description": "I-270 & Old Hundred Rd (MD 109)(CAM 165)",
+   "id": "7a00a1dc01250075004d823633235daa",
+   "lastCachedDataUpdateTime": 1797005334990,
+   "lat": 39.2773,
+   "lon": -77.3236,
+   "milePost": 22.29,
+   "name": "I-270 & Old Hundred Rd (MD 109)",
+   "opStatus": "OK",
+   "publicVideoURL": "https://chart.maryland.gov/Video/GetVideo/7a00a1dc01250075004d823633235daa",
+   "routeNumber": 270,
+   "routePrefix": "IS",
+   "routeSuffix": ""
+  },
+  {
+   "cameraCategories": [
+    "Annapolis"
+   ],
+   "cctvIp": "strmr5.sha.maryland.gov",
+   "commMode": "ONLINE",
+   "description": "US 50 AT MD 424",
+   "id": "000109f6004b00a6004af03676235daa",
+   "lastCachedDataUpdateTime": 1797418552337,
+   "lat": 38.96042,
+   "lon": -76.65623,
+   "milePost": 25.66,
+   "name": "502004",
+   "opStatus": "OK",
+   "publicVideoURL": "https://chart.maryland.gov/Video/GetVideo/000109f6004b00a6004af03676235daa",
+   "routeNumber": 50,
+   "routePrefix": "US",
+   "routeSuffix": ""
+  },
+  {
+   "cameraCategories": [
+    "Baltimore"
+   ],
+   "cctvIp": "strmr5.sha.maryland.gov",
+   "commMode": "ONLINE",
+   "description": "I-97 AT NEW CUT ROAD",
+   "id": "00012848007300bc004c823633235daa",
+   "lastCachedDataUpdateTime": 1797005334989,
+   "lat": 39.128563,
+   "lon": -76.64165,
+   "milePost": 12.2,
+   "name": "502021",
+   "opStatus": "OK",
+   "publicVideoURL": "https://chart.maryland.gov/Video/GetVideo/00012848007300bc004c823633235daa",
+   "routeNumber": 97,
+   "routePrefix": "IS",
+   "routeSuffix": ""
+  },
+  {
+   "cameraCategories": [
+    "Baltimore"
+   ],
+   "cctvIp": "strmr3.sha.maryland.gov",
+   "commMode": "ONLINE",
+   "description": "I-695 Median at MM32.3 (C027)",
+   "id": "3801d561005e00d00057fa36c4235c0a",
+   "lastCachedDataUpdateTime": 1797005334990,
+   "lat": 39.358448,
+   "lon": -76.50345,
+   "milePost": 33.5,
+   "name": "I-695 MEDIAN PRIOR TO I-95 NORTH SIDE (C-027)",
+   "opStatus": "OK",
+   "publicVideoURL": "https://chart.maryland.gov/Video/GetVideo/3801d561005e00d00057fa36c4235c0a",
+   "routeNumber": 695,
+   "routePrefix": "IS",
+   "routeSuffix": ""
+  },
+  {
+   "cameraCategories": [
+    "Southern MD"
+   ],
+   "cctvIp": "strmr3.sha.maryland.gov",
+   "commMode": "ONLINE",
+   "description": "US 301 HWN BRIDGE G8",
+   "id": "15026b78004600330063d336c4235c0a",
+   "lastCachedDataUpdateTime": 1797005334990,
+   "lat": 38.363857,
+   "lon": -76.984184,
+   "milePost": 1.7,
+   "name": "US 301 HWN BRIDGE G8 C-308",
+   "opStatus": "OK",
+   "publicVideoURL": "https://chart.maryland.gov/Video/GetVideo/15026b78004600330063d336c4235c0a",
+   "routeNumber": 301,
+   "routePrefix": "US",
+   "routeSuffix": ""
+  },
+  {
+   "cameraCategories": [
+    "Wash. DC"
+   ],
+   "cctvIp": "strmr5.sha.maryland.gov",
+   "commMode": "ONLINE",
+   "description": "ICC MD 200 WB, DECKOVER APPROACH, MM 4.7 (C208)",
+   "id": "7f014af00502004e004d06363d235daa",
+   "lastCachedDataUpdateTime": 1797005334989,
+   "lat": 39.137234,
+   "lon": -77.13176,
+   "milePost": 7.24,
+   "name": "ICC MD 200 WB, DECKOVER APPROACH, MM 4.7 (C-208)",
+   "opStatus": "OK",
+   "publicVideoURL": "https://chart.maryland.gov/Video/GetVideo/7f014af00502004e004d06363d235daa",
+   "routeNumber": 200,
+   "routePrefix": "MD",
+   "routeSuffix": ""
+  }
+ ],
+ "error": null,
+ "success": true,
+ "totalCount": 554,
+ "warnings": []
+}

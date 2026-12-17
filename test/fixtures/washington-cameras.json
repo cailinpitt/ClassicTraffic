@@ -1,0 +1,73 @@
+{
+ "cameras": {
+  "items": [
+   {
+    "id": 9818,
+    "url": "https://images.wsdot.wa.gov/airports/anafuel.jpg",
+    "title": "Anacortes Airport Fuel Pump",
+    "roadName": "Airports",
+    "direction": "W",
+    "milepost": 1,
+    "lat": 48.498333,
+    "lon": -122.6625,
+    "video": 0
+   },
+   {
+    "id": 9819,
+    "url": "https://images.wsdot.wa.gov/airports/anagate.jpg",
+    "title": "Anacortes Airport Gate",
+    "roadName": "Airports",
+    "direction": "E",
+    "milepost": 1,
+    "lat": 48.498333,
+    "lon": -122.6625,
+    "video": 0
+   },
+   {
+    "id": 9820,
+    "url": "https://images.wsdot.wa.gov/airports/anarunwayn.jpg",
+    "title": "Anacortes Airport North",
+    "roadName": "Airports",
+    "direction": "N",
+    "milepost": 1,
+    "lat": 48.498333,
+    "lon": -122.6625,
+    "video": 0
+   },
+   {
+    "id": 9821,
+    "url": "https://images.wsdot.wa.gov/airports/anarunways.jpg",
+    "title": "Anacortes Airport South",
+    "roadName": "Airports",
+    "direction": "S",
+    "milepost": 1,
+    "lat": 48.498333,
+    "lon": -122.6625,
+    "video": 0
+   },
+   {
+    "id": 8216,
+    "url": "https://images.wsdot.wa.gov/airports/arlwest.jpg",
+    "title": "Arlington Municipal Airport Northwest",
+    "roadName": "Airports",
+    "direction": "E",
+    "milepost": 2,
+    "lat": 48.1675,
+    "lon": -122.1583,
+    "video": 0
+   },
+   {
+    "id": 8217,
+    "url": "https://images.wsdot.wa.gov/airports/arlrw11.jpg",
+    "title": "Arlington Municipal Airport West",
+    "roadName": "Airports",
+    "direction": "W",
+    "milepost": 2,
+    "lat": 48.1675,
+    "lon": -122.1583,
+    "video": 0
+   }
+  ],
+  "updated": "2026-12-16 02:00 AM"
+ }
+}

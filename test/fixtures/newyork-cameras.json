@@ -1,0 +1,152 @@
+[
+ {
+  "id": 20930,
+  "public": true,
+  "name": "Central Park West @ 86 St",
+  "lastUpdated": 1796755725656,
+  "location": {
+   "fips": 36,
+   "latitude": 40.785302,
+   "longitude": -73.969353,
+   "routeId": "Central Park West @ 86 St",
+   "localRoad": true
+  },
+  "cameraOwner": {
+   "name": "NYC DOT",
+   "organizationId": "NYCDOT"
+  },
+  "views": [
+   {
+    "name": "Central Park West @ 86 St",
+    "type": "STILL_IMAGE",
+    "url": "https://nyctmc.org/api/cameras/8a6bc417-4877-4ebe-8052-88c1b261baf1/image",
+    "videoPreviewUrl": "https://nyctmc.org/api/cameras/8a6bc417-4877-4ebe-8052-88c1b261baf1/image"
+   }
+  ]
+ },
+ {
+  "id": 20931,
+  "public": true,
+  "name": "Exterior St @ 3 Ave",
+  "lastUpdated": 1796755725682,
+  "location": {
+   "fips": 36,
+   "latitude": 40.809314,
+   "longitude": -73.929538,
+   "routeId": "Exterior St @ 3 Ave",
+   "localRoad": true
+  },
+  "cameraOwner": {
+   "name": "NYC DOT",
+   "organizationId": "NYCDOT"
+  },
+  "views": [
+   {
+    "name": "Exterior St @ 3 Ave",
+    "type": "STILL_IMAGE",
+    "url": "https://nyctmc.org/api/cameras/c145d543-b5f5-4dec-9bb8-7866eafdf054/image",
+    "videoPreviewUrl": "https://nyctmc.org/api/cameras/c145d543-b5f5-4dec-9bb8-7866eafdf054/image"
+   }
+  ]
+ },
+ {
+  "id": 20932,
+  "public": true,
+  "name": "QBB @ Crescent St",
+  "lastUpdated": 1796755725660,
+  "location": {
+   "fips": 36,
+   "latitude": 40.750889,
+   "longitude": -73.940613,
+   "routeId": "QBB @ Crescent St",
+   "localRoad": true
+  },
+  "cameraOwner": {
+   "name": "NYC DOT",
+   "organizationId": "NYCDOT"
+  },
+  "views": [
+   {
+    "name": "QBB @ Crescent St",
+    "type": "STILL_IMAGE",
+    "url": "https://nyctmc.org/api/cameras/1b3248f9-f26e-4f36-943f-b7a7731595fb/image",
+    "videoPreviewUrl": "https://nyctmc.org/api/cameras/1b3248f9-f26e-4f36-943f-b7a7731595fb/image"
+   }
+  ]
+ },
+ {
+  "id": 20933,
+  "public": true,
+  "name": "Hillside Ave @ Little Neck Pkwy",
+  "lastUpdated": 1796755725678,
+  "location": {
+   "fips": 36,
+   "latitude": 40.736207,
+   "longitude": -73.713777,
+   "routeId": "Hillside Ave @ Little Neck Pkwy",
+   "localRoad": true
+  },
+  "cameraOwner": {
+   "name": "NYC DOT",
+   "organizationId": "NYCDOT"
+  },
+  "views": [
+   {
+    "name": "Hillside Ave @ Little Neck Pkwy",
+    "type": "STILL_IMAGE",
+    "url": "https://nyctmc.org/api/cameras/300e0508-3c7e-4ac5-8527-b75bcf8292b8/image",
+    "videoPreviewUrl": "https://nyctmc.org/api/cameras/300e0508-3c7e-4ac5-8527-b75bcf8292b8/image"
+   }
+  ]
+ },
+ {
+  "id": 20934,
+  "public": true,
+  "name": "Amsterdam Ave @ 60 St",
+  "lastUpdated": 1796755727782,
+  "location": {
+   "fips": 36,
+   "latitude": 40.771057,
+   "longitude": -73.987139,
+   "routeId": "Amsterdam Ave @ 60 St",
+   "localRoad": true
+  },
+  "cameraOwner": {
+   "name": "NYC DOT",
+   "organizationId": "NYCDOT"
+  },
+  "views": [
+   {
+    "name": "Amsterdam Ave @ 60 St",
+    "type": "STILL_IMAGE",
+    "url": "https://nyctmc.org/api/cameras/ec9eda79-e250-4e6f-a8f6-e51021fb054f/image",
+    "videoPreviewUrl": "https://nyctmc.org/api/cameras/ec9eda79-e250-4e6f-a8f6-e51021fb054f/image"
+   }
+  ]
+ },
+ {
+  "id": 20935,
+  "public": true,
+  "name": "C1-BRE-06_W - WB_at_CBX-Hutch_Int-EX6A",
+  "lastUpdated": 1796755724537,
+  "location": {
+   "fips": 36,
+   "latitude": 40.829767,
+   "longitude": -73.834824,
+   "routeId": "C1-BRE-06_W - WB_at_CBX-Hutch_Int-EX6A",
+   "localRoad": true
+  },
+  "cameraOwner": {
+   "name": "NYC DOT",
+   "organizationId": "NYCDOT"
+  },
+  "views": [
+   {
+    "name": "C1-BRE-06_W - WB_at_CBX-Hutch_Int-EX6A",
+    "type": "STILL_IMAGE",
+    "url": "https://nyctmc.org/api/cameras/b221fdc4-ca81-41ae-875e-bf0341377758/image",
+    "videoPreviewUrl": "https://nyctmc.org/api/cameras/b221fdc4-ca81-41ae-875e-bf0341377758/image"
+   }
+  ]
+ }
+]

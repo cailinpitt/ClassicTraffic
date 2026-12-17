@@ -1,0 +1,173 @@
+[
+ {
+  "id": 28672,
+  "public": true,
+  "name": "1-094-027-4-1 E OF SR 49",
+  "lastUpdated": 1797477633276,
+  "location": {
+   "fips": 18,
+   "latitude": 41.62816885950436,
+   "longitude": -87.02026101245275,
+   "routeId": "I-94",
+   "linearReference": 11.737694123145591,
+   "localRoad": false,
+   "cityReference": "near Chesterton"
+  },
+  "cameraOwner": {
+   "name": "Skyline"
+  },
+  "views": [
+   {
+    "name": "1-094-027-4-1 E OF SR 49",
+    "type": "WMP",
+    "url": "https://skysfs3.trafficwise.org/rtplive/INDOT_519_JIocE_-f35C9UxSw/playlist.m3u8",
+    "videoPreviewUrl": "https://public.carsprogram.org/cameras/IN/INDOT_519_JIocE_-f35C9UxSw.flv.png",
+    "imageTimestamp": 1797477496000
+   }
+  ],
+  "active": true
+ },
+ {
+  "id": 28673,
+  "public": true,
+  "name": "1-094-027-4-2 E OF SR 49",
+  "lastUpdated": 1797477633128,
+  "location": {
+   "fips": 18,
+   "latitude": 41.62816885472863,
+   "longitude": -87.02026102088858,
+   "routeId": "I-94",
+   "linearReference": 11.73769357656579,
+   "localRoad": false,
+   "cityReference": "near Chesterton"
+  },
+  "cameraOwner": {
+   "name": "Skyline"
+  },
+  "views": [
+   {
+    "name": "1-094-027-4-2 E OF SR 49",
+    "type": "WMP",
+    "url": "https://skysfs3.trafficwise.org/rtplive/INDOT_520_UMzKo1hkdKuX47AS/playlist.m3u8",
+    "videoPreviewUrl": "https://public.carsprogram.org/cameras/IN/INDOT_520_UMzKo1hkdKuX47AS.flv.png",
+    "imageTimestamp": 1797477497000
+   }
+  ],
+  "active": true
+ },
+ {
+  "id": 28674,
+  "public": true,
+  "name": "1-094-028-9-1 TRUCK SCALES",
+  "lastUpdated": 1797477630739,
+  "location": {
+   "fips": 18,
+   "latitude": 41.641683424265864,
+   "longitude": -86.99614685085797,
+   "routeId": "I-94",
+   "linearReference": 13.295473653488136,
+   "localRoad": false,
+   "cityReference": "2 miles east of the Chesterton area"
+  },
+  "cameraOwner": {
+   "name": "Skyline"
+  },
+  "views": [
+   {
+    "name": "1-094-028-9-1 TRUCK SCALES",
+    "type": "WMP",
+    "url": "https://skysfs3.trafficwise.org/rtplive/INDOT_521_6b8RqwzZCfEwmKrC/playlist.m3u8",
+    "videoPreviewUrl": "https://public.carsprogram.org/cameras/IN/INDOT_521_6b8RqwzZCfEwmKrC.flv.png",
+    "imageTimestamp": 1797477498000
+   }
+  ],
+  "active": true,
+  "coLocatedWeatherStationId": "5000030"
+ },
+ {
+  "id": 28675,
+  "public": true,
+  "name": "1-094-030-6-2 CR500 EAST",
+  "lastUpdated": 1797477633288,
+  "location": {
+   "fips": 18,
+   "latitude": 41.65631271389192,
+   "longitude": -86.96991535529978,
+   "routeId": "I-94",
+   "linearReference": 14.987048960487305,
+   "localRoad": false,
+   "cityReference": "4 miles east of the Chesterton area"
+  },
+  "cameraOwner": {
+   "name": "Skyline"
+  },
+  "views": [
+   {
+    "name": "1-094-030-6-2 CR500 EAST",
+    "type": "WMP",
+    "url": "https://skysfs3.trafficwise.org/rtplive/INDOT_524_B1BG99iXh4DaD2wD/playlist.m3u8",
+    "videoPreviewUrl": "https://public.carsprogram.org/cameras/IN/INDOT_524_B1BG99iXh4DaD2wD.flv.png",
+    "imageTimestamp": 1797477498000
+   }
+  ],
+  "active": true,
+  "coLocatedWeatherStationId": "5000030"
+ },
+ {
+  "id": 28676,
+  "public": true,
+  "name": "1-094-032-6-1 COUNTY LINE RD",
+  "lastUpdated": 1797477629352,
+  "location": {
+   "fips": 18,
+   "latitude": 41.658464619404484,
+   "longitude": -86.933071299914,
+   "routeId": "I-94",
+   "linearReference": 16.923746809274476,
+   "localRoad": false,
+   "cityReference": "2 miles west of the Michigan City area"
+  },
+  "cameraOwner": {
+   "name": "Skyline"
+  },
+  "views": [
+   {
+    "name": "1-094-032-6-1 COUNTY LINE RD",
+    "type": "WMP",
+    "url": "https://skysfs3.trafficwise.org/rtplive/INDOT_525_9iGm3XEb9bthREtQ/playlist.m3u8",
+    "videoPreviewUrl": "https://public.carsprogram.org/cameras/IN/INDOT_525_9iGm3XEb9bthREtQ.flv.png",
+    "imageTimestamp": 1797477499000
+   }
+  ],
+  "active": true
+ },
+ {
+  "id": 28677,
+  "public": true,
+  "name": "1-065-128-8-_-_-cam-2 I-65/128.8 I-865",
+  "lastUpdated": 1797477633318,
+  "location": {
+   "fips": 18,
+   "latitude": 39.93153237188101,
+   "longitude": -86.33945905174326,
+   "routeId": "I-65",
+   "linearReference": 128.75661002290178,
+   "localRoad": false,
+   "cityReference": "in Zionsville"
+  },
+  "cameraOwner": {
+   "name": "Skyline"
+  },
+  "views": [
+   {
+    "name": "1-065-128-8-_-_-cam-2 I-65/128.8 I-865",
+    "type": "WMP",
+    "url": "https://skysfs3.trafficwise.org/rtplive/INDOT_128_5etPzuqV-JHEsW1_/playlist.m3u8",
+    "videoPreviewUrl": "https://public.carsprogram.org/cameras/IN/INDOT_128_5etPzuqV-JHEsW1_.flv.png",
+    "imageTimestamp": 1797459765000
+   }
+  ],
+  "active": true,
+  "coLocatedWeatherStationId": "5000008"
+ }
+]
