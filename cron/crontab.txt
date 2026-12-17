@@ -88,6 +88,9 @@
 # Looks at a sample of recent clips with a local vision model and reposts the standouts (~10 min)
 30 */6 * * * META_TIMEOUT=2400 /home/cailin/Development/ClassicTraffic/run-meta.sh interesting-repost
 
+# Throwback replies (camera seen in very different conditions 60+ days ago) every 3 hours.
+50 */3 * * * /home/cailin/Development/ClassicTraffic/run-meta.sh camera-history
+
 # Publish post records to R2 for the website.
 */5 * * * * /home/cailin/Development/ClassicTraffic/run-push-web-data.sh
 
