@@ -238,6 +238,29 @@ node meta/weekly-digest.js --dry-run --posts-dir <dir> --date 2026-12-13
 
 Cron runs it Sunday at 10:00. The same `highlights.js` feeds the year-in-review at `web/public/wrapped.html`, whose `wrapped-2026.json` is built by `scripts/export-wrapped.js` (finished days cached in `wrapped-base-2026.json`, rebuilt at most every 6 hours, published by `run-push-web-data.sh`).
 
+### Standalone Posts: Notable Weather and Year Ago
+
+Two optional meta-account posts, both **standalone** (no replies, no quotes, no mentions, since reply/quote bursts got the account labeled spam). Neither is scheduled; run them by hand until the account's label clears. Both share `meta/standalone.js` and one state file, `cron/meta-standalone.json`, so the limits hold across both: one post per run, at least 90 minutes between any two standalone posts, 3 a day in total, plus each feature's own daily cap. Each clip is posted about once, and `--dry-run` posts nothing and writes no state (no `keys.js` needed). The clip rides as a link card (its Bluesky thumbnail uploaded to the card) pointing at the site's `?clip=<rkey>&day=` link, since a video from another account can't be embedded without quoting.
+
+`meta/weather-notable.js` (max 2 a day) posts a first or a record for a camera, judged against that camera's own records (`meta/weatherNotable.js`), for clips 30 minutes to 24 hours old. FAA and storm-tagged clips are skipped, a camera is used once per 14 days, and the highest score wins:
+- first snow of the season: a snow clip, no snow clip since Aug 1, and at least 5 clips earlier this season (so a newly added camera doesn't count);
+- record cold or hot: 2F or more past every earlier clip, with at least 30 earlier clips spanning 90 days;
+- first rain or snow after 21+ days with none, when the camera posted at least 8 clips in the gap and had earlier precipitation.
+
+`meta/year-ago.js` (max 1 a day) pairs a clip from the last 7 days with the same camera's clip from the same date a year earlier (+-3 days, closest wins) when they differ by `cameraHistory.js`'s contrast rules (25F, a different sky, or sunrise/sunset), and writes both dates with sky and temperature, a link to the older clip, and the camera page, with the new clip as the card. A camera is used once per 60 days; `--any` allows pairs that don't contrast. It needs records starting at least 362 days ago; until then it prints `Not enough history: records start <date>; a year-ago match is possible from <date>` and exits.
+
+```
+node meta/weather-notable.js --dry-run [--posts-dir <dir>] [--state-file <file>] [--now <iso>]
+node meta/year-ago.js --dry-run [--posts-dir <dir>] [--any]
+```
+
+Proposed cron lines (not installed; add only once the spam label is gone):
+
+```
+20 */4 * * * cd /path/to/ClassicTraffic && ./run-meta.sh weather-notable
+40 15 * * * cd /path/to/ClassicTraffic && ./run-meta.sh year-ago
+```
+
 ### Adding Interstates
 
 ```
