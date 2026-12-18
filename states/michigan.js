@@ -17,7 +17,6 @@ class MichiganBot extends TrafficBot {
       delayBetweenImageFetches: 40000,
       // "STREAM NOT AVAILABLE" image served for offline cameras
       placeholderImageHashes: ['46f33fb8d35f86860ccf285c027fe52e'],
-      threadProbability: 0.25,
     });
   }
 

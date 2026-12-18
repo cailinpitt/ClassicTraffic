@@ -21,7 +21,6 @@ class OhioBot extends TrafficBot {
       tzAbbrev: 'ET',
       framerate: 10,
       delayBetweenImageFetches: 6000,
-      threadProbability: 0.25,
     });
   }
 
