@@ -29,6 +29,7 @@ const BOARD_MS = 4500;
 const FIRST_DAY = '2026-01-28';   // the oldest day in our records
 
 const $ = id => document.getElementById(id);
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const posts = new Map();          // uri -> post
 const accounts = new Map();       // state key -> {did, handle}
 const fetchedStates = new Set();  // states whose own feed has been read
@@ -226,7 +227,11 @@ async function loadCamera(state, id) {
     cameraView = { name: list[0].name || camera.name, lat: camera.lat ?? list[0].lat, lng: camera.lng ?? list[0].lng, clips: list };
   }
   render();
-  if (list.length) $('camera').scrollIntoView({ block: 'start' });
+  if (list.length) {
+    $('camera').scrollIntoView({ block: 'start' });
+    $('camera-title').tabIndex = -1;
+    $('camera-title').focus({ preventScroll: true });
+  }
 }
 
 // Sky conditions in the order they're shown
@@ -265,6 +270,7 @@ function renderCamera() {
   const state = NAME_BY_KEY.get(selectedState);
   $('camera-shield').textContent = CODE_BY_KEY.get(selectedState);
   $('camera-shield').href = `state.html#${selectedState}`;
+  $('camera-shield').setAttribute('aria-label', `State report for ${state}`);
   $('camera-back').href = `#${selectedState}`;
   $('camera-back').textContent = `← Back to ${state}`;
   const view = cameraView;
@@ -295,7 +301,7 @@ function renderCamera() {
     $('weather-list').replaceChildren(...groups.map(({ sky, clip, count, temps }) => {
       const img = Object.assign(document.createElement('img'), { src: clip.thumb, alt: '', loading: 'lazy' });
       const button = el('button', '',
-        el('span', 'photo', img, el('span', 'cam', '● CAM')),
+        el('span', 'photo', img, decorative(el('span', 'cam', '● CAM'))),
         el('strong', '', sky),
         el('small', '', [tempRange(temps), `${count} clip${count === 1 ? '' : 's'}`].filter(Boolean).join(' · ')),
         el('small', '', shortDate(clip.created)));
@@ -391,6 +397,19 @@ const zoom = d3.zoom()
   .on('end', drawShields);
 svg.call(zoom);
 
+// Keyboard: arrows pan, + and - zoom, 0 goes back to the state (or country) view
+svg.on('keydown', event => {
+  if (event.target !== svg.node() || event.ctrlKey || event.metaKey || event.altKey) return;
+  const step = 80 / zoomScale;
+  const moves = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+  if (moves[event.key]) svg.call(zoom.translateBy, ...moves[event.key]);
+  else if (event.key === '+' || event.key === '=') svg.call(zoom.scaleBy, 1.5);
+  else if (event.key === '-' || event.key === '_') svg.call(zoom.scaleBy, 1 / 1.5);
+  else if (event.key === '0') zoomToState(selectedState);
+  else return;
+  event.preventDefault();
+});
+
 function sizeDots() {
   // Keep dots readable on small screens, where the whole viewBox is shrunk
   const fit = 975 / Math.max(svg.node().clientWidth, 1);
@@ -408,7 +427,7 @@ function zoomToState(key) {
     const k = Math.min(40, 0.85 / Math.max((x1 - x0) / 975, (y1 - y0) / 610));
     transform = d3.zoomIdentity.translate(487.5, 305).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
   }
-  const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500;
+  const duration = reducedMotion() ? 0 : 500;
   svg.transition().duration(duration).call(zoom.transform, transform);
 }
 
@@ -513,8 +532,12 @@ function drawShields() {
 
 // ── Card ────────────────────────────────────────────────────────────────────
 
+let cardOpener = null;            // what had focus before the card opened, to give it back on close
+
 function openCard(post) {
   hideTooltip();
+  const wasOpen = !$('card').hidden;
+  if (!wasOpen) cardOpener = document.activeElement;
   activeUri = post.uri;
   const video = $('video');
   stopVideo();
@@ -527,13 +550,17 @@ function openCard(post) {
   } else {
     video.src = post.playlist;
   }
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) video.play().catch(() => {});
+  if (!reducedMotion()) video.play().catch(() => {});
 
   $('card-shield').textContent = CODE_BY_KEY.get(post.state);
   $('card-shield').href = `state.html#${post.state}`;
+  $('card-shield').setAttribute('aria-label', `State report for ${NAME_BY_KEY.get(post.state)}`);
   $('card-name').textContent = post.name;
   const posted = selectedDay ? `${dayName({ month: 'short', day: 'numeric', year: 'numeric' })}, ${when(post)}` : selectedCamera ? when(post) : ago(post.created);
   $('card-meta').textContent = `${NAME_BY_KEY.get(post.state)} · ${posted}\n${post.details}`;
+  // Captions aren't available, so say what the clip is: camera, place, time and weather
+  video.setAttribute('aria-label', `Traffic camera clip: ${post.name}, ${NAME_BY_KEY.get(post.state)}, ${posted}`);
+  $('video-desc').textContent = `Silent traffic camera clip from ${post.name} in ${NAME_BY_KEY.get(post.state)}, posted ${posted}.${post.details ? ` ${post.details.replace(/\s*\n+\s*/g, '. ')}` : ''}`;
   $('card-post').href = post.url;
   $('card-map').hidden = post.lat === null;
   if (post.lat !== null) $('card-map').href = `https://www.google.com/maps?q=${post.lat},${post.lng}`;
@@ -544,6 +571,7 @@ function openCard(post) {
   $('card-copy').onclick = () => copyLink(post);
   $('card').hidden = false;
   dotLayer.selectAll('circle').classed('active', d => d.post.uri === activeUri);
+  $('close').focus({ preventScroll: true });
 }
 
 /** A link that opens this clip's card; the day lets it be found in the archive */
@@ -610,6 +638,8 @@ function closeCard() {
   activeUri = null;
   $('card').hidden = true;
   dotLayer.selectAll('circle').classed('active', false);
+  if (cardOpener && document.contains(cardOpener) && !cardOpener.hidden) cardOpener.focus({ preventScroll: true });
+  cardOpener = null;
   if (new URLSearchParams(location.search).has('clip')) history.replaceState(null, '', location.pathname + location.hash);
 }
 
@@ -655,7 +685,7 @@ function searchCameras(list, query, limit = 8) {
 
 function renderSearch(message) {
   const list = $('search-results');
-  list.replaceChildren(...(message ? [Object.assign(document.createElement('li'), { className: 'none', textContent: message })]
+  list.replaceChildren(...(message ? [Object.assign(document.createElement('li'), { className: 'none', textContent: message })].map(li => { li.setAttribute('role', 'option'); li.setAttribute('aria-disabled', 'true'); return li; })
     : searchHits.map((camera, i) => {
       const item = document.createElement('li');
       item.setAttribute('role', 'option');
@@ -671,8 +701,11 @@ function renderSearch(message) {
     })));
   list.hidden = !message && !searchHits.length;
   $('search-input').setAttribute('aria-expanded', String(!list.hidden));
-  if (searchActive >= 0) $('search-input').setAttribute('aria-activedescendant', `search-hit-${searchActive}`);
-  else $('search-input').removeAttribute('aria-activedescendant');
+  $('search-status').textContent = message || (searchHits.length ? `${searchHits.length} camera${searchHits.length === 1 ? '' : 's'} found. Use the up and down arrows, then Enter.` : '');
+  if (searchActive >= 0 && searchHits.length) {
+    $('search-input').setAttribute('aria-activedescendant', `search-hit-${searchActive}`);
+    $(`search-hit-${searchActive}`)?.scrollIntoView({ block: 'nearest' });
+  } else $('search-input').removeAttribute('aria-activedescendant');
 }
 
 function closeSearch() {
@@ -742,6 +775,8 @@ const when = post => selectedDay
     : ago(post.created);
 const dayName = options => new Date(`${selectedDay}T12:00:00`).toLocaleDateString('en-US', options);
 
+const decorative = node => { node.setAttribute('aria-hidden', 'true'); return node; };
+
 function gridItem(post) {
   const img = Object.assign(document.createElement('img'), { src: post.thumb, alt: '', loading: 'lazy' });
   const weather = weatherOf(post);
@@ -750,8 +785,8 @@ function gridItem(post) {
     el('small', '', [NAME_BY_KEY.get(post.state), weather && `${weather.temp}°F ${weather.sky.toLowerCase()}`].filter(Boolean).join(' · ')),
     el('small', '', when(post)));
   const button = el('button', '',
-    el('span', 'photo', img, el('span', 'cam', '● CAM')),
-    el('span', 'caption', el('span', 'state-shield', CODE_BY_KEY.get(post.state)), text));
+    el('span', 'photo', img, decorative(el('span', 'cam', '● CAM'))),
+    el('span', 'caption', decorative(el('span', 'state-shield', CODE_BY_KEY.get(post.state))), text));
   button.type = 'button';
   button.addEventListener('click', () => openCard(post));
   const item = el('li', '', button);
@@ -806,6 +841,7 @@ function showBoard(advance = true) {
   const message = messages[boardIndex % messages.length];
   boardPost = message.post || null;
   const text = $('board-text');
+  $('board').setAttribute('aria-label', `Road conditions: ${message.text}. ${boardPost ? 'Opens the clip.' : 'Shows the next message.'}`);
   if (text.textContent === message.text) return;
   // A fresh node restarts the flicker
   text.replaceWith(Object.assign(document.createElement('span'), { id: 'board-text', textContent: message.text }));
@@ -954,8 +990,9 @@ async function init() {
   });
   $('live').addEventListener('click', () => go(selectedState, ''));
   $('days').textContent = Math.floor((Date.now() - new Date(`${FIRST_DAY}T00:00:00`)) / 864e5) + 1;
-  $('more').addEventListener('click', () => { shown += PAGE_SIZE; render(); });
-  $('camera-more').addEventListener('click', () => { cameraShown += PAGE_SIZE; render(); });
+  // Show more, and put focus on the first new clip so the button disappearing doesn't strand it
+  $('more').addEventListener('click', () => { shown += PAGE_SIZE; render(); $('grid').children[shown - PAGE_SIZE]?.querySelector('button')?.focus({ preventScroll: true }); });
+  $('camera-more').addEventListener('click', () => { cameraShown += PAGE_SIZE; render(); $('camera-grid').children[cameraShown - PAGE_SIZE]?.querySelector('button')?.focus({ preventScroll: true }); });
   $('day-prev').addEventListener('click', () => go(selectedState, addDays(selectedDay, -1)));
   $('day-next').addEventListener('click', () => go(selectedState, addDays(selectedDay, 1)));
   $('card-camera').addEventListener('click', closeCard);
@@ -966,8 +1003,9 @@ async function init() {
   });
   $('board').addEventListener('click', () => { if (boardPost) openCard(boardPost); else showBoard(); });
   // Hold the message while someone is reading it
-  setInterval(() => { if (!$('board').matches(':hover, :focus-visible')) showBoard(); }, BOARD_MS);
-  addEventListener('keydown', event => { if (event.key === 'Escape') closeCard(); });
+  // (not at all under reduced motion: the message changes only when it's tapped)
+  setInterval(() => { if (!reducedMotion() && !$('board').matches(':hover, :focus-visible')) showBoard(); }, BOARD_MS);
+  addEventListener('keydown', event => { if (event.key === 'Escape' && !$('card').hidden) closeCard(); });
   addEventListener('resize', () => { sizeDots(); drawShields(); });
   addEventListener('hashchange', route);
   setupSearch();

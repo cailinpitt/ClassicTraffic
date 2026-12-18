@@ -1,7 +1,7 @@
 /* Status page: a board of lamps on the highway-sign theme. */
 .status-page #headline { margin: 28px 0 0; padding: 14px 18px; text-align: center; background: var(--sign-green); color: #fff; border-radius: 10px; outline: 2px solid #fff; outline-offset: -5px; box-shadow: 0 5px 0 #0003; font: 900 clamp(1.4rem, 5vw, 2.2rem)/1.2 Overpass, system-ui, sans-serif; }
 .status-page #headline.mostly-ok { background: var(--sign-blue); }
-.status-page #headline.trouble { background: var(--accent); }
+.status-page #headline.trouble { background: var(--accent); color: var(--on-accent); outline-color: var(--on-accent); }
 .status-page .lede { margin: 12px 0; color: var(--muted); font-size: .9rem; }
 
 .lamps { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }

@@ -11,12 +11,14 @@
   <link rel="stylesheet" href="tv.css">
 </head>
 <body class="tv">
+  <main id="main">
+  <h1 class="vh">Classic Traffic TV</h1>
   <div id="stage" aria-live="off">
-    <video id="v0" class="slot" muted playsinline loop preload="auto"></video>
-    <video id="v1" class="slot" muted playsinline loop preload="auto"></video>
+    <video id="v0" class="slot" muted playsinline loop preload="auto" aria-label="Traffic camera clip"></video>
+    <video id="v1" class="slot" muted playsinline loop preload="auto" aria-hidden="true"></video>
   </div>
 
-  <div id="overlay" class="overlay" hidden>
+  <div id="overlay" class="overlay" aria-live="off" hidden>
     <div class="sign">
       <span class="shield" id="shield"></span>
       <div class="lines">
@@ -28,7 +30,7 @@
     <span class="mark">classictraffic.fyi</span>
   </div>
 
-  <div id="empty" class="empty" hidden>
+  <div id="empty" class="empty" role="status" hidden>
     <div class="empty-sign">
       <strong id="empty-title">Road work ahead</strong>
       <span id="empty-text"></span>
@@ -36,13 +38,15 @@
   </div>
 
   <nav id="controls" class="controls" hidden aria-label="Playback">
-    <button type="button" id="prev" aria-label="Previous clip">&#9664;&#9664;</button>
+    <button type="button" id="prev" aria-label="Previous clip (left arrow)">&#9664;&#9664;</button>
     <button type="button" id="pause" aria-label="Pause">&#10074;&#10074;</button>
-    <button type="button" id="next" aria-label="Next clip">&#9654;&#9654;</button>
-    <button type="button" id="info" aria-label="Show or hide the sign">Sign</button>
-    <button type="button" id="full" aria-label="Fullscreen">Full</button>
+    <button type="button" id="next" aria-label="Next clip (right arrow)">&#9654;&#9654;</button>
+    <button type="button" id="info" aria-label="Show or hide the sign (I)">Sign</button>
+    <button type="button" id="full" aria-label="Fullscreen (F)">Full</button>
     <a href="./" class="exit">Exit</a>
   </nav>
+  </main>
+  <p id="tv-help" class="vh">Keyboard: space pauses, left and right arrows go to the previous or next clip, F toggles fullscreen, I shows or hides the sign. Press Tab to reach the buttons.</p>
 
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js" integrity="sha384-z+tuLqMWl1/cPv7O+39RO0EURSNvorimpcCaMgeNwU+qFBx+AlUIl7jaAwg0cYil" crossorigin="anonymous"></script>
   <script src="tv-queue.js"></script>

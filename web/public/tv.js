@@ -24,7 +24,7 @@
   let current = -1;            // index of the live slot
   let next = null;             // record queued in the other slot
   let history = [];            // records played, for the back arrow
-  let paused = false;
+  let paused = reduced;        // with reduced motion, wait for Play instead of autoplaying
   let overlayOn = true;
   let advanceTimer = 0;
   let remaining = CLIP_MS;
@@ -150,6 +150,13 @@
       setTimeout(() => { if (slots[current] !== old) release(old); }, reduced ? 0 : FADE_MS + 100);
     }
     setOverlay(rec);
+    slots.forEach(s => {
+      if (s === slot) {
+        s.video.removeAttribute('aria-hidden');
+        s.video.setAttribute('aria-label', `Traffic camera clip: ${rec.name || 'traffic camera'}, ${NAME_BY_KEY.get(rec.state) || ''}`);
+      } else s.video.setAttribute('aria-hidden', 'true');
+    });
+    if (paused) showUi();
     remaining = CLIP_MS;
     schedule();
     queueNext(slots[1 - index]);
@@ -209,6 +216,7 @@
     $('pause').innerHTML = paused ? '&#9654;' : '&#10074;&#10074;';
     $('pause').setAttribute('aria-label', paused ? 'Play' : 'Pause');
   }
+  if (paused) { $('pause').innerHTML = '&#9654;'; $('pause').setAttribute('aria-label', 'Play'); }
 
   // ── Overlay ───────────────────────────────────────────────────────────────
 
@@ -250,6 +258,8 @@
     uiTimer = setTimeout(hideUi, UI_HIDE_MS);
   }
   function hideUi() {
+    // Keep the buttons while one has keyboard focus
+    if ($('controls').contains(document.activeElement)) { clearTimeout(uiTimer); uiTimer = setTimeout(hideUi, UI_HIDE_MS); return; }
     document.body.classList.remove('show-ui');
     $('controls').hidden = true;
     clearTimeout(dimTimer);
@@ -271,11 +281,14 @@
   document.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const key = e.key.toLowerCase();
+    // On a focused button or link, Space and Enter work it; the arrows still skip
+    if (e.target.closest?.('button, a') && (key === ' ' || key === 'enter')) { showUi(); return; }
+    if (key === 'tab') { showUi(); return; }
     if (key === ' ') setPaused(!paused);
     else if (key === 'arrowright') skip();
     else if (key === 'arrowleft') back();
     else if (key === 'f') toggleFullscreen();
-    else if (key === 's') toggleSign();
+    else if (key === 's' || key === 'i') toggleSign();
     else return;
     e.preventDefault();
   });

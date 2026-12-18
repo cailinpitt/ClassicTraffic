@@ -7,7 +7,8 @@
 :root {
   color-scheme: light dark;
   --bg: #f1e7d0; --grain: #0000000a; --fg: #26231c; --muted: #6a6355; --line: #26231c;
-  --paper: #fbf5e4; --water: #cfe3df; --road: #8d8575; --accent: #c8372d; --link: #9c2a22;
+  --paper: #fbf5e4; --water: #cfe3df; --road: #8d8575; --accent: #c0342a; --link: #9c2a22;
+  --edge: #26231c; --focus: #1d4f91; --on-accent: #fff;
   --tint-0: #f6e3a1; --tint-1: #f3c6ae; --tint-2: #cfdfae; --tint-3: #e6cfe0; --tint-4: #f5d2a0;
   --sign-green: #00684a; --sign-blue: #1d4f91; --brown: #6b4426; --yellow: #ffcc1f; --amber: #ffb000; --crease: #ffffff30;
 }
@@ -15,6 +16,7 @@
   :root {
     --bg: #11151f; --grain: #ffffff08; --fg: #ece6d6; --muted: #a39d8c; --line: #05070b;
     --paper: #1b2130; --water: #151b29; --road: #77809a; --accent: #ff6b4a; --link: #ff9a7a;
+    --edge: #8a93ab; --focus: #ffb000; --on-accent: #11151f;
     --tint-0: #3a3a2c; --tint-1: #3d2f35; --tint-2: #26393a; --tint-3: #322f47; --tint-4: #3c3530; --crease: #ffffff0a;
   }
 }
@@ -23,9 +25,10 @@
 body { margin: 0; color: var(--fg); font: 16px/1.5 Overpass, system-ui, sans-serif; background: var(--bg) radial-gradient(var(--grain) 1px, transparent 1px) 0 0 / 5px 5px; }
 header, main, footer { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
 a { color: var(--link); }
-button, select, input { font: inherit; font-weight: 700; color: inherit; background: var(--paper); border: 2px solid var(--line); border-radius: 8px; padding: 6px 14px; cursor: pointer; box-shadow: 3px 3px 0 var(--line); }
+button, select, input { font: inherit; font-weight: 700; color: inherit; background: var(--paper); border: 2px solid var(--edge); border-radius: 8px; padding: 6px 14px; cursor: pointer; box-shadow: 3px 3px 0 var(--line); }
 button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--line); }
-:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ── Header: an overhead guide sign ── */
 header { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 56px; }
@@ -156,8 +159,22 @@ footer { padding-block: 56px 40px; text-align: center; }
   #card { inset: auto 20px 20px auto; width: 460px; border-bottom: 6px solid #3b3b3b; border-radius: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .service-sign:hover, #detour:hover { rotate: none; }
+  .postcards li:hover, .postcards li:focus-within { translate: none; }
 }
+
+/* Touch screens: controls at least 44px square */
+@media (pointer: coarse), (max-width: 760px) {
+  button, select, input[type="date"], input[type="search"] { min-height: 44px; }
+  #close, .zoom button, .map-card .close { min-width: 44px; min-height: 44px; }
+  .links a, .links button { display: inline-flex; align-items: center; min-height: 44px; }
+  .cam-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .picker a, .state-links a, #camera-back, #account-link, #camera-meta a { display: inline-flex; align-items: center; min-height: 44px; }
+  a.state-shield { min-width: 44px; min-height: 44px; }
+}
+/* The card sits on a dark monitor, whatever the theme */
+#card :focus-visible { outline-color: var(--amber); }
 
 /* Shields that link to the state page */
 a.state-shield { color: #fff; text-decoration: none; }

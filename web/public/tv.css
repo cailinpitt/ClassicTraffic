@@ -1,6 +1,7 @@
 /* TV mode: nothing but the road. Variables and fonts come from style.css. */
 body.tv { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; background: #000; color: #fff; cursor: none; }
 body.tv.show-ui { cursor: default; }
+body.tv :focus-visible { outline-color: var(--amber); }
 #stage { position: fixed; inset: 0; background: #000; }
 .slot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; opacity: 0; transition: opacity .9s ease; }
 .slot.live { opacity: 1; }
@@ -27,3 +28,4 @@ body.tv.show-ui { cursor: default; }
 .controls button, .controls .exit { min-width: 48px; min-height: 44px; display: grid; place-items: center; }
 .controls .exit { color: #fff; font-weight: 700; padding: 0 10px; }
 .controls button { color: var(--fg); }
+.controls .exit:focus-visible { outline-offset: 2px; }

@@ -34,6 +34,7 @@
   btn.className = 'topbar-toggle';
   btn.setAttribute('aria-expanded', 'false');
   btn.setAttribute('aria-controls', 'site-menu');
+  btn.setAttribute('aria-label', 'Site menu');
   btn.innerHTML = '<span aria-hidden="true">☰</span> Menu';
   function set(open) {
     bar.classList.toggle('open', open);
@@ -50,4 +51,22 @@
   bar.appendChild(btn);
   bar.appendChild(nav);
   document.body.insertBefore(bar, document.body.firstChild);
+
+  // "Skip to content": first tab stop on every page, shown on focus
+  var main = document.querySelector('main');
+  if (main) {
+    if (!main.id) main.id = 'main';
+    main.setAttribute('tabindex', '-1');
+    var skip = document.createElement('a');
+    skip.className = 'skip-link';
+    skip.href = '#' + main.id;
+    skip.textContent = 'Skip to content';
+    // The index page routes on the address hash, so move focus instead of navigating
+    skip.addEventListener('click', function (e) {
+      e.preventDefault();
+      main.focus();
+      main.scrollIntoView();
+    });
+    document.body.insertBefore(skip, document.body.firstChild);
+  }
 })();

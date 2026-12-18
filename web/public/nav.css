@@ -14,3 +14,13 @@
   .topbar.open nav { display: flex; }
   .topbar nav a { padding: 10px 2px; border-bottom: 1px solid #ffffff40; }
 }
+
+/* Skip link: off-screen until it takes focus */
+.skip-link { position: absolute; z-index: 100; left: 8px; top: 8px; padding: 10px 16px; background: #fff; color: #111; font-weight: 700; border: 3px solid var(--sign-green); border-radius: 8px; transform: translateY(-200%); }
+.skip-link:focus { transform: none; outline: 3px solid var(--yellow); outline-offset: 2px; }
+main:focus { outline: none; }
+.topbar a:focus-visible, .topbar button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+@media (pointer: coarse), (max-width: 760px) {
+  .topbar-toggle { min-height: 44px; min-width: 44px; }
+  .topbar-brand { display: inline-flex; align-items: center; min-height: 44px; }
+}

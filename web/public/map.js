@@ -87,6 +87,7 @@ if (typeof document !== 'undefined') {
   const state = { window: '24h', view: 'dots', k: 1, x: 0, y: 0, shapes: [], cams: [], heat: null, selected: null };
   const pointers = new Map();
   let drag = null, raf = 0, data = null;
+  let opener = null;  // the list button that opened the card, so focus can go back to it
 
   const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const fmt = n => n.toLocaleString('en-US');
@@ -209,10 +210,10 @@ if (typeof document !== 'undefined') {
     const c = d.c, did = data.d[c[10]];
     const state_ = NAME_BY_KEY.get(data.s[c[0]]) || data.s[c[0]];
     const kids = [];
-    const close = el('button', { type: 'button', class: 'close', 'aria-label': 'Close' }, '×');
+    const close = el('button', { type: 'button', class: 'close', 'aria-label': 'Close camera details' }, el('span', { 'aria-hidden': 'true' }, '×'));
     close.onclick = hideCard;
     kids.push(close);
-    if (did && c[11]) kids.push(el('img', { src: `https://video.bsky.app/watch/${encodeURIComponent(did)}/${c[11]}/thumbnail.jpg`, alt: '', loading: 'lazy' }));
+    if (did && c[11]) kids.push(el('img', { src: `https://video.bsky.app/watch/${encodeURIComponent(did)}/${c[11]}/thumbnail.jpg`, alt: `Still from the latest clip at ${c[2] || 'this camera'}`, loading: 'lazy' }));
     kids.push(el('strong', {}, c[2] || 'Camera'));
     const when = new Date(c[8] * 60000).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     kids.push(el('small', {}, `${state_} · ${fmt(c[state.window === 'all' ? 7 : windowIndex()])} clip${c[windowIndex()] === 1 ? '' : 's'} (${windowLabel()}) · ${SKY[c[9]] || 'sky unknown'}`));
@@ -222,6 +223,7 @@ if (typeof document !== 'undefined') {
     if (did && c[12]) links.append(el('a', { href: `https://bsky.app/profile/${did}/post/${c[12]}`, target: '_blank', rel: 'noopener' }, 'Latest clip'));
     kids.push(links);
     card.replaceChildren(...kids);
+    card.setAttribute('aria-label', `${c[2] || 'Camera'}, ${state_}`);
     card.hidden = false;
     // Sit beside the dot, flipped so it stays inside the map
     const r = canvas.getBoundingClientRect(), f = r.width / W;
@@ -231,7 +233,61 @@ if (typeof document !== 'undefined') {
     state.selected = c;
     schedule();
   }
-  function hideCard() { card.hidden = true; if (state.selected) { state.selected = null; schedule(); } }
+  function hideCard() {
+    card.hidden = true;
+    if (state.selected) { state.selected = null; schedule(); }
+    if (opener) { if (document.contains(opener)) opener.focus(); opener = null; }
+  }
+
+  /** Open a camera's card from the list: bring it to the middle of the map and move focus into the card. */
+  function openFromList(c, button) {
+    if (state.view !== 'dots') choose('view', 'dots');
+    const [px, py] = state.points.get(c);
+    state.x = W / 2 - px * state.k; state.y = H / 2 - py * state.k;
+    clampView();
+    showCard({ c, x: px * state.k + state.x, y: py * state.k + state.y, r: dotRadius(c) });
+    opener = button;
+    card.querySelector('.close').focus();
+  }
+
+  const LIST_MAX = 300;
+  /** The cameras in the window as buttons, most clips first: the keyboard and screen reader way into the map. */
+  function renderList() {
+    const box = $('map-list');
+    if (!box.open || !data) return;
+    const i = windowIndex();
+    const all = visible().slice().sort((a, b) => b[i] - a[i] || String(a[2]).localeCompare(String(b[2])));
+    $('map-list-note').textContent = all.length > LIST_MAX
+      ? `Showing the ${LIST_MAX} busiest of ${fmt(all.length)} cameras in ${windowLabel()}.`
+      : `${fmt(all.length)} camera${all.length === 1 ? '' : 's'} in ${windowLabel()}.`;
+    $('map-list-items').replaceChildren(...all.slice(0, LIST_MAX).map(c => {
+      const button = el('button', { type: 'button' }, [
+        el('span', {}, c[2] || 'Camera'),
+        el('small', {}, `${NAME_BY_KEY.get(data.s[c[0]]) || data.s[c[0]]} · ${fmt(c[i])} clip${c[i] === 1 ? '' : 's'} · ${SKY[c[9]] || 'sky unknown'}`),
+      ]);
+      button.onclick = () => openFromList(c, button);
+      return el('li', {}, button);
+    }));
+  }
+  $('map-list').addEventListener('toggle', renderList);
+
+  // Keyboard: arrows pan, + and - zoom, 0 resets
+  canvas.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const step = 60;
+    if (e.key === 'ArrowLeft') state.x += step;
+    else if (e.key === 'ArrowRight') state.x -= step;
+    else if (e.key === 'ArrowUp') state.y += step;
+    else if (e.key === 'ArrowDown') state.y -= step;
+    else if (e.key === '+' || e.key === '=') return (e.preventDefault(), hideCard(), zoomAt(W / 2, H / 2, 1.4));
+    else if (e.key === '-' || e.key === '_') return (e.preventDefault(), hideCard(), zoomAt(W / 2, H / 2, 1 / 1.4));
+    else if (e.key === '0') { state.k = 1; state.x = 0; state.y = 0; hideCard(); schedule(); e.preventDefault(); return; }
+    else return;
+    e.preventDefault();
+    clampView();
+    schedule();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !card.hidden) hideCard(); });
 
   canvas.addEventListener('pointerdown', e => {
     canvas.setPointerCapture(e.pointerId);
@@ -283,12 +339,14 @@ if (typeof document !== 'undefined') {
     $('map-count').textContent = state.window === 'all'
       ? `${fmt(data.a.length)} cameras active this week, ${fmt(data.h.length / 3 + data.a.length)} in all time`
       : `${fmt(n)} camera${n === 1 ? '' : 's'} posted in ${windowLabel()}`;
+    renderList();
   }
 
   function choose(attr, value) {
     for (const b of document.querySelectorAll(`[data-${attr}]`)) b.setAttribute('aria-pressed', String(b.dataset[attr] === value));
     state[attr === 'window' ? 'window' : 'view'] = value;
     hideCard(); updateCount(); schedule();
+    $('map-announce').textContent = `${state.view === 'heat' ? 'Heat layer' : 'Camera dots'}, ${windowLabel()}. ${$('map-count').textContent}`;
   }
   for (const b of document.querySelectorAll('[data-window]')) b.onclick = () => choose('window', b.dataset.window);
   for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => choose('view', b.dataset.view);

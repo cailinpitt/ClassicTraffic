@@ -25,7 +25,7 @@
   <header>
     <div class="gantry" aria-hidden="true"></div>
     <div class="guide-sign">
-      <span class="exit-tab">EXIT 50 STATES</span>
+      <span class="exit-tab" aria-hidden="true">EXIT 50 STATES</span>
       <h1><a href="#">Classic Traffic</a></h1>
       <p>Postcards from the side of the road <span class="arrow" aria-hidden="true">↓</span></p>
     </div>
@@ -34,8 +34,9 @@
 
   <main>
     <div id="search" class="search" role="search">
-      <input id="search-input" type="search" placeholder="Find a camera: road or town" aria-label="Find a camera by road or town" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
-      <ul id="search-results" role="listbox" hidden></ul>
+      <input id="search-input" type="search" placeholder="Find a camera: road or town" aria-label="Find a camera by road or town" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" aria-haspopup="listbox">
+      <ul id="search-results" role="listbox" aria-label="Matching cameras" hidden></ul>
+      <p id="search-status" class="vh" role="status"></p>
     </div>
 
     <button id="board" type="button" aria-label="Road conditions from recent clips">
@@ -44,7 +45,7 @@
 
     <div class="atlas">
       <div class="map-wrap">
-        <svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of the United States with recent traffic camera posts"></svg>
+        <svg id="map" viewBox="0 0 975 610" tabindex="0" role="group" aria-roledescription="map" aria-label="Map of the United States with recent traffic camera posts. Arrow keys pan, plus and minus zoom, zero resets. The state menu and the list of clips below offer the same cameras without the map."></svg>
         <button id="reset" type="button" hidden>← All states</button>
         <div id="tooltip" hidden></div>
       </div>
@@ -79,7 +80,7 @@
         <h2 id="camera-title"></h2>
         <a id="camera-back" href="#">← Back to the map</a>
       </div>
-      <p id="camera-meta" class="camera-meta"></p>
+      <p id="camera-meta" class="camera-meta" role="status"></p>
       <div id="weather-strip" hidden>
         <h3>Same spot, different weather</h3>
         <ul id="weather-list"></ul>
@@ -90,13 +91,14 @@
     </section>
   </main>
 
-  <aside id="card" hidden aria-label="Selected camera">
+  <aside id="card" hidden aria-labelledby="card-name">
     <div class="monitor-bar">
       <span class="rec" aria-hidden="true">● REPLAY</span>
       <a id="card-shield" class="state-shield" title="State report"></a>
-      <button id="close" type="button" aria-label="Close">✕</button>
+      <button id="close" type="button" aria-label="Close camera"><span aria-hidden="true">✕</span></button>
     </div>
-    <video id="video" muted loop playsinline controls></video>
+    <video id="video" muted loop playsinline controls aria-describedby="video-desc"></video>
+    <p id="video-desc" class="vh"></p>
     <div class="card-body">
       <h3 id="card-name"></h3>
       <p id="card-meta"></p>
