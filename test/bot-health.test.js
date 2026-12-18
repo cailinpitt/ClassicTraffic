@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const Fs = require('fs');
 const Os = require('os');
 const Path = require('path');
-const { assessBot, typicalGapMs, staleAfterMs } = require('../botHealth.js');
+const { assessBot, typicalGapMs, staleAfterMs, zeroPostDays } = require('../botHealth.js');
 const { buildRecord, saveRecord } = require('../records.js');
 const { exportStatus } = require('../scripts/export-status.js');
 
@@ -69,4 +69,28 @@ test('exports status.json from post records', () => {
   assert.deepEqual(summary, { total: 3, ok: 1, late: 0, down: 1, unknown: 1 });
   assert.ok(Fs.existsSync(Path.join(dir, 'out', 'status.json')));
   assert.ok(!JSON.stringify(states).includes('did:plc'));
+});
+
+test('zeroPostDays counts complete UTC days with no posts and ignores today', () => {
+  const day = n => NOW - n * 864e5;
+  assert.deepEqual(zeroPostDays([NOW - MIN, day(1), day(2), day(3)], NOW, 4), ['2026-12-10']);
+  assert.equal(zeroPostDays([day(1), day(5), day(6)], NOW).length, 14 - 3);
+  assert.equal(zeroPostDays(Array.from({ length: 14 }, (_, i) => day(i + 1)), NOW).length, 0);
+});
+
+test('status warns when a state had several zero-post days', () => {
+  const dir = Fs.mkdtempSync(Path.join(Os.tmpdir(), 'status-'));
+  const rec = (state, agoMin) => saveRecord(buildRecord({
+    uri: `at://did:plc:abc/app.bsky.feed.post/${state}${agoMin}`, cid: 'c', state,
+    camera: { id: 1 }, name: 'x', text: 'x', blob: { ref: { $link: 'v' } }, now: new Date(NOW - agoMin * MIN),
+  }), dir);
+  for (let d = 0; d <= 14; d++) rec('ohio', d * 1440 + 10);
+  for (let d = 0; d <= 3; d++) rec('utah', d * 1440 + 10);
+  const { states } = exportStatus(Path.join(dir, 'out'), dir, NOW, ['ohio', 'utah', 'texas'], Path.join(dir, 'none.json'));
+  const by = Object.fromEntries(states.map(s => [s.state, s]));
+  assert.equal(by.ohio.zeroPostDays, 0);
+  assert.equal(by.ohio.warning, null);
+  assert.ok(by.utah.zeroPostDays >= 10);
+  assert.match(by.utah.warning, /days with no posts/);
+  assert.equal(by.texas.warning, null); // never posted: already "unknown"
 });

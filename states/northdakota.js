@@ -50,14 +50,15 @@ class NorthDakotaBot extends TrafficBot {
         const latitude = parseFloat(coords[1]);
 
         for (const cam of props.Cameras) {
-          if (!cam.FullPath) continue;
+          const fullPath = String(cam.FullPath || '').trim();
+          if (!fullPath) continue;
           // Skip pavement-only views
           if (cam.Direction === 'Pavement') continue;
 
           cameras.push({
             id: `${f.id}-${cam.Direction}`,
             name: cam.Description.replace(/ - NDDOT$/, ''),
-            url: cam.FullPath,
+            url: fullPath,
             latitude,
             longitude,
           });

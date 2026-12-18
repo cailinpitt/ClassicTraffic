@@ -46,9 +46,23 @@ function card(s, now) {
       el('a', { class: 'name', href: `state.html#${s.state}` }, stateName(s.state)),
     ]),
     el('p', { class: 'last' }, [el('strong', {}, `${LABELS[s.status]}`), ` · last post ${ago}`, ...(absolute ? [el('small', {}, absolute)] : [])]),
+    ...(s.warning ? [el('p', { class: 'warn' }, `Gaps: ${s.warning}`)] : []),
     el('dl', {}, facts.map(([k, v]) => el('div', {}, [el('dt', {}, k), el('dd', {}, v)]))),
     el('a', { class: 'handle', href: `https://bsky.app/profile/${s.state}.classictraffic.fyi` }, `@${s.state}.classictraffic.fyi`),
   ]);
+}
+
+const REASONS = { frozen: 'Frozen picture', offline: 'No picture', stream: 'Stream will not play' };
+
+function deadSection(list) {
+  const section = $('dead');
+  section.hidden = !list.length;
+  if (!list.length) return;
+  const day = iso => new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' });
+  $('dead-list').replaceChildren(...list.map(d => el('li', {}, [
+    el('strong', {}, stateName(d.state)), ` ${d.name || d.id} `,
+    el('small', {}, `${REASONS[d.reason] || d.reason} since ${day(d.firstSeen)}; skipped until ${day(d.retryAt)}`),
+  ])));
 }
 
 function draw(data) {
@@ -61,6 +75,7 @@ function draw(data) {
   $('updated').textContent = `Checked ${duration(age)}${age < 1 ? '' : ' ago'}.${age > 20 ? ' The status feed itself looks stale.' : ''}`;
   const sorted = [...data.states].sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.state.localeCompare(b.state));
   $('board').replaceChildren(...sorted.map(s => card(s, now)));
+  deadSection(data.deadCameras || []);
 }
 
 async function load() {

@@ -5,9 +5,11 @@
 const Fs = require('fs');
 const Path = require('path');
 const { readDay, RECORDS_DIR } = require('../records.js');
-const { assessBot } = require('../botHealth.js');
+const { assessBot, zeroPostDays, ZERO_DAY_WARN } = require('../botHealth.js');
+const { activeDead, DEAD_FILE } = require('../deadCameras.js');
 
-const LOOKBACK_DAYS = 14;
+// One more than the zero-day window: today is still in progress
+const LOOKBACK_DAYS = 15;
 const STATES_DIR = Path.join(__dirname, '..', 'states');
 
 const dayBefore = (now, days) => new Date(now - days * 864e5).toISOString().slice(0, 10);
@@ -16,7 +18,7 @@ function stateKeys(statesDir = STATES_DIR) {
   return Fs.readdirSync(statesDir).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
 }
 
-function buildStatus(recordsDir = RECORDS_DIR, now = Date.now(), states = stateKeys()) {
+function buildStatus(recordsDir = RECORDS_DIR, now = Date.now(), states = stateKeys(), deadFile = DEAD_FILE) {
   const times = {};
   const cameras = {};
   const cutoff24h = new Date(now - 864e5).toISOString();
@@ -32,6 +34,7 @@ function buildStatus(recordsDir = RECORDS_DIR, now = Date.now(), states = stateK
 
   const entries = states.map(state => {
     const health = assessBot(times[state] || [], now);
+    const zeroDays = health.status === 'unknown' ? [] : zeroPostDays(times[state] || [], now);
     return {
       state,
       status: health.status,
@@ -40,6 +43,8 @@ function buildStatus(recordsDir = RECORDS_DIR, now = Date.now(), states = stateK
       typicalGapMin: health.typicalGapMs == null ? null : Math.round(health.typicalGapMs / 60000),
       staleAfterMin: Math.round(health.staleAfterMs / 60000),
       cameras: cameras[state]?.size || null,
+      zeroPostDays: zeroDays.length,
+      warning: zeroDays.length >= ZERO_DAY_WARN ? `${zeroDays.length} days with no posts in the last 14 (${zeroDays.slice(-3).join(', ')}${zeroDays.length > 3 ? ', ...' : ''})` : null,
     };
   });
   const count = status => entries.filter(e => e.status === status).length;
@@ -47,11 +52,12 @@ function buildStatus(recordsDir = RECORDS_DIR, now = Date.now(), states = stateK
     generatedAt: new Date(now).toISOString(),
     summary: { total: entries.length, ok: count('ok'), late: count('late'), down: count('down'), unknown: count('unknown') },
     states: entries,
+    deadCameras: activeDead(deadFile, now),
   };
 }
 
-function exportStatus(outDir, recordsDir = RECORDS_DIR, now = Date.now(), states) {
-  const status = buildStatus(recordsDir, now, states);
+function exportStatus(outDir, recordsDir = RECORDS_DIR, now = Date.now(), states, deadFile = DEAD_FILE) {
+  const status = buildStatus(recordsDir, now, states, deadFile);
   Fs.mkdirSync(outDir, { recursive: true });
   const tmp = Path.join(outDir, 'status.json.tmp');
   Fs.writeFileSync(tmp, JSON.stringify(status));

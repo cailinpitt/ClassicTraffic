@@ -12,6 +12,8 @@ const { applySunMode } = require('./sunMode.js');
 const { buildRecord, saveRecord } = require('./records.js');
 const { pipeline } = require('stream/promises');
 const Axios = require('axios');
+const catalog = require('./cameraCatalog.js');
+const deadCameras = require('./deadCameras.js');
 const { faaCameras, faaFrames, faaShare, HEADERS: FAA_HEADERS, MIN_FRAMES: FAA_MIN_FRAMES } = require('./faaCameras.js');
 
 // ffmpeg's -t caps stream time, not wall-clock, so a stalled source blocks
@@ -354,8 +356,10 @@ class TrafficBot {
     for (let attempt = 1; ; attempt++) {
       try {
         await this.downloadVideoSegment(duration);
+        this.noteCamera(this.chosenCamera, null);
         return;
       } catch (e) {
+        this.noteCamera(this.chosenCamera, 'stream');
         if (attempt >= attempts) throw e;
         const failed = this.chosenCamera.id;
         const next = await this.pickReplacement(cameras, used, recentIds, true);
@@ -1300,6 +1304,9 @@ class TrafficBot {
    * wantAllCameras is set (sunrise/sunset posts look for specific cameras).
    */
   async get511Page(makeUrl, makeQuery, start, length, total, headers) {
+    // Only part of the state's cameras come back (a random page), so fetchRunCameras
+    // builds the pool from the saved catalog of every page seen so far
+    this.pagedCameraList = true;
     if (!this.wantAllCameras) return Axios.get(makeUrl(makeQuery(start, length)), { headers });
     const records = [];
     let failed = 0;
@@ -1428,7 +1435,31 @@ class TrafficBot {
         console.log(`FAA WeatherCams unavailable: ${err.message}`);
       }
     }
-    return this.fetchCameras();
+    return this.prepareCameras(await this.fetchCameras());
+  }
+
+  /**
+   * Tidy a fetched camera list and, for paged sources (511 sites), widen it to the
+   * state's accumulated catalog.
+   */
+  prepareCameras(cameras) {
+    // A stray space in an upstream URL makes every capture of that camera fail
+    for (const c of cameras) if (typeof c?.url === 'string') c.url = c.url.trim();
+    return this.pagedCameraList ? catalog.accumulate(this.accountName, cameras) : cameras;
+  }
+
+  /** Remember that a camera failed (reason: frozen, offline or stream) or worked. Never throws. */
+  noteCamera(camera, failure) {
+    if (!camera || camera.faa) return;
+    try {
+      if (failure) {
+        if (deadCameras.recordFailure(this.accountName, camera, failure)) console.log(`Camera ${camera.id} parked as dead (${failure}); skipping it for ${deadCameras.RETRY_MS / 864e5} days`);
+      } else {
+        deadCameras.recordSuccess(this.accountName, camera);
+      }
+    } catch (err) {
+      console.log(`Dead-camera log unavailable: ${err.message}`);
+    }
   }
 
   /**
@@ -1564,7 +1595,14 @@ class TrafficBot {
 
       console.log(`Logged in as @${this.agent.session.handle}`);
 
-      const cameras = await this.fetchRunCameras();
+      let cameras = await this.fetchRunCameras();
+      if (_.isUndefined(argv.id)) {
+        try {
+          cameras = deadCameras.filterDead(this.accountName, cameras);
+        } catch (err) {
+          console.log(`Dead-camera list unavailable: ${err.message}`);
+        }
+      }
       if (cameras.length === 0) {
         console.error('No cameras available');
         process.exitCode = 1;
@@ -1662,6 +1700,7 @@ class TrafficBot {
 
               console.log(`${prefix}Downloading ${numImages} images every ${this.delayBetweenImageFetches / 1000}s...`);
               aborted = await this.collectImages(numImages, prefix);
+              this.noteCamera(this.chosenCamera, !aborted && this.uniqueImageCount >= 2 ? null : this.uniqueImageCount === 0 ? 'offline' : 'frozen');
               if (!aborted && this.uniqueImageCount >= 2) break;
               if (this.uniqueImageCount > 0) frozenAttempts++;
               if (iAttempt >= maxImageAttempts || frozenAttempts >= maxFrozenAttempts) break;

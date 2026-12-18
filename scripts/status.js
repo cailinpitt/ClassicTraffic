@@ -9,7 +9,8 @@ const path = require('path');
 const cronDir = path.join(__dirname, '..', 'cron');
 const statesDir = path.join(__dirname, '..', 'states');
 const SUCCESS = 'Posted video to Bluesky successfully';
-const { assessBot, formatDuration } = require('../botHealth.js');
+const { assessBot, formatDuration, zeroPostDays, ZERO_DAY_WARN, ZERO_DAY_WINDOW } = require('../botHealth.js');
+const { readDay } = require('../records.js');
 
 const allStates = fs.readdirSync(statesDir)
   .filter(f => f.endsWith('.js'))
@@ -106,3 +107,20 @@ for (const { state, lastPost, lastRun, status, stale, health } of results) {
 
 const staleCount = results.filter(r => r.stale).length;
 console.log(`\n${staleCount} bot(s) stale, ${results.length - staleCount} healthy\n`);
+
+// Logs rotate within days, so zero-post days come from the post records instead
+const recordTimes = {};
+for (let i = 0; i <= ZERO_DAY_WINDOW; i++) {
+  for (const r of readDay(new Date(now - i * 864e5).toISOString().slice(0, 10))) {
+    if (r.state && r.postedAt) (recordTimes[r.state] ||= []).push(r.postedAt);
+  }
+}
+const gappy = allStates
+  .filter(state => recordTimes[state])
+  .map(state => ({ state, days: zeroPostDays(recordTimes[state], now) }))
+  .filter(g => g.days.length >= ZERO_DAY_WARN);
+if (gappy.length) {
+  console.log(`Warning: days with no posts in the last ${ZERO_DAY_WINDOW} (UTC):`);
+  for (const { state, days } of gappy) console.log(`[!] ${state.padEnd(colW)}${days.length} day(s): ${days.join(' ')}`);
+  console.log('');
+}

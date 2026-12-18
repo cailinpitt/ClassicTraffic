@@ -113,7 +113,7 @@ function assertValidCameras(state, cameras, min) {
     ids.add(String(cam.id));
     assert.strictEqual(typeof cam.name, 'string', `${label}: name is ${typeof cam.name}`);
     assert.ok(cam.name.trim().length > 0, `${label}: empty name`);
-    if (!isFixed(cam)) assert.match(String(cam.url).trim(), /^https?:\/\/\S+$/, `${label}: bad url ${cam.url}`);
+    if (!isFixed(cam)) assert.match(String(cam.url), /^https?:\/\/\S+$/, `${label}: bad url ${JSON.stringify(cam.url)}`);
     assert.strictEqual(typeof cam.latitude, 'number', `${label}: latitude not a number`);
     assert.strictEqual(typeof cam.longitude, 'number', `${label}: longitude not a number`);
     assert.ok(Number.isFinite(cam.latitude) && Number.isFinite(cam.longitude), `${label}: non-finite coordinates`);

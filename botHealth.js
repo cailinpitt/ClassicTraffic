@@ -62,4 +62,22 @@ function formatDuration(ms) {
   return `${Math.floor(hours / 24)}d${hours % 24 ? ` ${hours % 24}h` : ''}`;
 }
 
-module.exports = { assessBot, typicalGapMs, staleAfterMs, formatDuration, MIN_STALE_MS, FACTOR, MAX_GAPS, MIN_GAPS, UNKNOWN_STALE_MS };
+// A bot can look healthy (it posted an hour ago) yet have had whole days with nothing:
+// that's what a silent 12-day outage looks like once it is fixed. Count UTC days in the
+// last ZERO_DAY_WINDOW complete days (today is still in progress, so it is skipped) with
+// no post; ZERO_DAY_WARN or more earns a warning.
+const ZERO_DAY_WINDOW = 14;
+const ZERO_DAY_WARN = 2;
+
+/** UTC dates (YYYY-MM-DD) among the last `window` complete days that have no post. */
+function zeroPostDays(times, now = Date.now(), window = ZERO_DAY_WINDOW) {
+  const seen = new Set(times.map(toMs).filter(Number.isFinite).map(ms => new Date(ms).toISOString().slice(0, 10)));
+  const zero = [];
+  for (let i = window; i >= 1; i--) {
+    const day = new Date(now - i * 864e5).toISOString().slice(0, 10);
+    if (!seen.has(day)) zero.push(day);
+  }
+  return zero;
+}
+
+module.exports = { zeroPostDays, ZERO_DAY_WINDOW, ZERO_DAY_WARN, assessBot, typicalGapMs, staleAfterMs, formatDuration, MIN_STALE_MS, FACTOR, MAX_GAPS, MIN_GAPS, UNKNOWN_STALE_MS };
