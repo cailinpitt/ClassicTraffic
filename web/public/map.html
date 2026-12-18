@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clip map | Classic Traffic</title>
+  <link rel="icon" href="favicon.svg">
+  <meta name="description" content="Where traffic cameras posted clips in the last day, week and ever, on one map.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="nav.css">
+  <link rel="stylesheet" href="stats.css">
+  <link rel="stylesheet" href="map.css">
+</head>
+<body class="stats-page map-page">
+  <header>
+    <div class="gantry" aria-hidden="true"></div>
+    <div class="guide-sign">
+      <span class="exit-tab">CLIP MAP</span>
+      <h1><a href="./">Classic Traffic</a></h1>
+      <p>Where the clips are coming from <span class="arrow" aria-hidden="true">↓</span></p>
+    </div>
+    <a class="service-sign" href="./">← Back to<small>the map</small></a>
+  </header>
+
+  <main>
+    <p id="map-status" role="status">Plotting the cameras…</p>
+    <div id="map-body" hidden>
+      <div class="map-controls">
+        <div class="seg" role="group" aria-label="Time window">
+          <button type="button" data-window="24h" aria-pressed="true">24 hours</button>
+          <button type="button" data-window="7d" aria-pressed="false">7 days</button>
+          <button type="button" data-window="all" aria-pressed="false">All time</button>
+        </div>
+        <div class="seg" role="group" aria-label="Layer">
+          <button type="button" data-view="dots" aria-pressed="true">Cameras</button>
+          <button type="button" data-view="heat" aria-pressed="false">Heat</button>
+        </div>
+        <span id="map-count" class="map-count"></span>
+      </div>
+      <div id="map-wrap" class="map-wrap">
+        <canvas id="map-canvas" role="img" aria-label="Map of the United States with traffic camera clips"></canvas>
+        <div class="zoom">
+          <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" id="zoom-reset" aria-label="Reset view">⌂</button>
+        </div>
+        <div id="map-card" class="map-card" hidden></div>
+      </div>
+      <ul id="map-legend" class="legend" aria-label="Sky legend"></ul>
+      <p class="lede">Dots are cameras that posted a clip in the window, colored by the sky at the camera's latest clip and sized by clip count. Drag to pan, scroll or pinch to zoom, tap a dot for its clip.</p>
+    </div>
+  </main>
+
+  <footer>
+    <p class="fine-print"><a href="./">Classic Traffic</a> · <a href="stats.html">Live traffic report</a> ·
+      <a href="https://github.com/CailinPitt/ClassicTraffic">Source code</a></p>
+  </footer>
+  <script src="nav.js"></script>
+  <script src="map.js"></script>
+</body>
+</html>
