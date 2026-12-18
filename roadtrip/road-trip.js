@@ -17,6 +17,7 @@ const { holidayWindow } = require('./holidays.js');
 const { resolveMode, chooseHighway } = require('./modes.js');
 const { stitchClips, findCaptionFont, buildStitchedText } = require('./stitch.js');
 const Os = require('os');
+const { buildRoadTripRecord, saveRecord } = require('../records.js');
 
 // An image timelapse needs a few frames to move. States that can't deliver them
 // within MAX_IMAGE_SPAN_MS (15-minute snapshots) sit the trip out.
@@ -344,6 +345,11 @@ async function main() {
   }
 
   let threadRoot = null;
+  let introRef = null;
+  let introMapBlob = null;
+  let stitchedRef = null;
+  let stitchedBlob = null;
+  const threadUris = [];
   let threadParent = null;
   let successCount = 0;
 
@@ -356,6 +362,7 @@ async function main() {
     mapGenerated = true;
     if (!argv['dry-run']) {
       const uploadResp = await roadtripAgent.uploadBlob(mapBuffer, { encoding: 'image/png' });
+      introMapBlob = uploadResp.data.blob;
       mapEmbed = {
         $type: 'app.bsky.embed.images',
         images: [{
@@ -382,6 +389,7 @@ async function main() {
         ...(mapEmbed && { embed: mapEmbed }),
       });
       threadRoot = introPost;
+      introRef = introPost;
       threadParent = introPost;
       console.log(`Intro posted: "${introText}"`);
       if (stitchedVideo) {
@@ -403,6 +411,8 @@ async function main() {
             },
           });
           threadParent = videoPost;
+          stitchedRef = videoPost;
+          stitchedBlob = blob;
           console.log('Stitched video posted');
         } catch (err) {
           console.error(`Stitched video post failed (continuing with the thread): ${err.message}`);
@@ -431,6 +441,7 @@ async function main() {
         const postResult = await bot.postToBluesky(replyRef, titleOverride);
         if (!threadRoot) threadRoot = postResult;
         threadParent = postResult;
+        threadUris.push(postResult.uri);
         successCount++;
         results.push({ state: stateName, success: true, cameraId: bot.chosenCamera?.id });
         console.log(`[${stateName}] Posted successfully`);
@@ -441,6 +452,30 @@ async function main() {
     } finally {
       bot.cleanup();
       activeBots.delete(bot);
+    }
+  }
+
+  // One record for the whole trip, so it counts in stats; failing to write it never fails the run
+  if (!argv['dry-run'] && introRef) {
+    try {
+      const post = stitchedRef || introRef;
+      saveRecord(buildRoadTripRecord({
+        uri: post.uri,
+        cid: post.cid,
+        kind: stitchedRef ? 'stitched' : 'thread',
+        blob: stitchedRef ? stitchedBlob : introMapBlob,
+        highway,
+        mode,
+        holiday,
+        text: stitchedRef ? stitchedVideo.text : introText,
+        states: captured.map(c => c.stateName),
+        cameras: captured.map(c => ({ state: c.stateName, cameraId: String(c.bot.chosenCamera.id), name: c.bot.chosenCamera.name })),
+        threadUris,
+        startTime: new Date(Math.min(...captured.map(c => c.bot.startTime))),
+        endTime: new Date(Math.max(...captured.map(c => c.bot.endTime))),
+      }));
+    } catch (err) {
+      console.error(`Could not record the road trip: ${err.message}`);
     }
   }
 

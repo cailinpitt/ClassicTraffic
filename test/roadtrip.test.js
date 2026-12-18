@@ -142,3 +142,33 @@ test('intro text: coast and holiday variants, default unchanged', () => {
   assert.match(holiday, /^🦃 Thanksgiving travel on I-10\n\nI-10 from/);
   assert.ok([...new Intl.Segmenter('en').segment(holiday)].length <= 300);
 });
+
+test('road trip records use the roadtrip pseudo-state and do not skew per-camera stats', () => {
+  const { buildRoadTripRecord } = require('../records.js');
+  const { addRecords, finalize } = require('../buildStats.js');
+  const { highlights } = require('../highlights.js');
+  const { buildCameraIndex } = require('../scripts/export-web-data.js');
+  const base = {
+    uri: 'at://did:plc:rt/app.bsky.feed.post/abc', cid: 'c', highway: 'I-75', mode: 'stitched',
+    holiday: { key: 'thanksgiving', name: 'Thanksgiving' }, text: 'I-75', states: ['ohio', 'kentucky'],
+    cameras: [{ state: 'ohio', cameraId: '5', name: 'I-75 at 1' }], threadUris: ['at://x/y/z'],
+    now: new Date('2026-12-14T18:00:00Z'),
+  };
+  const video = buildRoadTripRecord({ ...base, kind: 'stitched', blob: { ref: { $link: 'bafvid' } } });
+  const intro = buildRoadTripRecord({ ...base, kind: 'thread', mode: 'thread', holiday: null, blob: { ref: { $link: 'bafimg' } } });
+  assert.equal(video.state, 'roadtrip');
+  assert.equal(video.cameraId, null);
+  assert.deepStrictEqual(video.tags, ['roadtrip', 'stitched', 'I-75', 'holiday', 'thanksgiving']);
+  assert.match(video.playlist, /\/bafvid\/playlist\.m3u8$/);
+  assert.equal(intro.playlist, null);
+  assert.match(intro.thumb, /bafimg@jpeg$/);
+  assert.equal(video.url, 'https://bsky.app/profile/did:plc:rt/post/abc');
+
+  const partial = addRecords([video, intro]);
+  assert.equal(partial.special.roadtrip, 2);
+  assert.deepStrictEqual(partial.cameras, {});
+  const stats = finalize(partial, Date.parse('2026-12-15T00:00:00Z'));
+  assert.equal(stats.totals.states, 0);
+  assert.doesNotThrow(() => highlights([video, intro]));
+  assert.deepStrictEqual(buildCameraIndex([video, intro]), {});
+});
