@@ -150,6 +150,7 @@ if (require.main === module) {
   if (states) console.log(`Indexed cameras in ${states} states`);
   try { require('./export-state-stats.js').exportStateStats(outDir, recordsDir); } catch (err) { console.error(`Could not build states/: ${err.message}`); }
   try { require('./export-wrapped.js').exportWrapped(outDir, recordsDir); } catch (err) { console.error(`Could not build wrapped: ${err.message}`); } // at most every few hours
+  try { require('./export-map.js').exportMap(outDir, recordsDir); } catch (err) { console.error(`Could not build map.json: ${err.message}`); }
 }
 
 module.exports = { exportWebData, exportStats, exportCameraIndex, buildCameraIndex, latestPosts };
