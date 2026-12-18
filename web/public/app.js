@@ -165,6 +165,28 @@ function fetchCameraIndex(state) {
   return cameraIndexes.get(state);
 }
 
+/** A camera id as a file name, as the exporter writes it */
+const fileId = id => String(id).replace(/[^A-Za-z0-9_-]/g, c => `~${c.charCodeAt(0).toString(16)}`);
+
+const cameraFiles = new Map();    // "state/id" -> promise of that camera's file
+
+/** One camera's newest clips; null if it isn't published. Falls back to the state index's own clips (the older layout). */
+function fetchCamera(state, id) {
+  const key = `${state}/${id}`;
+  if (!cameraFiles.has(key)) {
+    const request = fetch(`${DATA_URL}/cameras/${state}/${fileId(id)}.json`)
+      .then(async res => {
+        if (res.ok) return res.json();
+        if (res.status !== 404) throw new Error(`cameras/${key}: ${res.status}`);
+        const entry = (await fetchCameraIndex(state))?.cameras?.[id];
+        return entry?.clips ? entry : null;
+      })
+      .catch(err => { cameraFiles.delete(key); throw err; });
+    cameraFiles.set(key, request);
+  }
+  return cameraFiles.get(key);
+}
+
 const weatherText = ({ tempF, description }) => `${Math.round(tempF)}°F, ${description}`;
 
 /** A clip from the camera index, shaped like a post (the index keeps no text) */
@@ -183,11 +205,10 @@ async function loadCamera(state, id) {
   const clips = new Map();
   let camera = { name: '', lat: null, lng: null };
   try {
-    const camerasOfState = (await fetchCameraIndex(state))?.cameras;
-    const entry = camerasOfState?.[id];
+    const entry = await fetchCamera(state, id);
     if (entry) {
       camera = entry;
-      for (const clip of entry.clips) clips.set(clip.uri, fromClip(state, id, entry, clip));
+      for (const clip of entry.clips || []) clips.set(clip.uri, fromClip(state, id, entry, clip));
     }
     cameraStatus = '';
   } catch (err) {
@@ -568,8 +589,8 @@ async function openSharedClip() {
     // A link to a camera page can be found in that camera's index
     const [state, , id] = location.hash.slice(1).split('/');
     const entry = NAME_BY_KEY.has(state) && id
-      ? (await fetchCameraIndex(state).catch(() => null))?.cameras?.[decodeURIComponent(id)] : null;
-    const clip = entry?.clips.find(c => c.uri.split('/').pop() === rkey);
+      ? await fetchCamera(state, decodeURIComponent(id)).catch(() => null) : null;
+    const clip = entry?.clips?.find(c => c.uri.split('/').pop() === rkey);
     if (clip) post = fromClip(state, decodeURIComponent(id), entry, clip);
   }
   if (post) openCard(post);
@@ -590,6 +611,111 @@ function closeCard() {
   $('card').hidden = true;
   dotLayer.selectAll('circle').classed('active', false);
   if (new URLSearchParams(location.search).has('clip')) history.replaceState(null, '', location.pathname + location.hash);
+}
+
+// ── Search ──────────────────────────────────────────────────────────────────
+
+const searchNorm = text => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+let searchIndex = null;           // promise of [{state, id, name, hay}]
+let searchHits = [];
+let searchActive = -1;
+
+/** Loads the all-states camera list the first time the box is used */
+function loadSearchIndex() {
+  searchIndex ||= fetch(`${DATA_URL}/cameras/search-index.json`)
+    .then(res => res.ok ? res.json() : Promise.reject(new Error(`search-index: ${res.status}`)))
+    .then(({ s, c }) => c.map(([i, id, name]) => ({ state: s[i], id, name, hay: searchNorm(name) })))
+    .catch(err => { searchIndex = null; throw err; });
+  return searchIndex;
+}
+
+/** Cameras whose name contains every typed word, best first (names starting with the words, then word starts, then the rest) */
+function searchCameras(list, query, limit = 8) {
+  const terms = searchNorm(query).split(' ').filter(Boolean);
+  if (!terms.length) return [];
+  const scored = [];
+  for (const camera of list) {
+    const state = NAME_BY_KEY.get(camera.state)?.toLowerCase() || camera.state;
+    let score = 0;
+    for (const term of terms) {
+      let at = camera.hay.indexOf(term);
+      if (at < 0) {
+        // A word may also name the state
+        if (!state.includes(term)) { score = -1; break; }
+        score += 1;
+        continue;
+      }
+      const wordStart = at === 0 || camera.hay[at - 1] === ' ';
+      score += at === 0 ? 4 : wordStart ? 3 : 1;
+    }
+    if (score >= 0) scored.push([score, camera]);
+  }
+  return scored.sort((a, b) => b[0] - a[0] || a[1].name.length - b[1].name.length).slice(0, limit).map(([, camera]) => camera);
+}
+
+function renderSearch(message) {
+  const list = $('search-results');
+  list.replaceChildren(...(message ? [Object.assign(document.createElement('li'), { className: 'none', textContent: message })]
+    : searchHits.map((camera, i) => {
+      const item = document.createElement('li');
+      item.setAttribute('role', 'option');
+      item.id = `search-hit-${i}`;
+      item.setAttribute('aria-selected', String(i === searchActive));
+      const name = document.createElement('span');
+      name.textContent = camera.name;
+      const where = document.createElement('small');
+      where.textContent = CODE_BY_KEY.get(camera.state) || camera.state;
+      item.append(name, where);
+      item.addEventListener('mousedown', event => { event.preventDefault(); chooseCamera(camera); });
+      return item;
+    })));
+  list.hidden = !message && !searchHits.length;
+  $('search-input').setAttribute('aria-expanded', String(!list.hidden));
+  if (searchActive >= 0) $('search-input').setAttribute('aria-activedescendant', `search-hit-${searchActive}`);
+  else $('search-input').removeAttribute('aria-activedescendant');
+}
+
+function closeSearch() {
+  searchHits = [];
+  searchActive = -1;
+  renderSearch();
+}
+
+function chooseCamera(camera) {
+  closeSearch();
+  $('search-input').value = '';
+  $('search-input').blur();
+  location.hash = `#${camera.state}/camera/${encodeURIComponent(camera.id)}`;
+}
+
+function setupSearch() {
+  const input = $('search-input');
+  const update = async () => {
+    const query = input.value;
+    if (!searchNorm(query)) return closeSearch();
+    let list;
+    try { list = await loadSearchIndex(); } catch (err) { console.error(err); return renderSearch("Search isn't available right now"); }
+    if (input.value !== query) return; // typed on meanwhile
+    searchHits = searchCameras(list, query);
+    searchActive = searchHits.length ? 0 : -1;
+    renderSearch(searchHits.length ? '' : 'No cameras found');
+  };
+  input.addEventListener('focus', () => loadSearchIndex().catch(() => {}));
+  input.addEventListener('input', update);
+  input.addEventListener('blur', closeSearch);
+  input.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (!searchHits.length) return;
+      event.preventDefault();
+      searchActive = (searchActive + (event.key === 'ArrowDown' ? 1 : -1) + searchHits.length) % searchHits.length;
+      renderSearch();
+    } else if (event.key === 'Enter') {
+      if (searchHits[searchActive]) { event.preventDefault(); chooseCamera(searchHits[searchActive]); }
+    } else if (event.key === 'Escape') {
+      event.stopPropagation();
+      closeSearch();
+    }
+  });
 }
 
 // ── Page ────────────────────────────────────────────────────────────────────
@@ -844,6 +970,7 @@ async function init() {
   addEventListener('keydown', event => { if (event.key === 'Escape') closeCard(); });
   addEventListener('resize', () => { sizeDots(); drawShields(); });
   addEventListener('hashchange', route);
+  setupSearch();
 
   const us = await d3.json('states-10m.json');
   features = topojson.feature(us, us.objects.states).features.filter(f => NAME_BY_KEY.has(keyOf(f.properties.name)));

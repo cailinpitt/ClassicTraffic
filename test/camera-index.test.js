@@ -4,7 +4,7 @@ const Fs = require('fs');
 const Os = require('os');
 const Path = require('path');
 const { buildRecord, saveRecord } = require('../records.js');
-const { buildCameraIndex, exportCameraIndex } = require('../scripts/export-web-data.js');
+const { buildCameraIndex, exportCameraIndex, splitState, buildSearchIndex, fileId, MAX_CLIPS } = require('../scripts/export-web-data.js');
 
 const NOW = Date.parse('2026-12-14T18:00:00Z');
 
@@ -61,7 +61,12 @@ test('writes one file per state and only rebuilds when records change', t => {
   saveRecord(record('texas', 3, 2), records);
   assert.equal(exportCameraIndex(out, records, NOW), 2);
   const ohio = JSON.parse(Fs.readFileSync(Path.join(out, 'cameras', 'ohio.json'), 'utf8'));
-  assert.equal(ohio.cameras[7].clips.length, 2);
+  assert.equal(ohio.cameras[7].n, 2);
+  assert.equal('clips' in ohio.cameras[7], false);
+  const camera = JSON.parse(Fs.readFileSync(Path.join(out, 'cameras', 'ohio', '7.json'), 'utf8'));
+  assert.equal(camera.clips.length, 2);
+  assert.equal(camera.name, 'Cam 7');
+  assert.ok(Fs.existsSync(Path.join(out, 'cameras', 'texas', '3.json')));
 
   // Unchanged, then changed but too soon, then changed and old enough
   assert.equal(exportCameraIndex(out, records, NOW + 3600e3), 0);
@@ -70,6 +75,7 @@ test('writes one file per state and only rebuilds when records change', t => {
   Fs.utimesSync(Path.join(out, '.cameras-signature'), new Date(NOW - 7200e3), new Date(NOW - 7200e3));
   assert.equal(exportCameraIndex(out, records, NOW), 2);
   assert.ok(JSON.parse(Fs.readFileSync(Path.join(out, 'cameras', 'ohio.json'), 'utf8')).cameras[9]);
+  assert.ok(Fs.existsSync(Path.join(out, 'cameras', 'ohio', '9.json')));
 });
 
 test('--all-days writes a day file for every day on record', () => {
@@ -83,4 +89,45 @@ test('--all-days writes a day file for every day on record', () => {
   assert.deepStrictEqual(Fs.readdirSync(Path.join(out, 'days')), ['2026-12-14.json']);
   exportWebData(out, posts, NOW, { allDays: true });
   assert.deepStrictEqual(Fs.readdirSync(Path.join(out, 'days')).sort(), ['2026-11-24.json', '2026-12-14.json']);
+});
+
+test('splits a state into an index and capped camera files', () => {
+  const records = Array.from({ length: MAX_CLIPS + 5 }, (_, i) => record('ohio', 7, i + 1));
+  const split = splitState(buildCameraIndex(records).ohio, 'T');
+  assert.deepEqual(split.index.cameras[7], { name: 'Cam 7', lat: 40, lng: -83, n: MAX_CLIPS + 5, last: new Date(NOW - 36e5).toISOString() });
+  assert.equal(split.cameras[7].clips.length, MAX_CLIPS);
+  assert.equal(split.cameras[7].n, MAX_CLIPS + 5);
+  assert.ok(split.cameras[7].clips[0].postedAt > split.cameras[7].clips[1].postedAt);
+});
+
+test('file names are safe and distinct', () => {
+  assert.equal(fileId('123'), '123');
+  assert.equal(fileId('a/b c'), 'a~2fb~20c');
+  assert.notEqual(fileId('a/b'), fileId('a_b'));
+});
+
+test('search index lists each named camera once', () => {
+  const index = buildCameraIndex([record('texas', 3, 1), record('ohio', 7, 1), record('ohio', 7, 2), record('ohio', 8, 1, { name: '' })]);
+  const search = buildSearchIndex(index, 'T');
+  assert.deepEqual(search.s, ['ohio', 'texas']);
+  assert.deepEqual(search.c, [[0, '7', 'Cam 7'], [1, '3', 'Cam 3']]);
+});
+
+test('unchanged camera files are not rewritten', t => {
+  const dir = Fs.mkdtempSync(Path.join(Os.tmpdir(), 'cameras-'));
+  t.after(() => Fs.rmSync(dir, { recursive: true, force: true }));
+  const records = Path.join(dir, 'records');
+  const out = Path.join(dir, 'out');
+  saveRecord(record('ohio', 7, 1), records);
+  saveRecord(record('ohio', 8, 1), records);
+  exportCameraIndex(out, records, NOW);
+  const file7 = Path.join(out, 'cameras', 'ohio', '7.json');
+  const before = Fs.readFileSync(file7, 'utf8');
+  Fs.utimesSync(file7, new Date(NOW - 9e6), new Date(NOW - 9e6));
+  saveRecord(record('ohio', 8, 0), records);
+  Fs.utimesSync(Path.join(out, '.cameras-signature'), new Date(NOW - 7200e3), new Date(NOW - 7200e3));
+  exportCameraIndex(out, records, NOW + 1000);
+  assert.equal(Fs.readFileSync(file7, 'utf8'), before);
+  assert.equal(Fs.statSync(file7).mtimeMs, NOW - 9e6);
+  assert.equal(JSON.parse(Fs.readFileSync(Path.join(out, 'cameras', 'ohio', '8.json'), 'utf8')).n, 2);
 });

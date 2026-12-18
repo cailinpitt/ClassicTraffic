@@ -32,6 +32,11 @@
   </header>
 
   <main>
+    <div id="search" class="search" role="search">
+      <input id="search-input" type="search" placeholder="Find a camera: road or town" aria-label="Find a camera by road or town" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
+      <ul id="search-results" role="listbox" hidden></ul>
+    </div>
+
     <button id="board" type="button" aria-label="Road conditions from recent clips">
       <span id="board-text">WARMING UP THE CAMERAS…</span>
     </button>

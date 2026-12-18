@@ -17,10 +17,14 @@ flock -n 9 || exit 0
 publish() {
   /usr/bin/node "$DIR/scripts/export-web-data.js" "$OUT" || return 1
   [ -f "$OUT/latest.json" ] || return 0
-  # Camera index (rebuilt at most every half hour); rclone skips unchanged files
+  # Camera index and per-camera files (rebuilt at most every half hour; the exporter
+  # rewrites only files whose content changed, and rclone skips the rest). The first
+  # upload is thousands of small files and may take several runs, so it never holds
+  # back latest.json.
   if [ -d "$OUT/cameras" ]; then
-    timeout 120 rclone copy "$OUT/cameras" "$REMOTE/cameras" --s3-no-check-bucket \
-      --header-upload "Cache-Control: public, max-age=900" || return 1
+    timeout 240 rclone copy "$OUT/cameras" "$REMOTE/cameras" --s3-no-check-bucket \
+      --transfers 16 --checkers 32 \
+      --header-upload "Cache-Control: public, max-age=900" || true
   fi
   # Per-state stats pages (only files that changed are rewritten)
   if [ -d "$OUT/states" ]; then

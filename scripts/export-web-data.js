@@ -1,7 +1,9 @@
 // Writes the files the website reads, from the post records:
 //   latest.json            recent posts, with at least a few from every state
 //   days/YYYY-MM-DD.json   everything posted that day (today and yesterday)
-//   cameras/<state>.json   every clip ever posted, grouped by camera (the camera pages)
+//   cameras/<state>.json   a small index of the state's cameras: {id: {name, lat, lng, n, last}}
+//   cameras/<state>/<id>.json   one camera's newest clips (a camera page loads just this)
+//   cameras/search-index.json   every camera's state, id and name, for the search box
 //   stats.json             totals and charts for stats.html (see buildStats.js)
 //
 //   node scripts/export-web-data.js <output-dir> [records-dir] [--all-days]
@@ -15,6 +17,9 @@ const { addRecords, mergePartials, finalize, emptyPartial } = require('../buildS
 
 // The camera index covers every day on record, so it's rebuilt at most this often
 const CAMERA_INDEX_MIN_AGE_MS = 30 * 60 * 1000;
+
+// A camera's file keeps this many clips, newest first; the index's n is the true count
+const MAX_CLIPS = 120;
 
 const RECENT_HOURS = 6;
 const MIN_PER_STATE = 8;
@@ -66,10 +71,54 @@ function recordDays(recordsDir) {
   return Fs.readdirSync(recordsDir).filter(f => /^\d{4}-\d\d-\d\d\.jsonl$/.test(f)).map(f => f.slice(0, 10)).sort();
 }
 
+/** A camera id as a safe file name; app.js has the same function */
+const fileId = id => String(id).replace(/[^A-Za-z0-9_-]/g, c => `~${c.charCodeAt(0).toString(16)}`);
+
 /**
- * Writes cameras/<state>.json. Skipped while the records are unchanged since the
- * last run, and at most every half hour otherwise, because it reads every day.
- * Returns the number of state files written.
+ * Writes the JSON unless the file already holds the same data (generatedAt aside),
+ * so unchanged files keep their bytes and rclone leaves them alone.
+ */
+function writeIfChanged(file, data) {
+  const { generatedAt, ...rest } = data;
+  try {
+    const { generatedAt: old, ...existing } = JSON.parse(Fs.readFileSync(file, 'utf8'));
+    if (old && JSON.stringify(existing) === JSON.stringify(rest)) return false;
+  } catch { /* new or unreadable */ }
+  Fs.mkdirSync(Path.dirname(file), { recursive: true });
+  Fs.writeFileSync(file, JSON.stringify(data));
+  return true;
+}
+
+/**
+ * The files for one state: its small index, and a file per camera.
+ * Returns {index, cameras: {id: camera file}}.
+ */
+function splitState(cameras, generatedAt) {
+  const index = {};
+  const files = {};
+  for (const [id, camera] of Object.entries(cameras)) {
+    const { clips, ...place } = camera;
+    index[id] = { ...place, n: clips.length, last: clips[0]?.postedAt || null };
+    files[id] = { generatedAt, ...place, n: clips.length, clips: clips.slice(0, MAX_CLIPS) };
+  }
+  return { index: { generatedAt, cameras: index }, cameras: files };
+}
+
+/** Search index: {s: [state keys], c: [[stateIndex, cameraId, name]]}, one row per camera */
+function buildSearchIndex(states, generatedAt) {
+  const keys = Object.keys(states).sort();
+  const c = [];
+  keys.forEach((state, i) => {
+    for (const [id, camera] of Object.entries(states[state])) if (camera.name) c.push([i, id, camera.name]);
+  });
+  return { generatedAt, s: keys, c };
+}
+
+/**
+ * Writes cameras/<state>.json, cameras/<state>/<id>.json and cameras/search-index.json.
+ * Skipped while the records are unchanged since the last run, and at most every half
+ * hour otherwise, because it reads every day. Files whose content didn't change are
+ * left alone. Returns the number of state files written.
  */
 function exportCameraIndex(outDir, recordsDir = RECORDS_DIR, now = Date.now()) {
   const days = recordDays(recordsDir);
@@ -82,11 +131,15 @@ function exportCameraIndex(outDir, recordsDir = RECORDS_DIR, now = Date.now()) {
   }
 
   const states = buildCameraIndex(days.flatMap(day => readDay(day, recordsDir)));
-  Fs.mkdirSync(Path.join(outDir, 'cameras'), { recursive: true });
-  const generatedAt = new Date(now).toISOString();
+  const dir = Path.join(outDir, 'cameras');
+  Fs.mkdirSync(dir, { recursive: true });
+  const at = new Date(now).toISOString();
   for (const [state, cameras] of Object.entries(states)) {
-    Fs.writeFileSync(Path.join(outDir, 'cameras', `${state}.json`), JSON.stringify({ generatedAt, cameras }));
+    const split = splitState(cameras, at);
+    writeIfChanged(Path.join(dir, `${state}.json`), split.index);
+    for (const [id, file] of Object.entries(split.cameras)) writeIfChanged(Path.join(dir, state, `${fileId(id)}.json`), file);
   }
+  writeIfChanged(Path.join(dir, 'search-index.json'), buildSearchIndex(states, at));
   Fs.writeFileSync(marker, signature);
   return Object.keys(states).length;
 }
@@ -152,4 +205,4 @@ if (require.main === module) {
   try { require('./export-wrapped.js').exportWrapped(outDir, recordsDir); } catch (err) { console.error(`Could not build wrapped: ${err.message}`); } // at most every few hours
 }
 
-module.exports = { exportWebData, exportStats, exportCameraIndex, buildCameraIndex, latestPosts };
+module.exports = { writeIfChanged, exportWebData, exportStats, exportCameraIndex, buildCameraIndex, splitState, buildSearchIndex, fileId, latestPosts, MAX_CLIPS };

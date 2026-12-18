@@ -162,3 +162,13 @@ footer { padding-block: 56px 40px; text-align: center; }
 /* Shields that link to the state page */
 a.state-shield { color: #fff; text-decoration: none; }
 a.state-shield:hover { filter: brightness(1.2); }
+
+/* Camera search */
+.search { position: relative; margin: 16px 0 8px; }
+.search input { width: 100%; box-sizing: border-box; padding: 10px 14px; font: inherit; border: 2px solid currentColor; border-radius: 8px; background: #fff; color: #111; }
+.search ul { position: absolute; z-index: 20; left: 0; right: 0; margin: 4px 0 0; padding: 0; list-style: none; background: #fff; color: #111; border: 2px solid #111; border-radius: 8px; max-height: 60vh; overflow-y: auto; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
+.search li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 14px; cursor: pointer; }
+.search li small { opacity: .65; white-space: nowrap; }
+.search li[aria-selected="true"], .search li:hover { background: #ffd23f; }
+.search li.none { cursor: default; opacity: .7; }
+.search li.none:hover { background: none; }
