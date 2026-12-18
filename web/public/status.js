@@ -74,7 +74,7 @@ function draw(data) {
   const age = (now - Date.parse(data.generatedAt)) / 60000;
   $('updated').textContent = `Checked ${duration(age)}${age < 1 ? '' : ' ago'}.${age > 20 ? ' The status feed itself looks stale.' : ''}`;
   const sorted = [...data.states].sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.state.localeCompare(b.state));
-  $('board').replaceChildren(...sorted.map(s => card(s, now)));
+  $('lamps').replaceChildren(...sorted.map(s => card(s, now)));
   deadSection(data.deadCameras || []);
 }
 
@@ -85,7 +85,7 @@ async function load() {
       if (res.ok) return draw(await res.json());
     } catch { /* try the next */ }
   }
-  if (!$('board').children.length) $('headline').textContent = 'Status is unavailable right now.';
+  if (!$('lamps').children.length) $('headline').textContent = 'Status is unavailable right now.';
 }
 
 load();
