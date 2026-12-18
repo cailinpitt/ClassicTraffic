@@ -36,6 +36,47 @@ function buildRecord({ uri, cid, state, camera, name, text, blob, startTime, end
   };
 }
 
+/**
+ * One record per road trip run, under the pseudo-state 'roadtrip' (the stats code
+ * already expects that key and leaves it out of per-state and per-camera counts, so
+ * cameraId is null; the thread's state posts are recorded as ordinary clips under
+ * their own states). `blob` is the stitched video when there is one, otherwise the
+ * intro's map image and the record has no playlist.
+ */
+function buildRoadTripRecord({ uri, cid, kind, blob, highway, mode, holiday, text, states, cameras, threadUris, startTime, endTime, now = new Date() }) {
+  const [, , did, , rkey] = uri.split('/');
+  const id = blob?.ref?.$link || (blob?.ref ? String(blob.ref) : null);
+  const media = kind === 'stitched' && id ? `https://video.bsky.app/watch/${encodeURIComponent(did)}/${id}` : null;
+  const tags = ['roadtrip', mode, highway, ...(holiday ? ['holiday', holiday.key || holiday.name].filter(Boolean) : [])];
+  return {
+    uri,
+    cid,
+    url: `https://bsky.app/profile/${did}/post/${rkey}`,
+    state: 'roadtrip',
+    cameraId: null,
+    name: `${highway} road trip`,
+    text,
+    lat: null,
+    lng: null,
+    thumb: media ? `${media}/thumbnail.jpg` : id ? `https://cdn.bsky.app/img/feed_thumbnail/plain/${did}/${id}@jpeg` : null,
+    playlist: media ? `${media}/playlist.m3u8` : null,
+    postedAt: now.toISOString(),
+    startTime: startTime?.toISOString() ?? null,
+    endTime: endTime?.toISOString() ?? null,
+    sunEvent: null,
+    tags,
+    weatherStart: null,
+    weatherEnd: null,
+    kind,
+    highway,
+    mode,
+    holiday: holiday?.key || holiday?.name || null,
+    states: states || [],
+    cameras: cameras || [],
+    threadUris: threadUris || [],
+  };
+}
+
 // One short line per append, so bots posting at the same moment don't collide
 function saveRecord(record, dir = RECORDS_DIR) {
   Fs.mkdirSync(dir, { recursive: true });
@@ -55,4 +96,4 @@ function readDay(day, dir = RECORDS_DIR) {
   });
 }
 
-module.exports = { buildRecord, saveRecord, readDay, RECORDS_DIR };
+module.exports = { buildRecord, buildRoadTripRecord, saveRecord, readDay, RECORDS_DIR };
