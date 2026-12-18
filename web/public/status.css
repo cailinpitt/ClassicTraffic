@@ -26,3 +26,9 @@
 .key .lamp { width: 12px; height: 12px; margin-right: -10px; }
 @media (prefers-reduced-motion: no-preference) { .lamp.down { animation: blink 1.6s steps(2, jump-none) infinite; } }
 @keyframes blink { 50% { opacity: .45; } }
+
+.lamp-card .warn { margin: 0 0 8px; font-size: .8rem; color: var(--accent); }
+#dead h2 { margin: 28px 0 0; font-size: 1.1rem; }
+#dead ul { list-style: none; margin: 0; padding: 0; }
+#dead li { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+#dead small { display: block; color: var(--muted); }
