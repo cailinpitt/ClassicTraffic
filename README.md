@@ -238,9 +238,32 @@ node meta/weekly-digest.js --dry-run --posts-dir <dir> --date 2026-12-13
 
 Cron runs it Sunday at 10:00. The same `highlights.js` feeds the year-in-review at `web/public/wrapped.html`, whose `wrapped-2026.json` is built by `scripts/export-wrapped.js` (finished days cached in `wrapped-base-2026.json`, rebuilt at most every 6 hours, published by `run-push-web-data.sh`).
 
+### Sunset Relay
+
+`meta/sunset-relay.js` posts one video a day from the meta account: every state's sunset clip from the evening before, about 3 seconds each, in the order the sun went down (computed from each camera's coordinates, so Maine comes first and Hawaii last). It uses the clips already posted, downloading their HLS playlists, and stitches them with `roadtrip/stitch.js`, captioning each with the state and its local sunset time. The text gives the day, the first and last sunsets and a count of skies. It needs at least 20 states, and `cron/sunset-relay.json` keeps it to one post per evening. It runs at 2:10 Central, after Hawaii's sunset, away from the standalone posts at :20.
+
+```
+node meta/sunset-relay.js --dry-run [--posts-dir <dir>] [--now <iso>] [--keep relay.mp4]
+```
+
+### Storm Tracks
+
+`meta/storm-track.js` posts one video from the meta account once a storm has passed: the storm posts the state bots made about it (see Storm Posts), in the order they were recorded, each captioned with its state and local time, and the text listing each clip. Storm posts are grouped into one storm by kind (winter: blizzard, ice storm, snow squall, lake effect and winter storm; tropical; flash flood; dust storm; fog is left out) when each is within 30 hours and 800 miles of another. A storm is posted once it has had no storm post for 18 hours, if it has at least 3 clips from 2 or more states (at most 12, spread over the storm). Image timelapses only a couple of seconds long are looped to about 5 seconds. Posted storms are kept in `cron/storm-track.json`; one storm per run.
+
+### One Camera, One Year
+
+`meta/camera-year.js` posts a single camera through 12 months in a row from the meta account, once a week: the midday clip (10 AM-3 PM local, nearest the 15th) from each month, captioned with the month and its weather, with a link to the camera's page. Of the cameras with all 12 months, the one whose year looked most different (kinds of sky, snow, the temperature range) wins, and each camera is used once (`cron/camera-year.json`). Records start on 2026-01-28, so the first cameras qualify in January 2027; `--months 11` lets a dry run try it sooner.
+
+```
+node meta/storm-track.js --dry-run [--posts-dir <dir>] [--now <iso>] [--keep storm.mp4]
+node meta/camera-year.js --dry-run [--posts-dir <dir>] [--months <n>] [--keep year.mp4]
+```
+
+The sunset relay, storm tracks and camera year share `meta/clipVideo.js`, which downloads posted clips from their HLS playlists, stitches them with `roadtrip/stitch.js` and posts the video.
+
 ### Standalone Posts: Notable Weather and Year Ago
 
-Two optional meta-account posts, both **standalone** (no replies, no mentions, since reply bursts got the account labeled spam). Neither is scheduled; run them by hand until the account's label clears. Both share `meta/standalone.js` and one state file, `cron/meta-standalone.json`, so the limits hold across both: one post per run, at least 90 minutes between any two standalone posts, 3 a day in total, plus each feature's own daily cap. Each clip is posted about once, and `--dry-run` posts nothing and writes no state (no `keys.js` needed). Each post quotes the clip's own Bluesky post (falling back to a link card if the record has no `cid`); weather-notable also puts the site's `?clip=<rkey>&day=` link in its text.
+Two meta-account posts, both **standalone** (no replies, no mentions, since reply bursts got the account labeled spam). Both share `meta/standalone.js` and one state file, `cron/meta-standalone.json`, so the limits hold across both: one post per run, at least 90 minutes between any two standalone posts, 3 a day in total, plus each feature's own daily cap. Each clip is posted about once, and `--dry-run` posts nothing and writes no state (no `keys.js` needed). Each post quotes the clip's own Bluesky post (falling back to a link card if the record has no `cid`); weather-notable also puts the site's `?clip=<rkey>&day=` link in its text.
 
 `meta/weather-notable.js` (max 2 a day) posts a first or a record for a camera, judged against that camera's own records (`meta/weatherNotable.js`), for clips 30 minutes to 24 hours old. FAA and storm-tagged clips are skipped, a camera is used once per 14 days, and the highest score wins:
 - first snow of the season: a snow clip, no snow clip since Aug 1, and at least 5 clips earlier this season (so a newly added camera doesn't count);
@@ -254,12 +277,7 @@ node meta/weather-notable.js --dry-run [--posts-dir <dir>] [--state-file <file>]
 node meta/year-ago.js --dry-run [--posts-dir <dir>] [--any]
 ```
 
-Proposed cron lines (not installed; add only once the spam label is gone):
-
-```
-20 */4 * * * cd /path/to/ClassicTraffic && ./run-meta.sh weather-notable
-40 15 * * * cd /path/to/ClassicTraffic && ./run-meta.sh year-ago
-```
+Cron runs weather-notable every 4 hours at :20 and year-ago daily at 15:40.
 
 ### Adding Interstates
 
@@ -271,7 +289,7 @@ This fetches route geometry from OpenStreetMap, computes total mileage, determin
 
 ## Website
 
-[classictraffic.fyi](https://classictraffic.fyi) maps the recent posts from every bot. It's a static site in `web/public/`, published to GitHub Pages by `.github/workflows/pages.yml` on every push that changes it. It reads the post records from `data.classictraffic.fyi` (see Post Records) and falls back to Bluesky's public API. The date picker reads the per-day files, back to 2026-01-28; an address like `#ohio/2026-09-15` links to a state on a day. The date picker has shortcuts (yesterday, a week ago, a month ago) and previous/next day buttons. `#ohio/camera/<cameraId>` is a camera's page: every clip it has posted, plus a strip comparing its sky conditions when it has been seen in two or more. `?clip=<rkey>` (the card's Copy link button adds `&day=` too) opens a clip's card. `og.png` is the link preview image; `node scripts/build-og.js` redraws it. Every page has a skip link, labelled landmarks and keyboard controls (the maps pan with the arrow keys, `+`, `-` and `0`; TV mode uses Space, the arrows, `F` and `I`), and `test/contrast.test.js` checks the palette's colour contrast in light and dark.
+[classictraffic.fyi](https://classictraffic.fyi) maps the recent posts from every bot. It's a static site in `web/public/`, published to GitHub Pages by `.github/workflows/pages.yml` on every push that changes it. It reads the post records from `data.classictraffic.fyi` (see Post Records) and falls back to Bluesky's public API. The date picker reads the per-day files, back to 2026-01-28; an address like `#ohio/2026-09-15` links to a state on a day. The date picker has shortcuts (yesterday, a week ago, a month ago) and previous/next day buttons. `#ohio/camera/<cameraId>` is a camera's page: every clip it has posted, plus a strip comparing its sky conditions when it has been seen in two or more. `?clip=<rkey>` (the card's Copy link button adds `&day=` too) opens a clip's card. `og.png` is the link preview image; `node scripts/build-og.js` redraws it. `guess.html` is the daily guess: five clips from yesterday's posts (the same five for everyone, picked by a seed from the UTC date, each from a different state, in daylight, no FAA or road trip clips; `guess-logic.js`), guessed by clicking the map or picking a state. Up to 1,000 points a clip, falling off with distance, and at least 800 for the right state; the result is shared as an emoji line, and progress and streaks are kept in the browser. TV mode has optional sound (the Sound button or `M`): radio (music generated in the browser by `tv-radio.js`, plus weather sounds) or weather sounds alone, which follow each clip: highway hum and passing cars, rain, wind for snow, thunder for storms, quieter at night. To play your own CC0 tracks instead of the generated music, see `web/public/audio/README.md`. Every page has a skip link, labelled landmarks and keyboard controls (the maps pan with the arrow keys, `+`, `-` and `0`; TV mode uses Space, the arrows, `F` and `I`), and `test/contrast.test.js` checks the palette's colour contrast in light and dark.
 
 ```
 python3 -m http.server 8765 --directory web/public

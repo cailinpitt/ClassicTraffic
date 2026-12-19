@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily guess | Classic Traffic</title>
+  <link rel="icon" href="favicon.svg">
+  <meta name="description" content="Five traffic camera clips a day. Guess where each one is.">
+  <meta property="og:title" content="Classic Traffic daily guess">
+  <meta property="og:description" content="Five traffic camera clips a day. Guess where each one is.">
+  <meta property="og:image" content="https://classictraffic.fyi/og.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="nav.css">
+  <link rel="stylesheet" href="stats.css">
+  <link rel="stylesheet" href="guess.css">
+</head>
+<body class="stats-page guess-page">
+  <header>
+    <div class="gantry" aria-hidden="true"></div>
+    <div class="guide-sign">
+      <span class="exit-tab" aria-hidden="true">DAILY GUESS</span>
+      <h1><a href="./">Classic Traffic</a><span class="vh">: Daily guess</span></h1>
+      <p>Where is this camera? <span class="arrow" aria-hidden="true">↓</span></p>
+    </div>
+    <a class="service-sign" href="./">← Back to<small>the map</small></a>
+  </header>
+
+  <main id="main">
+    <p id="guess-status" role="status">Loading today's clips…</p>
+
+    <section id="round" hidden aria-labelledby="round-title">
+      <div class="round-head">
+        <h2 id="round-title"></h2>
+        <span id="score" class="score"></span>
+      </div>
+      <div class="board">
+      <div class="clip-side">
+      <div class="clip">
+        <video id="video" muted playsinline loop autoplay aria-describedby="video-desc"></video>
+        <p id="video-desc" class="vh">A silent traffic camera clip. Guess which state it is in.</p>
+      </div>
+      <div class="pick">
+        <label for="state-pick">Pick a state</label>
+        <select id="state-pick"><option value="">Choose…</option></select>
+        <button type="button" id="pick-go">Guess</button>
+        <span class="or">or click the map</span>
+      </div>
+      <div id="result" class="result" role="status" aria-live="polite" hidden>
+        <p id="result-text"></p>
+        <button type="button" id="next">Next clip →</button>
+      </div>
+      </div>
+      <div class="map-card-wrap">
+        <svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of the United States. Click where you think the camera is."></svg>
+      </div>
+      </div>
+    </section>
+
+    <section id="done" hidden aria-labelledby="done-title">
+      <h2 id="done-title"></h2>
+      <p id="done-grid" class="grid-line"></p>
+      <ol id="done-list" class="done-list"></ol>
+      <div class="share">
+        <button type="button" id="copy">Copy result</button>
+        <a id="bsky" class="button" target="_blank" rel="noopener">Share on Bluesky</a>
+      </div>
+      <p id="streak" class="streak"></p>
+      <p class="muted">A new set of five arrives at midnight UTC. The clips are from yesterday's posts.</p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js" integrity="sha384-z+tuLqMWl1/cPv7O+39RO0EURSNvorimpcCaMgeNwU+qFBx+AlUIl7jaAwg0cYil" crossorigin="anonymous"></script>
+  <script src="nav.js"></script>
+  <script src="states.js"></script>
+  <script src="sun.js"></script>
+  <script src="guess-logic.js"></script>
+  <script src="guess.js"></script>
+</body>
+</html>

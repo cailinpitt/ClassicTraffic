@@ -28,6 +28,7 @@
       </div>
     </div>
     <span class="mark">classictraffic.fyi</span>
+    <span id="now-playing" class="now-playing" hidden></span>
   </div>
 
   <div id="empty" class="empty" role="status" hidden>
@@ -42,14 +43,18 @@
     <button type="button" id="pause" aria-label="Pause">&#10074;&#10074;</button>
     <button type="button" id="next" aria-label="Next clip (right arrow)">&#9654;&#9654;</button>
     <button type="button" id="info" aria-label="Show or hide the sign (I)">Sign</button>
+    <button type="button" id="sound" aria-label="Sound: off (M)">Sound: off</button>
     <button type="button" id="full" aria-label="Fullscreen (F)">Full</button>
     <a href="./" class="exit">Exit</a>
   </nav>
   </main>
-  <p id="tv-help" class="vh">Keyboard: space pauses, left and right arrows go to the previous or next clip, F toggles fullscreen, I shows or hides the sign. Press Tab to reach the buttons.</p>
+  <p id="tv-help" class="vh">Keyboard: space pauses, left and right arrows go to the previous or next clip, F toggles fullscreen, I shows or hides the sign, M switches the sound between off, radio and weather sounds only. Press Tab to reach the buttons.</p>
 
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js" integrity="sha384-z+tuLqMWl1/cPv7O+39RO0EURSNvorimpcCaMgeNwU+qFBx+AlUIl7jaAwg0cYil" crossorigin="anonymous"></script>
+  <script src="states.js"></script>
+  <script src="sun.js"></script>
   <script src="tv-queue.js"></script>
+  <script src="tv-radio.js"></script>
   <script src="tv.js"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@
   var links = [
     ['./', 'Home'],
     ['map.html', 'Map'],
+    ['guess.html', 'Daily guess'],
     ['stats.html', 'Stats'],
     ['state.html', 'By state'],
     ['status.html', 'Status'],

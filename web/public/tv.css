@@ -29,3 +29,4 @@ body.tv :focus-visible { outline-color: var(--amber); }
 .controls .exit { color: #fff; font-weight: 700; padding: 0 10px; }
 .controls button { color: var(--fg); }
 .controls .exit:focus-visible { outline-offset: 2px; }
+.now-playing { font-weight: 700; font-size: clamp(.7rem, 1.1vw, .9rem); background: #0009; padding: 2px 10px; border-radius: 6px; }

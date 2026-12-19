@@ -150,6 +150,7 @@
       setTimeout(() => { if (slots[current] !== old) release(old); }, reduced ? 0 : FADE_MS + 100);
     }
     setOverlay(rec);
+    window.TvRadio?.scene(rec);
     slots.forEach(s => {
       if (s === slot) {
         s.video.removeAttribute('aria-hidden');
@@ -213,6 +214,7 @@
       slot?.video.play().catch(() => {});
       schedule();
     }
+    window.TvRadio?.pause(paused);
     $('pause').innerHTML = paused ? '&#9654;' : '&#10074;&#10074;';
     $('pause').setAttribute('aria-label', paused ? 'Play' : 'Pause');
   }
@@ -278,6 +280,28 @@
 
   const skip = () => { clearTimeout(advanceTimer); advance(true); };
 
+  // ── Sound ─────────────────────────────────────────────────────────────────
+
+  const SOUND_LABELS = { off: 'Sound: off', radio: 'Sound: radio', weather: 'Sound: weather' };
+  let soundWanted = window.TvRadio?.saved() || 'off';
+  const toggleSound = () => { soundWanted = null; window.TvRadio?.cycle(); };
+  window.TvRadio?.onChange((mode, label) => {
+    $('sound').textContent = SOUND_LABELS[mode];
+    $('sound').setAttribute('aria-label', `${SOUND_LABELS[mode]} (M)`);
+    $('now-playing').textContent = label ? `♪ ${label}` : '';
+    $('now-playing').hidden = !label;
+  });
+  // Browsers only allow sound after a click or key press, so a saved choice waits for one
+  const resumeSound = e => {
+    const choosing = e.target.closest?.('#sound') || e.key?.toLowerCase() === 'm';
+    if (!choosing && soundWanted && soundWanted !== 'off') window.TvRadio?.setMode(soundWanted);
+    soundWanted = null;
+    document.removeEventListener('pointerdown', resumeSound, true);
+    document.removeEventListener('keydown', resumeSound, true);
+  };
+  document.addEventListener('pointerdown', resumeSound, true);
+  document.addEventListener('keydown', resumeSound, true);
+
   document.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const key = e.key.toLowerCase();
@@ -289,6 +313,7 @@
     else if (key === 'arrowleft') back();
     else if (key === 'f') toggleFullscreen();
     else if (key === 's' || key === 'i') toggleSign();
+    else if (key === 'm') { toggleSound(); showUi(); }
     else return;
     e.preventDefault();
   });
@@ -298,6 +323,7 @@
   $('pause').onclick = () => { setPaused(!paused); showUi(); };
   $('info').onclick = () => { toggleSign(); showUi(); };
   $('full').onclick = () => { toggleFullscreen(); showUi(); };
+  $('sound').onclick = () => { toggleSound(); showUi(); };
   $('controls').addEventListener('click', e => e.stopPropagation());
   document.body.addEventListener('click', toggleUi);
   document.body.addEventListener('mousemove', () => { if (!$('controls').hidden) showUi(); });

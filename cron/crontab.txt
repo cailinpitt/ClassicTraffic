@@ -98,6 +98,19 @@
 # Six runs a day, one reply each, at least 90 minutes apart (Bluesky labeled the account spam after a burst)
 50 7,10,13,16,19,22 * * * /home/cailin/Development/ClassicTraffic/run-meta.sh camera-history
 
+# Standalone meta posts: max 3/day total, 90+ min apart, shared state in cron/meta-standalone.json
+20 */4 * * * /home/cailin/Development/ClassicTraffic/run-meta.sh weather-notable
+40 15 * * * /home/cailin/Development/ClassicTraffic/run-meta.sh year-ago
+
+# Sunset relay: last evening's sunsets in one video, after Hawaii's sunset (~10 min to build)
+10 2 * * * META_TIMEOUT=1800 /home/cailin/Development/ClassicTraffic/run-meta.sh sunset-relay
+
+# Storm track: one video of a storm that has passed (no-op most days), away from the :20 standalone posts
+10 10 * * * /home/cailin/Development/ClassicTraffic/run-meta.sh storm-track
+
+# One camera, one year (Wednesdays): reads every record, ~1 min
+0 14 * * 3 META_TIMEOUT=1200 /home/cailin/Development/ClassicTraffic/run-meta.sh camera-year
+
 # Weekly digest (Sunday 10:00): last week's extremes from the meta account; skips if already posted or < 1000 clips.
 0 10 * * 0 /home/cailin/Development/ClassicTraffic/run-meta.sh weekly-digest
 
