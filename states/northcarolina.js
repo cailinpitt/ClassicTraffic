@@ -32,7 +32,7 @@ class NorthCarolinaBot extends TrafficBot {
   // NC's stream servers now reject the minted token (401) unless the request
   // carries the 511 site's Referer/Origin, as the browser player sends.
   getCaptureFlags() {
-    return '-rw_timeout 15000000 -headers "Referer: https://nc.prod.traveliq.co/\\r\\nOrigin: https://nc.prod.traveliq.co\\r\\n"';
+    return ['-rw_timeout', '15000000', '-headers', 'Referer: https://nc.prod.traveliq.co/\\r\\nOrigin: https://nc.prod.traveliq.co\\r\\n'];
   }
 
   // Mint a secure token for a video stream and append it to the stream URL.

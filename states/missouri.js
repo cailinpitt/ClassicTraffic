@@ -20,7 +20,7 @@ class MissouriBot extends TrafficBot {
   // request carries the Traveler map's Referer/Origin, as the browser sends.
   // The other hosts ignore the headers.
   getCaptureFlags() {
-    return '-rw_timeout 15000000 -headers "Referer: https://traveler.modot.org/map/\\r\\nOrigin: https://traveler.modot.org\\r\\n"';
+    return ['-rw_timeout', '15000000', '-headers', 'Referer: https://traveler.modot.org/map/\\r\\nOrigin: https://traveler.modot.org\\r\\n'];
   }
 
   // tisvc CameraStream URLs answer with a 303 to a tokenized Wowza playlist.

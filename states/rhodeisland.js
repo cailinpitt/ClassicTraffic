@@ -1,7 +1,6 @@
 const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
 const _ = require('lodash');
-const { exec } = require('child_process');
 const { addLocations, savedLocations } = require('../cameraLocations.js');
 
 
@@ -26,7 +25,7 @@ class RhodeIslandBot extends TrafficBot {
 
   // The Wowza CDN rejects the stream (HTTP 403) unless the RIDOT camera page
   // is sent as the Referer.
-  getCaptureFlags() { return '-rw_timeout 15000000 -headers "Referer: https://www.dot.ri.gov/\\r\\n"'; }
+  getCaptureFlags() { return ['-rw_timeout', '15000000', '-headers', 'Referer: https://www.dot.ri.gov/\\r\\n']; }
 
   // Wowza playlists need a short-lived hdnts token, which RIDOT's page fetches
   // per view from /includes/getStreamUrl.php. Sign the chosen camera right

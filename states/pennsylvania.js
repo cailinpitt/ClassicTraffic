@@ -26,7 +26,7 @@ class PennsylvaniaBot extends TrafficBot {
 
   async getSession() { return this.get511DotSession('https://www.511pa.com/cctv'); }
 
-  getCaptureFlags() { return '-rw_timeout 15000000 -headers "Referer: https://www.511pa.com/\\r\\nOrigin: https://www.511pa.com\\r\\n"'; }
+  getCaptureFlags() { return ['-rw_timeout', '15000000', '-headers', 'Referer: https://www.511pa.com/\\r\\nOrigin: https://www.511pa.com\\r\\n']; }
   async getVideoUrl() { return this.getAuthenticatedVideoUrl(this.chosenCamera.imageId, this.chosenCamera.url); }
 
   async getAuthenticatedVideoUrl(imageId, originalVideoUrl) {

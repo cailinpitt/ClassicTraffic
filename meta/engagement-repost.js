@@ -8,12 +8,16 @@ const LOOKBACK_DAYS = 3;
 const POST_AGE_MIN_HOURS = 6;
 const MIN_LIKES = 2;
 const MAX_REPOSTS_PER_RUN = 3;
+const REPOST_SCAN_MARGIN_DAYS = 7;
 
 function score(post) {
   return (post.likeCount || 0) + 2 * (post.repostCount || 0) + 3 * (post.replyCount || 0);
 }
 
-async function getExistingRepostSubjects(agent, did) {
+// Records come newest-first. A repost is always made after the post it
+// reposts, so nothing older than the lookback window (plus slack for rkey
+// vs createdAt drift) can cover a candidate.
+async function getExistingRepostSubjects(agent, did, sinceMs) {
   const set = new Set();
   let cursor;
   do {
@@ -23,10 +27,12 @@ async function getExistingRepostSubjects(agent, did) {
       limit: 100,
       cursor,
     });
+    let reachedOld = false;
     for (const r of res.data.records) {
       if (r.value?.subject?.uri) set.add(r.value.subject.uri);
+      if (new Date(r.value?.createdAt).getTime() < sinceMs) reachedOld = true;
     }
-    cursor = res.data.cursor;
+    cursor = reachedOld ? undefined : res.data.cursor;
   } while (cursor);
   return set;
 }
@@ -64,10 +70,11 @@ async function run() {
   await agent.login({ identifier: meta.identifier, password: meta.password });
   const metaDid = agent.session.did;
 
-  const alreadyReposted = await getExistingRepostSubjects(agent, metaDid);
-  console.log(`Previously reposted: ${alreadyReposted.size}`);
-
   const cutoffMs = Date.now() - LOOKBACK_DAYS * 24 * 60 * 60 * 1000;
+  const repostScanMs = cutoffMs - REPOST_SCAN_MARGIN_DAYS * 24 * 60 * 60 * 1000;
+  const alreadyReposted = await getExistingRepostSubjects(agent, metaDid, repostScanMs);
+  console.log(`Previously reposted (recent): ${alreadyReposted.size}`);
+
   const minAgeCutoffMs = Date.now() - POST_AGE_MIN_HOURS * 60 * 60 * 1000;
 
   const candidates = [];
@@ -106,9 +113,8 @@ async function run() {
 
   console.log(`\nTop ${picks.length} of ${candidates.length} candidate(s):`);
   for (const p of picks) {
-    const rkey = p.uri.split('/').pop();
-    const url = `https://bsky.app/profile/${p.handle}/post/${rkey}`;
-    console.log(`  [${p.name}] score=${p.score} (${p.likes}L/${p.reposts}R/${p.replies}C) ${url}`);
+    p.url = `https://bsky.app/profile/${p.handle}/post/${p.uri.split('/').pop()}`;
+    console.log(`  [${p.name}] score=${p.score} (${p.likes}L/${p.reposts}R/${p.replies}C) ${p.url}`);
   }
 
   if (dryRun) {
@@ -118,7 +124,7 @@ async function run() {
 
   for (const p of picks) {
     await agent.repost(p.uri, p.cid);
-    console.log(`Reposted ${p.name}`);
+    console.log(`Reposted ${p.name} ${p.url}`);
   }
 }
 

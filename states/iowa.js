@@ -2,7 +2,6 @@ const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
 const Fs = require('fs-extra');
 const _ = require('lodash');
-const { exec } = require('child_process');
 const { addLocations, get511Locations } = require('../cameraLocations.js');
 
 const numImagesPerVideoOptions = [15, 30, 45, 60, 75, 90];
@@ -126,26 +125,19 @@ class IowaBot extends TrafficBot {
     const tempPath = `${this.assetDirectory}raw.ts`;
     const MIN_FILE_SIZE = 500 * 1024;
 
-    const captureCmd = `ffmpeg -y -rw_timeout 15000000 -t ${duration} -i "${this.chosenCamera.url}" -map 0:v:0 -c copy "${tempPath}"`;
+    const capture = await TrafficBot.runGuarded(duration + 60, 'ffmpeg', [
+      '-hide_banner', '-nostats', '-y', '-rw_timeout', '15000000', '-t', duration,
+      '-i', this.chosenCamera.url, '-map', '0:v:0', '-c', 'copy', tempPath,
+    ]);
+    const usable = Fs.existsSync(tempPath) && Fs.statSync(tempPath).size > MIN_FILE_SIZE;
+    if (!usable && capture.error) throw capture.error;
 
-    await new Promise((resolve, reject) => {
-      exec(captureCmd, { timeout: (duration + 60) * 1000 }, (error) => {
-        if (Fs.existsSync(tempPath) && Fs.statSync(tempPath).size > MIN_FILE_SIZE) {
-          return resolve();
-        }
-        if (error) return reject(error);
-        resolve();
-      });
-    });
-
-    const encodeCmd = `ffmpeg -y -i "${tempPath}" -c:v libx264 -preset ultrafast -crf 28 -maxrate 10M -bufsize 20M -pix_fmt yuv420p -vf "setpts=${this.getSetpts(duration)}*PTS" -an "${this.pathToVideo}"`;
-
-    await new Promise((resolve, reject) => {
-      exec(encodeCmd, { timeout: (duration * 2 + 300) * 1000 }, (error) => {
-        if (error) return reject(error);
-        resolve();
-      });
-    });
+    const encode = await TrafficBot.runGuarded(duration * 2 + 300, 'ffmpeg', [
+      '-hide_banner', '-nostats', '-y', '-i', tempPath,
+      '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-maxrate', '10M', '-bufsize', '20M', '-pix_fmt', 'yuv420p',
+      '-vf', `setpts=${this.getSetpts(duration)}*PTS`, '-an', this.pathToVideo,
+    ]);
+    if (encode.error) throw encode.error;
 
     Fs.removeSync(tempPath);
 

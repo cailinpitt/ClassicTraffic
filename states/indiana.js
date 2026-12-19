@@ -29,7 +29,6 @@ class IndianaBot extends TrafficBot {
 
   async createVideo() {
     console.log('Generating video...');
-    const { exec } = require('child_process');
 
     const files = Fs.readdirSync(this.assetDirectory)
       .filter(f => f.startsWith('camera-') && f.endsWith('.png'))
@@ -45,14 +44,12 @@ class IndianaBot extends TrafficBot {
       Fs.renameSync(oldPath, newPath);
     });
 
-    const cmd = `ffmpeg -y -framerate ${this.framerate} -i ${this.assetDirectory}seq-%d.png ${this.getOutputRateFlags()} -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -preset medium -crf 23 -pix_fmt yuv420p ${this.pathToVideo}`;
-
-    await new Promise((resolve, reject) => {
-      exec(cmd, (error, stdout, stderr) => {
-        if (error) return reject(error);
-        resolve();
-      });
-    });
+    const { error } = await TrafficBot.runGuarded(900, 'ffmpeg', [
+      '-hide_banner', '-nostats', '-y', '-framerate', this.framerate, '-i', `${this.assetDirectory}seq-%d.png`,
+      ...this.getOutputRateFlags(), '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2',
+      '-c:v', 'libx264', '-preset', 'medium', '-crf', '23', '-pix_fmt', 'yuv420p', this.pathToVideo,
+    ]);
+    if (error) throw error;
 
     const stats = Fs.statSync(this.pathToVideo);
     const fileSizeInMB = stats.size / (1024 * 1024);

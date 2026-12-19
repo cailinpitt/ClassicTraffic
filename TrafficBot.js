@@ -3,7 +3,7 @@ const keys = require('./keys.js');
 const Path = require('path');
 const Fs = require('fs-extra');
 const _ = require('lodash');
-const { exec } = require('child_process');
+const { execFile } = require('child_process');
 const { AtpAgent } = require('@atproto/api');
 const argv = require('minimist')(process.argv.slice(2));
 const crypto = require('crypto');
@@ -17,10 +17,23 @@ const deadCameras = require('./deadCameras.js');
 const { faaCameras, faaFrames, faaShare, HEADERS: FAA_HEADERS, MIN_FRAMES: FAA_MIN_FRAMES } = require('./faaCameras.js');
 
 // ffmpeg's -t caps stream time, not wall-clock, so a stalled source blocks
-// forever; and exec's own timeout dies with this process, orphaning the child.
+// forever; and execFile's own timeout dies with this process, orphaning the child.
 // `timeout` is an independent process, so it fires in either case.
 const CREATE_VIDEO_TIMEOUT_S = 900;
-const guard = (secs, cmd) => `timeout -k 10 ${Math.ceil(secs)} ${cmd}`;
+
+const shellQuote = a => (/^[\w@%+=:,./-]+$/.test(a) ? a : `'${a.replace(/'/g, `'\\''`)}'`);
+
+// Runs without a shell: stream URLs come from upstream APIs and scraped pages.
+// Resolves with { error, stdout, stderr }; error.cmd is a copy-pasteable command.
+function runGuarded(secs, program, args) {
+  const argv = ['-k', '10', String(Math.ceil(secs)), program, ...args.map(String)];
+  return new Promise(resolve => {
+    execFile('timeout', argv, { timeout: secs * 1000, maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => {
+      if (error) error.cmd = ['timeout', ...argv].map(shellQuote).join(' ');
+      resolve({ error, stdout, stderr });
+    });
+  });
+}
 
 // Image timelapses are downscaled to this width: full-resolution sources blew
 // past both the encode timeout and Bluesky's 300MB upload limit.
@@ -30,7 +43,7 @@ const MAX_TIMELAPSE_WIDTH = 1280;
 // where the FAA has more cameras (see faaShare). --faa forces one, and
 // --id faa-<site>-<camera> picks one.
 
-// exec's own error.message is the command plus all of ffmpeg's output, which
+// execFile's own error.message is the command plus all of ffmpeg's output, which
 // pushes the actual reason past what run telemetry keeps. Lead with the reason.
 const ffmpegError = (label, error, stderr) => new Error([
   `ffmpeg ${label} failed (exit ${error.code ?? error.signal})`,
@@ -225,12 +238,12 @@ class TrafficBot {
   }
 
   /**
-   * Return ffmpeg flags placed between `ffmpeg -y` and `-t` in the capture command.
+   * Return ffmpeg args placed between `ffmpeg -y` and `-t` in the capture command.
    * Override to change protocol flags or add authentication headers.
-   * @returns {string}
+   * @returns {string[]}
    */
   getCaptureFlags() {
-    return '-rw_timeout 15000000';
+    return ['-rw_timeout', '15000000'];
   }
 
   /**
@@ -243,16 +256,16 @@ class TrafficBot {
   }
 
   /**
-   * Return extra ffmpeg flags appended to the encode command.
+   * Return extra ffmpeg args appended to the encode command.
    * Override to add codec-specific flags (e.g. -err_detect ignore_err).
-   * @returns {string}
+   * @returns {string[]}
    */
   getEncodeFlags() {
-    return '';
+    return [];
   }
 
   /**
-   * Return the timeout (ms) for the ffmpeg encode exec call.
+   * Return the timeout (ms) for the ffmpeg encode call.
    * Override on slow hardware where encoding takes longer.
    * @param {number} duration - Capture duration in seconds
    * @returns {number}
@@ -386,27 +399,23 @@ class TrafficBot {
 
     const tempPath = `${this.assetDirectory}raw.ts`;
     const streamUrl = await this.getVideoUrl();
-    const captureCmd = guard(duration + 60, `ffmpeg -hide_banner -nostats -y ${this.getCaptureFlags()} -t ${duration} -i "${streamUrl}" -map 0:v:0 -c copy "${tempPath}"`);
+    const capture = await runGuarded(duration + 60, 'ffmpeg', [
+      '-hide_banner', '-nostats', '-y', ...this.getCaptureFlags(), '-t', duration,
+      '-i', streamUrl, '-map', '0:v:0', '-c', 'copy', tempPath,
+    ]);
+    // ffmpeg often exits non-zero on partial HLS captures even when output is usable,
+    // so we accept any capture above 500KB. Below that, surface the real error.
+    if (!(Fs.existsSync(tempPath) && Fs.statSync(tempPath).size > 500 * 1024)) {
+      if (capture.error) throw ffmpegError('capture', capture.error, capture.stderr);
+      throw new Error(`ffmpeg capture produced no usable output (tempPath missing or <500KB)`);
+    }
 
-    await new Promise((resolve, reject) => {
-      exec(captureCmd, { timeout: (duration + 60) * 1000 }, (error, _stdout, stderr) => {
-        // ffmpeg often exits non-zero on partial HLS captures even when output is usable,
-        // so we accept any capture above 500KB. Below that, surface the real error.
-        if (Fs.existsSync(tempPath) && Fs.statSync(tempPath).size > 500 * 1024) return resolve();
-        if (error) return reject(ffmpegError('capture', error, stderr));
-        reject(new Error(`ffmpeg capture produced no usable output (tempPath missing or <500KB)`));
-      });
-    });
-
-    const encodeFlags = this.getEncodeFlags();
-    const encodeCmd = guard(this.getEncodeTimeout(duration) / 1000, `ffmpeg -hide_banner -nostats -y -i "${tempPath}" -c:v libx264 -preset ultrafast -crf 28 -maxrate 10M -bufsize 20M -pix_fmt yuv420p${encodeFlags ? ' ' + encodeFlags : ''} -vf "setpts=${this.getSetpts(duration)}*PTS" -an "${this.pathToVideo}"`);
-
-    await new Promise((resolve, reject) => {
-      exec(encodeCmd, { timeout: this.getEncodeTimeout(duration) }, (error, _stdout, stderr) => {
-        if (error) return reject(ffmpegError('encode', error, stderr));
-        resolve();
-      });
-    });
+    const encode = await runGuarded(this.getEncodeTimeout(duration) / 1000, 'ffmpeg', [
+      '-hide_banner', '-nostats', '-y', '-i', tempPath,
+      '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-maxrate', '10M', '-bufsize', '20M', '-pix_fmt', 'yuv420p',
+      ...this.getEncodeFlags(), '-vf', `setpts=${this.getSetpts(duration)}*PTS`, '-an', this.pathToVideo,
+    ]);
+    if (encode.error) throw ffmpegError('encode', encode.error, encode.stderr);
 
     Fs.removeSync(tempPath);
 
@@ -690,7 +699,7 @@ class TrafficBot {
 
   /** Very low frame rates play badly, so repeat frames up to 10fps. */
   getOutputRateFlags() {
-    return this.sunEvent && this.framerate < 10 ? '-r 10' : '';
+    return this.sunEvent && this.framerate < 10 ? ['-r', '10'] : [];
   }
 
   /**
@@ -715,14 +724,12 @@ class TrafficBot {
       Fs.renameSync(oldPath, newPath);
     });
 
-    const cmd = guard(CREATE_VIDEO_TIMEOUT_S, `ffmpeg -hide_banner -nostats -y -framerate ${this.framerate} -i ${this.assetDirectory}seq-%d.jpg ${this.getOutputRateFlags()} -vf "scale='trunc(min(${MAX_TIMELAPSE_WIDTH},iw)/2)*2':-2" -c:v libx264 -preset fast -crf 23 -pix_fmt yuv420p ${this.pathToVideo}`);
-
-    await new Promise((resolve, reject) => {
-      exec(cmd, { timeout: CREATE_VIDEO_TIMEOUT_S * 1000 }, (error, _stdout, stderr) => {
-        if (error) return reject(ffmpegError('createVideo', error, stderr));
-        resolve();
-      });
-    });
+    const { error, stderr } = await runGuarded(CREATE_VIDEO_TIMEOUT_S, 'ffmpeg', [
+      '-hide_banner', '-nostats', '-y', '-framerate', this.framerate, '-i', `${this.assetDirectory}seq-%d.jpg`,
+      ...this.getOutputRateFlags(), '-vf', `scale='trunc(min(${MAX_TIMELAPSE_WIDTH},iw)/2)*2':-2`,
+      '-c:v', 'libx264', '-preset', 'fast', '-crf', '23', '-pix_fmt', 'yuv420p', this.pathToVideo,
+    ]);
+    if (error) throw ffmpegError('createVideo', error, stderr);
 
     const MIN_OUTPUT_BYTES = 10 * 1024;
     if (!Fs.existsSync(this.pathToVideo) || Fs.statSync(this.pathToVideo).size < MIN_OUTPUT_BYTES) {
@@ -740,8 +747,8 @@ class TrafficBot {
    */
   async getAspectRatio() {
     return new Promise((resolve, reject) => {
-      const cmd = `ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 ${this.pathToVideo}`;
-      exec(cmd, (error, stdout, stderr) => {
+      const args = ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', this.pathToVideo];
+      execFile('ffprobe', args, (error, stdout) => {
         if (error) return reject(error);
         const [width, height] = stdout.trim().split(',').map(Number);
         resolve({ width, height });
@@ -984,7 +991,7 @@ class TrafficBot {
 
     const token = serviceAuth.token;
 
-    const uploadUrl = new URL('https://video.bsky.app/xrpc/app.bsky.video.uploadVideo');
+    const uploadUrl = new URL('/xrpc/app.bsky.video.uploadVideo', keys.videoService || 'https://video.bsky.app');
     uploadUrl.searchParams.append('did', this.agent.session.did);
     uploadUrl.searchParams.append('name', 'camera.mp4');
 
@@ -1028,7 +1035,7 @@ class TrafficBot {
     console.log(`Upload complete in ${uploadElapsed}s`);
 
     let blob = jobStatus.blob;
-    const videoServiceAgent = new AtpAgent({ service: keys.videoService });
+    const videoServiceAgent = new AtpAgent({ service: keys.videoService || 'https://video.bsky.app' });
     let lastLoggedState = null;
     let pollAttempts = 0;
     const MAX_POLL_ATTEMPTS = 150; // 5 minutes at 2s intervals
@@ -1377,7 +1384,7 @@ class TrafficBot {
   async getYouTubeStreamUrl(youtubeId) {
     console.log(`Fetching YouTube stream URL for ${youtubeId}...`);
     return new Promise((resolve, reject) => {
-      exec(`yt-dlp -g --force-ipv4 --format "best" "https://www.youtube.com/watch?v=${youtubeId}"`, { timeout: 30000 }, (error, stdout, stderr) => {
+      execFile('yt-dlp', ['-g', '--force-ipv4', '--format', 'best', `https://www.youtube.com/watch?v=${youtubeId}`], { timeout: 30000 }, (error, stdout, stderr) => {
         if (error) return reject(new Error(`yt-dlp failed: ${error.message}\n${stderr}`));
         const url = stdout.trim().split('\n')[0];
         if (!url) return reject(new Error('yt-dlp returned no URL'));
@@ -1780,4 +1787,5 @@ class TrafficBot {
 
 TrafficBot.DEFAULT_DURATION_OPTIONS = [60, 90, 120, 180, 240, 360, 480, 960];
 
+TrafficBot.runGuarded = runGuarded;
 module.exports = TrafficBot;

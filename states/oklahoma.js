@@ -14,7 +14,7 @@ class OklahomaBot extends TrafficBot {
     });
   }
 
-  getCaptureFlags() { return '-rw_timeout 15000000 -headers "Referer: https://oktraffic.org/\r\n"'; }
+  getCaptureFlags() { return ['-rw_timeout', '15000000', '-headers', 'Referer: https://oktraffic.org/\r\n']; }
 
   async getVideoUrl() {
     // Stream keys rotate frequently, so re-fetch the latest key immediately before recording

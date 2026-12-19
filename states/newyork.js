@@ -93,8 +93,8 @@ class NewYorkBot extends TrafficBot {
 
   getCaptureFlags() {
     return this.chosenCamera.isEarthCam
-      ? `-rw_timeout 15000000 -headers 'Referer: https://www.earthcam.com/\\r\\n'`
-      : '-rw_timeout 15000000';
+      ? ['-rw_timeout', '15000000', '-headers', 'Referer: https://www.earthcam.com/\\r\\n']
+      : ['-rw_timeout', '15000000'];
   }
 
   // 511NY moved to the CARS platform (Nov 2026): the whole camera list now comes

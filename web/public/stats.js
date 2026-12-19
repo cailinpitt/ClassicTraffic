@@ -5,12 +5,7 @@
 const DATA_URL = 'https://data.classictraffic.fyi';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-const STATE_NAMES = {
-  newhampshire: 'New Hampshire', newjersey: 'New Jersey', newmexico: 'New Mexico', newyork: 'New York',
-  northcarolina: 'North Carolina', northdakota: 'North Dakota', rhodeisland: 'Rhode Island', southcarolina: 'South Carolina',
-  southdakota: 'South Dakota', westvirginia: 'West Virginia', roadtrip: 'Road trip',
-};
-const stateName = key => STATE_NAMES[key] || key.charAt(0).toUpperCase() + key.slice(1);
+const stateName = key => (key === 'roadtrip' ? 'Road trip' : States.stateName(key));
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('en-US');
 const hourLabel = h => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;

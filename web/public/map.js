@@ -9,14 +9,7 @@ const K = 1040, TX = 500, TY = 300;
 const SKY = ['Clear', 'Cloudy', 'Fog', 'Rain', 'Snow', 'Storm'];
 // Okabe-Ito picks, distinguishable with the common kinds of color blindness
 const SKY_COLORS = ['#f0e442', '#999999', '#56b4e9', '#0072b2', '#cc79a7', '#d55e00'];
-const STATES = ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware',
-  'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine',
-  'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada',
-  'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma',
-  'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont',
-  'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming'];
-const keyOf = name => name.toLowerCase().replace(/ /g, '');
-const NAME_BY_KEY = new Map(STATES.map(name => [keyOf(name), name]));
+const { keyOf, NAME_BY_KEY } = typeof module !== 'undefined' ? require('./states.js') : window.States;
 
 // ── Projection ──────────────────────────────────────────────────────────────
 const RAD = Math.PI / 180;

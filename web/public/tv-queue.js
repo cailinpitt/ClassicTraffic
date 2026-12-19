@@ -3,19 +3,10 @@
 // doesn't repeat a clip until all have played or a state twice in a row.
 // Works in the browser (window.TvQueue) and under node --test.
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.TvQueue = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
-  const STATES = ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware',
-    'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine',
-    'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada',
-    'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma',
-    'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont',
-    'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming'];
-  const CODES = 'AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
-  const keyOf = name => name.toLowerCase().replace(/ /g, '');
-  const NAME_BY_KEY = new Map(STATES.map(n => [keyOf(n), n]));
-  const CODE_BY_KEY = new Map(STATES.map((n, i) => [keyOf(n), CODES[i]]));
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./states.js'));
+  else root.TvQueue = factory(root.States);
+})(typeof self !== 'undefined' ? self : this, function (States) {
+  const { STATES, NAME_BY_KEY, CODE_BY_KEY } = States;
 
   const STORM = /thunder|storm|tornado|hail|squall/i;
 

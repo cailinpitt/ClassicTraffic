@@ -51,7 +51,7 @@ class GeorgiaBot extends TrafficBot {
 
   async getSession() { return this.get511DotSession('https://511ga.org/cctv'); }
 
-  getCaptureFlags() { return '-rw_timeout 15000000 -headers "Referer: https://511ga.org/\\r\\nOrigin: https://511ga.org\\r\\n"'; }
+  getCaptureFlags() { return ['-rw_timeout', '15000000', '-headers', 'Referer: https://511ga.org/\\r\\nOrigin: https://511ga.org\\r\\n']; }
 
   async getVideoUrl() {
     if (this.chosenCamera.isOzolio) return this.getOzolioStreamUrl(this.chosenCamera.ozolioOid);

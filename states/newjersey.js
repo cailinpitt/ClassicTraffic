@@ -1,6 +1,5 @@
 const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
-const { exec } = require('child_process');
 
 class NewJerseyBot extends TrafficBot {
   constructor() {
@@ -21,7 +20,7 @@ class NewJerseyBot extends TrafficBot {
   // cameras on a public page instead: the camera list is embedded in the page
   // as JSON, and each camera's HLS stream is served from wink.njta.com's public
   // path with no token.
-  getCaptureFlags() { return '-rw_timeout 15000000'; }
+  getCaptureFlags() { return ['-rw_timeout', '15000000']; }
 
   async fetchCameras() {
     console.log('Fetching cameras from NJ Turnpike Authority...');

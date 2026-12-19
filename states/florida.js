@@ -26,7 +26,7 @@ class FloridaBot extends TrafficBot {
 
   async getSession() { return this.get511DotSession('https://fl511.com/cctv'); }
 
-  getCaptureFlags() { return '-rw_timeout 15000000 -headers "Referer: https://fl511.com/\\r\\nOrigin: https://fl511.com\\r\\n"'; }
+  getCaptureFlags() { return ['-rw_timeout', '15000000', '-headers', 'Referer: https://fl511.com/\\r\\nOrigin: https://fl511.com\\r\\n']; }
   async getVideoUrl() { return this.getAuthenticatedVideoUrl(this.chosenCamera.id, this.chosenCamera.url); }
 
   async getAuthenticatedVideoUrl(cameraId, originalVideoUrl) {

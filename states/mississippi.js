@@ -2,7 +2,6 @@ const TrafficBot = require('../TrafficBot.js');
 const { matchPicks } = require('../sunMode.js');
 const Axios = require('axios');
 const _ = require('lodash');
-const { exec } = require('child_process');
 
 const durationOptions = [60, 90, 120, 180, 480, 960];
 

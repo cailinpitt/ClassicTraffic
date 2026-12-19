@@ -2,7 +2,6 @@ const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
 const Fs = require('fs-extra');
 const _ = require('lodash');
-const { exec } = require('child_process');
 
 const numImagesPerVideoOptions = [10, 15, 20];
 
@@ -256,36 +255,35 @@ class IllinoisBot extends TrafficBot {
       const referer = this.chosenCamera.isEarthCam ? 'https://www.earthcam.com/'
         : this.chosenCamera.isEarthCamNet ? 'https://share.earthcam.net/'
         : null;
-      const earthCamFlags = referer ? `-headers 'Referer: ${referer}\\r\\n' ` : '';
+      const earthCamFlags = referer ? ['-headers', `Referer: ${referer}\\r\\n`] : [];
       // For YouTube: streamlink downloads HLS segments using its own Python HTTP client,
       // which respects --force-ipv4 at the socket level. This avoids the problem where
       // yt-dlp/ffmpeg use different IPv6 source addresses than the one the CDN URL was
       // signed for, causing 403s. ffmpeg reads the piped bytes and makes no network calls.
-      const captureCmd = this.chosenCamera.isYouTube
-        ? `streamlink -o - "https://www.youtube.com/watch?v=${this.chosenCamera.youtubeId}" best | ffmpeg -y -t ${segDuration} -i pipe:0 -map 0:v:0 -c copy "${segPath}"`
-        : `ffmpeg -y -rw_timeout 15000000 -t ${segDuration} ${earthCamFlags}-i "${chunklistUrl}" -map 0:v:0 -c copy "${segPath}"`;
+      // Values go in as positional parameters so the pipe's shell never parses them.
+      const [program, args] = this.chosenCamera.isYouTube
+        ? ['sh', ['-c', 'streamlink -o - "$1" best | ffmpeg -y -t "$2" -i pipe:0 -map 0:v:0 -c copy "$3"', 'sh',
+          `https://www.youtube.com/watch?v=${this.chosenCamera.youtubeId}`, segDuration, segPath]]
+        : ['ffmpeg', ['-hide_banner', '-nostats', '-y', '-rw_timeout', '15000000', '-t', segDuration, ...earthCamFlags,
+          '-i', chunklistUrl, '-map', '0:v:0', '-c', 'copy', segPath]];
 
-      await new Promise((resolve) => {
-        exec(captureCmd, { timeout: (segDuration + 30) * 1000 }, (error, _stdout, stderr) => {
-          if (Fs.existsSync(segPath) && Fs.statSync(segPath).size > 100 * 1024) {
-            segmentPaths.push(segPath);
-          } else {
-            const reason = error ? error.message : 'file too small or missing';
-            console.log(`Segment ${i + 1} failed: ${reason}`);
-            if (stderr) console.log(`ffmpeg stderr: ${stderr.slice(-500)}`);
-            if (Fs.existsSync(segPath)) Fs.removeSync(segPath);
-          }
-          resolve();
-        });
+      // Pre-fetch next URL while this segment is recording
+      if (i + 1 < numSegments) {
+        const prefetchAfterMs = Math.max(0, (segDuration - 10) * 1000);
+        setTimeout(() => {
+          nextUrlPromise = getNextUrl();
+        }, prefetchAfterMs);
+      }
 
-        // Pre-fetch next URL while this segment is recording
-        if (i + 1 < numSegments) {
-          const prefetchAfterMs = Math.max(0, (segDuration - 10) * 1000);
-          setTimeout(() => {
-            nextUrlPromise = getNextUrl();
-          }, prefetchAfterMs);
-        }
-      });
+      const { error, stderr } = await TrafficBot.runGuarded(segDuration + 30, program, args);
+      if (Fs.existsSync(segPath) && Fs.statSync(segPath).size > 100 * 1024) {
+        segmentPaths.push(segPath);
+      } else {
+        const reason = error ? error.message : 'file too small or missing';
+        console.log(`Segment ${i + 1} failed: ${reason}`);
+        if (stderr) console.log(`ffmpeg stderr: ${stderr.slice(-500)}`);
+        if (Fs.existsSync(segPath)) Fs.removeSync(segPath);
+      }
     }
 
     if (segmentPaths.length === 0) {
@@ -295,26 +293,19 @@ class IllinoisBot extends TrafficBot {
     console.log(`Captured ${segmentPaths.length}/${numSegments} segments, concatenating...`);
     const tempPath = `${this.assetDirectory}raw.ts`;
 
-    await new Promise((resolve, reject) => {
-      exec(`cat ${segmentPaths.map(p => `"${p}"`).join(' ')} > "${tempPath}"`, (error) => {
-        if (error) return reject(error);
-        resolve();
-      });
-    });
+    Fs.writeFileSync(tempPath, '');
+    for (const p of segmentPaths) Fs.appendFileSync(tempPath, Fs.readFileSync(p));
 
     segmentPaths.forEach(p => Fs.removeSync(p));
 
     const setpts = this.getSetpts(duration);
     const outputDurationS = duration / this.videoSpeedFactor;
     const targetBitrateKbps = Math.floor((90 * 1024 * 1024 * 8) / outputDurationS / 1000);
-    const encodeCmd = `ffmpeg -y -i "${tempPath}" -c:v libx264 -preset ultrafast -b:v ${targetBitrateKbps}k -pix_fmt yuv420p -vf "setpts=${setpts}*PTS" -an "${this.pathToVideo}"`;
-
-    await new Promise((resolve, reject) => {
-      exec(encodeCmd, { timeout: (duration * 2 + 300) * 1000 }, (error) => {
-        if (error) return reject(error);
-        resolve();
-      });
-    });
+    const encode = await TrafficBot.runGuarded(duration * 2 + 300, 'ffmpeg', [
+      '-hide_banner', '-nostats', '-y', '-i', tempPath, '-c:v', 'libx264', '-preset', 'ultrafast',
+      '-b:v', `${targetBitrateKbps}k`, '-pix_fmt', 'yuv420p', '-vf', `setpts=${setpts}*PTS`, '-an', this.pathToVideo,
+    ]);
+    if (encode.error) throw encode.error;
 
     Fs.removeSync(tempPath);
 

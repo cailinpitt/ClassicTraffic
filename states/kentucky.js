@@ -46,7 +46,7 @@ class KentuckyBot extends TrafficBot {
     return _.sample(numImagesPerVideoOptions);
   }
 
-  getCaptureFlags() { return '-rw_timeout 15000000'; }
+  getCaptureFlags() { return ['-rw_timeout', '15000000']; }
 
   async fetchLexingtonCameras() {
     try {

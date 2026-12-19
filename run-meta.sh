@@ -39,8 +39,8 @@ cat "$OUTPUT_FILE" >> "$LOG_FILE"
 DURATION=$(( $(date +%s) - START_TIME ))
 
 # Push run telemetry to Grafana Loki under its own job so meta runs don't skew
-# the per-state panels. Each "Reposted <state>" line also becomes one entry in
-# job=classictraffic-reposts, with the post URL and score from the candidate list.
+# the per-state panels. Each "Reposted <state> [url]" line also becomes one entry in
+# job=classictraffic-reposts, with the score from the candidate line for that URL.
 TIMESTAMP=$(date +%s%N)
 TS=$(($(date +%s) * 1000))
 PAYLOAD=$(/usr/bin/node -e "
@@ -48,9 +48,10 @@ PAYLOAD=$(/usr/bin/node -e "
   const out = fs.readFileSync('$OUTPUT_FILE', 'utf8');
   const candidates = {};
   for (const m of out.matchAll(/^\s+\[([^\]]+)\] score=(\d+) \((\d+)L\/(\d+)R\/(\d+)C\) (\S+)/gm)) {
-    candidates[m[1]] = { score: +m[2], likes: +m[3], reposts: +m[4], replies: +m[5], url: m[6] };
+    candidates[m[6]] = { score: +m[2], likes: +m[3], reposts: +m[4], replies: +m[5], url: m[6] };
   }
-  const repostedStates = [...out.matchAll(/^Reposted (\S+)/gm)].map(m => m[1]);
+  const reposted = [...out.matchAll(/^Reposted (\S+)(?: (\S+))?/gm)].map(m => ({ state: m[1], url: m[2] }));
+  const repostedStates = reposted.map(r => r.state);
   const logData = {
     script: '$SCRIPT', exit_code: $EXIT_CODE, duration_seconds: $DURATION,
     reposted: repostedStates.length, reposted_states: repostedStates.join(', '), ts: $TS,
@@ -68,9 +69,9 @@ PAYLOAD=$(/usr/bin/node -e "
   if (repostedStates.length) {
     streams.push({
       stream: { job: 'classictraffic-reposts' },
-      values: repostedStates.map((state, i) => [
+      values: reposted.map(({ state, url }, i) => [
         String(BigInt('$TIMESTAMP') + BigInt(i)),
-        JSON.stringify({ state, ...candidates[state], ts: $TS }),
+        JSON.stringify({ state, ...(url && candidates[url]), ts: $TS }),
       ]),
     });
   }

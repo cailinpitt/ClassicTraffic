@@ -14,7 +14,7 @@ class ArkansasBot extends TrafficBot {
     });
   }
 
-  getCaptureFlags() { return '-rw_timeout 15000000 -headers "Referer: https://www.idrivearkansas.com/\\r\\n"'; }
+  getCaptureFlags() { return ['-rw_timeout', '15000000', '-headers', 'Referer: https://www.idrivearkansas.com/\\r\\n']; }
   // Most iDriveArkansas streams (cdn.idrivearkansas.com) now need a stream
   // session minted with an AWS WAF bot-control token, which isn't usable from
   // a bot. The cameras whose stream lives on skyvdn.com (West Memphis / I-40 /

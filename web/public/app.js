@@ -14,17 +14,7 @@ const MAX_FEED_PAGES = 6;
 const PAGE_SIZE = 24;
 const REFRESH_MS = 5 * 60 * 1000;
 
-const STATES = ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware',
-  'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine',
-  'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada',
-  'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma',
-  'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont',
-  'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming'];
-const keyOf = name => name.toLowerCase().replace(/ /g, '');
-const NAME_BY_KEY = new Map(STATES.map(name => [keyOf(name), name]));
-// Postal codes, in the same order as STATES
-const CODES = 'AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
-const CODE_BY_KEY = new Map(STATES.map((name, i) => [keyOf(name), CODES[i]]));
+const { STATES, keyOf, NAME_BY_KEY, CODE_BY_KEY } = window.States;
 const BOARD_MS = 4500;
 const FIRST_DAY = '2026-01-28';   // the oldest day in our records
 
@@ -565,7 +555,7 @@ function openCard(post) {
   $('card-map').hidden = post.lat === null;
   if (post.lat !== null) $('card-map').href = `https://www.google.com/maps?q=${post.lat},${post.lng}`;
   const camera = $('card-camera');
-  camera.hidden = post.cameraId === undefined;
+  camera.hidden = post.cameraId == null;
   if (!camera.hidden) camera.href = cameraHash(post);
   $('card-copy').textContent = 'Copy link';
   $('card-copy').onclick = () => copyLink(post);
@@ -581,7 +571,7 @@ function clipLink(post) {
   url.hash = '';
   url.searchParams.set('clip', post.uri.split('/').pop());
   url.searchParams.set('day', utcDay(post.created));
-  if (post.cameraId !== undefined) url.hash = `${post.state}/camera/${encodeURIComponent(post.cameraId)}`;
+  if (post.cameraId != null) url.hash = `${post.state}/camera/${encodeURIComponent(post.cameraId)}`;
   return url.href;
 }
 
@@ -791,7 +781,7 @@ function gridItem(post) {
   button.addEventListener('click', () => openCard(post));
   const item = el('li', '', button);
   // Not on the camera's own page, and not for posts from before records had camera ids
-  if (post.cameraId !== undefined && !(selectedCamera && post.cameraId === selectedCamera)) {
+  if (post.cameraId != null && !(selectedCamera && post.cameraId === selectedCamera)) {
     item.append(Object.assign(el('a', 'cam-link', 'All clips from this camera →'), { href: cameraHash(post), title: `Every clip from ${post.name}` }));
   }
   return item;

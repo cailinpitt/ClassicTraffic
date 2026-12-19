@@ -30,7 +30,7 @@ class HawaiiBot extends TrafficBot {
     return (Math.max(...numImagesPerVideoOptions) - 1) * (this.delayBetweenImageFetches * 4) / 1000 + 600;
   }
 
-  getEncodeFlags() { return '-err_detect ignore_err -max_muxing_queue_size 4096'; }
+  getEncodeFlags() { return ['-err_detect', 'ignore_err', '-max_muxing_queue_size', '4096']; }
   getEncodeTimeout(duration) { return Math.max(duration * 10, 300) * 1000; }
 
   async isCameraAvailable(camera) {

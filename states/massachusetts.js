@@ -21,7 +21,7 @@ class MassachusettsBot extends TrafficBot {
     return durationOptions;
   }
 
-  getCaptureFlags() { return '-rw_timeout 15000000 -headers "Referer: https://mass511.com/\\r\\nOrigin: https://mass511.com\\r\\n"'; }
+  getCaptureFlags() { return ['-rw_timeout', '15000000', '-headers', 'Referer: https://mass511.com/\\r\\nOrigin: https://mass511.com\\r\\n']; }
 
   async fetchCameras(options = {}) {
     console.log('Fetching cameras from Mass511...');

@@ -5,12 +5,7 @@
 const DATA_URL = 'https://data.classictraffic.fyi';
 const REFRESH_MS = 60 * 1000;
 
-const STATE_NAMES = {
-  newhampshire: 'New Hampshire', newjersey: 'New Jersey', newmexico: 'New Mexico', newyork: 'New York',
-  northcarolina: 'North Carolina', northdakota: 'North Dakota', rhodeisland: 'Rhode Island', southcarolina: 'South Carolina',
-  southdakota: 'South Dakota', westvirginia: 'West Virginia',
-};
-const stateName = key => STATE_NAMES[key] || key.charAt(0).toUpperCase() + key.slice(1);
+const { stateName } = window.States;
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('en-US');
 const LABELS = { ok: 'Reporting', late: 'Running late', down: 'Silent', unknown: 'No posts yet' };

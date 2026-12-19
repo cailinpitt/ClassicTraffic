@@ -1,6 +1,5 @@
 const TrafficBot = require('../TrafficBot.js');
 const Axios = require('axios');
-const { exec } = require('child_process');
 
 
 class WestVirginiaBot extends TrafficBot {
