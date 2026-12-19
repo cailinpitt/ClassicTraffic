@@ -78,7 +78,7 @@
 
   function shareText(day, results) {
     const total = results.reduce((n, r) => n + r.points, 0);
-    return `Classic Traffic daily guess #${puzzleNumber(day)}: ${total.toLocaleString('en-US')}/${(ROUNDS * 1000).toLocaleString('en-US')}\n${results.map(r => r.mark).join('')}\nhttps://classictraffic.fyi/guess.html`;
+    return `ClassicTraffic daily guess #${puzzleNumber(day)}: ${total.toLocaleString('en-US')}/${(ROUNDS * 1000).toLocaleString('en-US')}\n${results.map(r => r.mark).join('')}\nhttps://classictraffic.fyi/guess.html`;
   }
 
   return { ROUNDS, choosePuzzle, score, miles, puzzleNumber, shareText, usable };

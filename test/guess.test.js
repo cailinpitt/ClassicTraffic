@@ -40,5 +40,5 @@ test('scoring: right state is at least 800 and green; far away is red', () => {
 test('share text', () => {
   assert.strictEqual(G.puzzleNumber('2026-12-19'), 1);
   const text = G.shareText('2026-12-22', [1000, 812, 300, 40, 0].map((points, i) => ({ points, mark: ['🟩', '🟩', '🟧', '🟥', '🟥'][i] })));
-  assert.strictEqual(text, 'Classic Traffic daily guess #4: 2,152/5,000\n🟩🟩🟧🟥🟥\nhttps://classictraffic.fyi/guess.html');
+  assert.strictEqual(text, 'ClassicTraffic daily guess #4: 2,152/5,000\n🟩🟩🟧🟥🟥\nhttps://classictraffic.fyi/guess.html');
 });
