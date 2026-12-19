@@ -115,8 +115,12 @@ function chooseNotable(recent, all, { now, used = new Set(), recentCameras = new
 
 const prettyState = s => STATE_NAMES[s] || String(s).replace(/^\w/, c => c.toUpperCase());
 
-/** Short post text, well under 300 graphemes. */
+/** Short post text with the clip's website link, well under 300 graphemes. */
 function buildText(post, event) {
+  return `${headline(post, event)}\n${clipUrl(post)}`;
+}
+
+function headline(post, event) {
   const w = post.weatherStart;
   const temp = tempOf(post) !== null ? `${Math.round(tempOf(post))}°F` : '';
   const where = `${post.name} (${prettyState(post.state)})`;

@@ -1,7 +1,7 @@
-// Notable-weather posts: from the meta account, a short STANDALONE post (never a reply or
-// quote, which got the account labeled spam) about a clip that is a first or a record for its
+// Notable-weather posts: from the meta account, a short STANDALONE post (never a reply,
+// since reply bursts got the account labeled spam) about a clip that is a first or a record for its
 // camera: first snow of the season, coldest/hottest clip ever from the camera, first rain or
-// snow after three weeks. The clip rides as a link card to its shareable website link.
+// snow after three weeks. It quotes the clip's post and links its website page.
 //
 //   node meta/weather-notable.js --dry-run         # print what would be posted; posts nothing
 //   --posts-dir <dir>    read records from here instead of cron/posts
@@ -51,10 +51,11 @@ async function main() {
   const agent = dryRun ? null : await S.loginMeta();
   for (const { post, event } of picks) {
     const text = buildText(post, event);
-    const card = buildCard(post);
-    console.log(`[${post.state}] ${post.name}: ${event.kind} (score ${Math.round(event.score)}, ${S.graphemes(text)} graphemes)\n  ${text}\n  card: ${card.uri}`);
+    const quote = S.quoteOf(post);
+    const card = quote ? null : buildCard(post);
+    console.log(`[${post.state}] ${post.name}: ${event.kind} (score ${Math.round(event.score)}, ${S.graphemes(text)} graphemes)\n  ${text}\n  ${quote ? `quote: ${quote.uri}` : `card: ${card.uri}`}`);
     if (dryRun) { console.log('  [dry run] not posted'); continue; }
-    const res = await S.postStandalone(agent, { text, card });
+    const res = await S.postStandalone(agent, { text, quote, card });
     history.push({ kind: KIND, key: post.uri, camera: `${post.state}/${post.cameraId}`, uri: res.uri, at: new Date().toISOString() });
     S.writeState(history, STATE_FILE);
     console.log(`Posted ${res.uri}`);

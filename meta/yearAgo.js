@@ -84,7 +84,7 @@ function line(r) {
   return `${date}: ${bits.join(' ')}`;
 }
 
-/** Post text under 300 graphemes. The new clip rides as a link card; the old clip and camera page are linked. */
+/** Post text under 300 graphemes. The new clip is quoted; the old clip and camera page are linked. */
 function buildText(post, old) {
   const make = name => [`📅 Same camera, a year apart: ${name} (${prettyState(post.state)})`, line(old), line(post), `Then: ${clipUrl(old)}`, `Camera: ${cameraPageUrl(post)}`].join('\n');
   let name = String(post.name || 'this camera');

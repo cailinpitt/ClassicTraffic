@@ -1,4 +1,4 @@
-// Shared plumbing for the meta account's standalone (never reply, never quote) posts:
+// Shared plumbing for the meta account's standalone (never reply) posts:
 // weather-notable.js and year-ago.js. One state file records every such post, so the
 // gap and daily limits hold across both features.
 //
@@ -67,16 +67,23 @@ async function loginMeta() {
   return agent;
 }
 
+/** Quote embed for a clip's own Bluesky post, or null if the record has no cid. */
+function quoteOf(record) {
+  return record?.uri && record?.cid ? { uri: record.uri, cid: record.cid } : null;
+}
+
 /**
- * Posts text standalone (no reply, no quote). The clip is attached as a link card
- * to its shareable website link, with its Bluesky thumbnail uploaded as the card image.
+ * Posts text standalone (no reply). Quotes the clip's Bluesky post; without a quote,
+ * falls back to a link card with the clip's thumbnail.
  */
-async function postStandalone(agent, { text, card }) {
+async function postStandalone(agent, { text, quote, card }) {
   const { RichText } = require('@atproto/api');
   const rt = new RichText({ text });
   await rt.detectFacets(agent);
   const post = { text: rt.text, facets: rt.facets, langs: ['en'], createdAt: new Date().toISOString() };
-  if (card) {
+  if (quote) {
+    post.embed = { $type: 'app.bsky.embed.record', record: quote };
+  } else if (card) {
     const external = { uri: card.uri, title: card.title, description: card.description || '' };
     try {
       const res = await fetch(card.thumb);
@@ -92,4 +99,4 @@ async function postStandalone(agent, { text, card }) {
   return agent.post(post);
 }
 
-module.exports = { DAY_MS, SITE, MIN_GAP_MINUTES, MAX_PER_RUN, MAX_PER_DAY_TOTAL, DEFAULT_STATE_FILE, readState, writeState, allowance, clipUrl, cameraPageUrl, rkeyOf, dayOf, graphemes, loginMeta, postStandalone };
+module.exports = { DAY_MS, SITE, MIN_GAP_MINUTES, MAX_PER_RUN, MAX_PER_DAY_TOTAL, DEFAULT_STATE_FILE, readState, writeState, allowance, clipUrl, cameraPageUrl, rkeyOf, dayOf, graphemes, loginMeta, quoteOf, postStandalone };

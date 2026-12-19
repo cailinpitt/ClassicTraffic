@@ -23,6 +23,11 @@ const history = (days, endAgo, over = {}, wx = () => ({ tempF: 50, description: 
   Array.from({ length: days }, (_, i) => at(endAgo + days - 1 - i, { weatherStart: wx(i), ...over }));
 const room = { now: NOW, room: 5 };
 
+test('quoteOf quotes the clip post only when it has a cid', () => {
+  assert.deepStrictEqual(S.quoteOf({ uri: 'at://did:plc:x/app.bsky.feed.post/abc', cid: 'bafy' }), { uri: 'at://did:plc:x/app.bsky.feed.post/abc', cid: 'bafy' });
+  assert.strictEqual(S.quoteOf({ uri: 'at://did:plc:x/app.bsky.feed.post/abc' }), null);
+});
+
 // ---- standalone limits ----
 test('allowance enforces the 90 minute gap across kinds, per-kind and total daily caps', () => {
   const opts = { now: NOW, maxPerDayKind: 2 };
@@ -142,6 +147,7 @@ test('weather text is short, standalone-friendly and mentions no handle', () => 
   assert.match(text, /North Dakota/);
   assert.ok(S.graphemes(text) < 300);
   assert.ok(!text.includes('@'));
+  assert.ok(text.endsWith(`\n${S.clipUrl(snow)}`));
   const card = W.buildCard(snow);
   assert.strictEqual(card.uri, S.clipUrl(snow));
   assert.strictEqual(card.thumb, snow.thumb);

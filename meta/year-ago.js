@@ -1,7 +1,6 @@
-// Same camera, one year ago: from the meta account, a STANDALONE post (never a reply or
-// quote) comparing this week's clip from a camera with that camera's clip from the same
+// Same camera, one year ago: from the meta account, a STANDALONE post (never a reply) comparing this week's clip from a camera with that camera's clip from the same
 // date last year (+-3 days): temps and sky, a link to the older clip and the camera's page,
-// and this week's clip as a link card. Needs a year of records; before that it says so and exits.
+// quoting this week's clip. Needs a year of records; before that it says so and exits.
 //
 //   node meta/year-ago.js --dry-run         # print what would be posted; posts nothing
 //   --posts-dir <dir>    read records from here instead of cron/posts
@@ -58,10 +57,11 @@ async function main() {
   const agent = dryRun ? null : await S.loginMeta();
   for (const { post, old, score } of picks) {
     const text = buildText(post, old);
-    const card = buildCard(post);
-    console.log(`[${post.state}] ${post.name} (contrast ${Math.round(score)}, ${S.graphemes(text)} graphemes)\n${text}\n  card: ${card.uri}`);
+    const quote = S.quoteOf(post);
+    const card = quote ? null : buildCard(post);
+    console.log(`[${post.state}] ${post.name} (contrast ${Math.round(score)}, ${S.graphemes(text)} graphemes)\n${text}\n  ${quote ? `quote: ${quote.uri}` : `card: ${card.uri}`}`);
     if (dryRun) { console.log('  [dry run] not posted'); continue; }
-    const res = await S.postStandalone(agent, { text, card });
+    const res = await S.postStandalone(agent, { text, quote, card });
     history.push({ kind: KIND, key: post.uri, oldUri: old.uri, camera: `${post.state}/${post.cameraId}`, uri: res.uri, at: new Date().toISOString() });
     S.writeState(history, STATE_FILE);
     console.log(`Posted ${res.uri}`);
