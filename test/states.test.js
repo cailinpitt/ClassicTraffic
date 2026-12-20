@@ -62,7 +62,7 @@ const STATES = {
   michigan: { min: 5, body: SAME('michigan'), kind: 'image' },
   california: { min: 3, body: SAME('california') },
   delaware: { min: 3, body: SAME('delaware'), kind: 'video' },
-  arkansas: { min: 3, body: SAME('arkansas'), kind: 'video' },
+  arkansas: { min: 6, body: SAME('arkansas') },
   northdakota: { min: 3, body: SAME('northdakota'), kind: 'image' },
   southcarolina: { min: 3, body: SAME('southcarolina'), kind: 'video' },
   tennessee: { min: 3, body: SAME('tennessee'), kind: 'video' },

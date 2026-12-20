@@ -59,7 +59,13 @@ const SOURCES = {
   arkansas: {
     url: 'https://layers.idrivearkansas.com/cameras.geojson',
     headers: { Origin: 'https://www.idrivearkansas.com', Referer: 'https://www.idrivearkansas.com/' },
-    trim: b => ({ ...b, features: b.features.filter(f => f.properties?.status === 'online' && /skyvdn\.com\//.test(f.properties.hls_stream_protected || '')).slice(0, N) }),
+    // Keep both flavors: the skyvdn.com streams (video) and the rest (still-only)
+    trim: b => {
+      const online = b.features.filter(f => f.properties?.status === 'online');
+      const video = online.filter(f => /skyvdn\.com\//.test(f.properties.hls_stream_protected || ''));
+      const still = online.filter(f => !/skyvdn\.com\//.test(f.properties.hls_stream_protected || ''));
+      return { ...b, features: [...video.slice(0, 3), ...still.slice(0, 3)] };
+    },
   },
   northdakota: {
     url: 'https://travelfiles.dot.nd.gov/geojson/cameras/cameras.json',

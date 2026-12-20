@@ -12,7 +12,7 @@ There are two core bot types, plus hybrids that support both:
 
 **Image timelapse bots** download a series of snapshots from a DOT camera API at a fixed interval, deduplicate them by hash (to detect frozen cameras), stitch them into an MP4 with ffmpeg, and post to Bluesky. The resulting video is sped up to target a ~30-second output.
 
-**Live video clip bots** capture a segment of a live HLS stream directly with ffmpeg, then re-encode it at a dynamic speed (2–32×) to target a ~30-second output. Some states require authentication: Florida, Georgia, and Pennsylvania use DIVAS token exchange; Arkansas and Massachusetts use token-redirect auth.
+**Live video clip bots** capture a segment of a live HLS stream directly with ffmpeg, then re-encode it at a dynamic speed (2–32×) to target a ~30-second output. Some states require authentication: Florida, Georgia, and Pennsylvania use DIVAS token exchange; Massachusetts uses token-redirect auth.
 
 **Video speed** is calculated dynamically: `speed = clamp(captureDuration / 30s, 2×, 32×)`. A 60-second clip encodes at 2× (30s output); a 960-second clip encodes at 32× (30s output). The speed is shown in every post (e.g., `4x speed`).
 
@@ -61,7 +61,6 @@ Clip durations are sampled randomly from 1–8 minutes per run and encoded at 2�
 | South Carolina | [@southcarolina.classictraffic.fyi](https://bsky.app/profile/southcarolina.classictraffic.fyi) | 730+ | — | [511SC](https://www.511sc.org/) |
 | North Carolina | [@northcarolina.classictraffic.fyi](https://bsky.app/profile/northcarolina.classictraffic.fyi) | 1100+ | — | [NCDOT](https://nc.prod.traveliq.co/) |
 | Tennessee | [@tennessee.classictraffic.fyi](https://bsky.app/profile/tennessee.classictraffic.fyi) | 660+ | — | [SmartWay](https://smartway.tn.gov/) |
-| Arkansas | [@arkansas.classictraffic.fyi](https://bsky.app/profile/arkansas.classictraffic.fyi) | 35 | Token | [IDriveArkansas](https://www.idrivearkansas.com/) |
 | Oklahoma | [@oklahoma.classictraffic.fyi](https://bsky.app/profile/oklahoma.classictraffic.fyi) | 390+ | — | [OKTraffic](https://oktraffic.org/) |
 | Virginia | [@virginia.classictraffic.fyi](https://bsky.app/profile/virginia.classictraffic.fyi) | 500+ | — | [VDOT 511](https://511.vdot.virginia.gov/) |
 | Mississippi | [@mississippi.classictraffic.fyi](https://bsky.app/profile/mississippi.classictraffic.fyi) | 390+ | — | [MDOTtraffic](https://www.mdottraffic.com/) |
@@ -92,6 +91,7 @@ These bots post a live video clip if the chosen camera has an HLS stream, or fal
 | Minnesota | [@minnesota.classictraffic.fyi](https://bsky.app/profile/minnesota.classictraffic.fyi) | 1510+ (1230+ video, 270+ image-only) | [511MN](https://511mn.org/) |
 | Illinois | [@illinois.classictraffic.fyi](https://bsky.app/profile/illinois.classictraffic.fyi) | 870+ image cameras + Chicago live video (Skydeck, Millennium Park and more) + a daily Jane Byrne Interchange timelapse | [Travel Midwest](https://travelmidwest.com/) |
 | Kentucky | [@kentucky.classictraffic.fyi](https://bsky.app/profile/kentucky.classictraffic.fyi) | 350+ (110+ Lexington video, 240+ image-only) | [KYTC](https://maps.kytc.ky.gov/trafficcameras/), [Lexington](https://trafficvid.lexingtonky.gov/) |
+| Arkansas | [@arkansas.classictraffic.fyi](https://bsky.app/profile/arkansas.classictraffic.fyi) | 559+ (35 video, 524 image-only) | [IDriveArkansas](https://www.idrivearkansas.com/) |
 
 ## Interesting reposts
 

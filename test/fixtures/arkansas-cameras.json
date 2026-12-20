@@ -112,102 +112,102 @@
   {
    "type": "Feature",
    "properties": {
-    "id": 111,
+    "id": 457,
     "status": "online",
-    "name": "I-40 W. of I-240 Interchange",
-    "description": "West of the I-240 Interchange",
+    "name": "I-30 @ Red River",
+    "description": "@ Red River",
     "layer_id": "cameras",
     "route_type": "Interstate",
     "route_type_abbr": "Interstate",
-    "route": "40",
+    "route": "30",
     "default_direction": "E",
     "direction_name": "East",
-    "camera": "Tennessee: 486",
-    "ahtd_camera_number": "TN486",
-    "inventory_location_code": "",
+    "camera": "AXIS P5655-E PTZ",
+    "ahtd_camera_number": "3012",
+    "inventory_location_code": "46011",
     "event_color": "",
     "sister_north": null,
     "sister_south": null,
     "sister_east": null,
     "sister_west": null,
-    "hls_stream_protected": "https://mcleansfs4.us-east-1.skyvdn.com/rtplive/R4_013/playlist.m3u8",
-    "elevation": "262.79",
+    "hls_stream_protected": "https://cdn.idrivearkansas.com/live/idrive_457_base.stream/playlist.m3u8",
+    "elevation": "263.78",
     "primary": true,
     "camera_type_name": "Traffic"
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -90.029854,
-     35.149952
+     -93.815969,
+     33.605106
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": 84,
+    "id": 249,
     "status": "online",
-    "name": "I-55 N. of I-40 W. Interchange",
-    "description": "North of the I-40 West Interchange",
+    "name": "State Hwy. 440 at Mile Marker 12",
+    "description": "Mile Marker 12",
     "layer_id": "cameras",
     "route_type": "Interstate",
     "route_type_abbr": "Interstate",
-    "route": "55",
+    "route": "440",
+    "default_direction": "E",
+    "direction_name": "East",
+    "camera": "AXIS P5635-E Mk II",
+    "ahtd_camera_number": "6050",
+    "inventory_location_code": "60050",
+    "event_color": "",
+    "sister_north": null,
+    "sister_south": null,
+    "sister_east": null,
+    "sister_west": null,
+    "hls_stream_protected": "https://cdn.idrivearkansas.com/live/idrive_249_base.stream/playlist.m3u8",
+    "elevation": "250.02",
+    "primary": true,
+    "camera_type_name": "Traffic"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.159234,
+     34.80091
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 727,
+    "status": "online",
+    "name": "I-555 @ S. Caraway (Exit 42) ",
+    "description": "S. Caraway Rd. (Exit 42) ",
+    "layer_id": "cameras",
+    "route_type": "Interstate",
+    "route_type_abbr": "Interstate",
+    "route": "555",
     "default_direction": "S",
     "direction_name": "South",
-    "camera": "Tennessee: 562",
-    "ahtd_camera_number": "TN562",
-    "inventory_location_code": "",
+    "camera": "",
+    "ahtd_camera_number": "0036",
+    "inventory_location_code": "16008",
     "event_color": "",
     "sister_north": null,
     "sister_south": null,
     "sister_east": null,
     "sister_west": null,
-    "hls_stream_protected": "https://mcleansfs5.us-east-1.skyvdn.com/rtplive/R4_029/playlist.m3u8",
-    "elevation": "238.25",
+    "hls_stream_protected": "https://cdn.idrivearkansas.com/live/idrive_727_base.stream/playlist.m3u8",
+    "elevation": "271.97",
     "primary": true,
     "camera_type_name": "Traffic"
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -90.196763,
-     35.18316
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": 66,
-    "status": "online",
-    "name": "I-55 W. of Tennessee State Line",
-    "description": "West of the Tennessee State Line",
-    "layer_id": "cameras",
-    "route_type": "Interstate",
-    "route_type_abbr": "Interstate",
-    "route": "55",
-    "default_direction": "N",
-    "direction_name": "North",
-    "camera": "Tennessee: 493",
-    "ahtd_camera_number": "TN493",
-    "inventory_location_code": "",
-    "event_color": "",
-    "sister_north": null,
-    "sister_south": null,
-    "sister_east": null,
-    "sister_west": null,
-    "hls_stream_protected": "https://mcleansfs4.us-east-1.skyvdn.com/rtplive/R4_018/playlist.m3u8",
-    "elevation": "304.38",
-    "primary": true,
-    "camera_type_name": "Traffic"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -90.079118,
-     35.130162
+     -90.678028,
+     35.807583
     ]
    }
   }
