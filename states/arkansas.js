@@ -17,6 +17,8 @@ const STILL_REFRESH_MS = 22 * 60 * 1000;
 // batch job (a handful are stale by months), so it's skipped at pick time.
 const STILL_STALE_MS = 2 * 60 * 60 * 1000;
 
+const PNG_SIG = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+
 const numImagesPerVideoOptions = [10, 12, 14];
 
 class ArkansasBot extends TrafficBot {
@@ -41,7 +43,41 @@ class ArkansasBot extends TrafficBot {
   getImageUrl() { return `${this.chosenCamera.url}?t=${Date.now()}`; }
   getImageHeaders() { return { 'User-Agent': UA }; }
 
-  // The stills are PNGs served at a .jpg URL, so accept both signatures.
+  /**
+   * The stills are PNGs served at a .jpg URL. ffmpeg picks the decoder from
+   * the file extension — the server's ffmpeg 6.1 refuses PNG bytes in a .jpg —
+   * so re-encode each download to a real JPEG before it is hashed and
+   * timelapsed. A real JPEG (or a truncated download, which isValidJpeg
+   * flags) passes through unchanged.
+   * @param {import('stream').Readable} stream - response body
+   * @param {string} path - destination file
+   */
+  async saveImageStream(stream, path) {
+    await super.saveImageStream(stream, path);
+    const head = Buffer.alloc(8); // readSync fills this and returns the byte count
+    let isPng = false;
+    try {
+      const fd = Fs.openSync(path, 'r');
+      Fs.readSync(fd, head, 0, 8, 0);
+      Fs.closeSync(fd);
+      isPng = PNG_SIG.every((byte, i) => head[i] === byte);
+    } catch {
+      return; // unreadable file: the isValidJpeg check will flag it
+    }
+    if (!isPng) return;
+    const tmp = `${path}.png`;
+    Fs.moveSync(path, tmp);
+    const { error, stderr } = await TrafficBot.runGuarded(60, 'ffmpeg', [
+      '-hide_banner', '-loglevel', 'error', '-y', '-i', tmp, '-q:v', '2', path,
+    ]);
+    Fs.removeSync(tmp);
+    if (error) {
+      throw new Error(`ffmpeg still conversion failed (exit ${error.code ?? error.signal}): ${(stderr || '').trim().split('\n').slice(-3).join(' ')}`);
+    }
+  }
+
+  // Stills are re-encoded to real JPEGs in saveImageStream; accepting the PNG
+  // signature too keeps a conversion hiccup from reading as "corrupt".
   isValidJpeg(filePath) {
     try {
       const buf = Fs.readFileSync(filePath);
@@ -49,7 +85,6 @@ class ArkansasBot extends TrafficBot {
       if (buf[0] === 0xFF && buf[1] === 0xD8 && buf[buf.length - 2] === 0xFF && buf[buf.length - 1] === 0xD9) {
         return true;
       }
-      const PNG_SIG = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
       return PNG_SIG.every((byte, i) => buf[i] === byte);
     } catch {
       return false;
