@@ -21,19 +21,23 @@ publish() {
   # rewrites only files whose content changed, and rclone skips the rest). The first
   # upload is thousands of small files and may take several runs, so it never holds
   # back latest.json.
+  # --size-only: compare sizes only (sizes come from the list response, so unchanged
+  # files cost no per-file HEADs; rclone stores mtimes in X-Amz-Meta-Mtime object
+  # metadata, which is only readable via HEAD). A content change that happens to keep
+  # the same file size is caught by the nightly run-full-web-data-sync.sh.
   if [ -d "$OUT/cameras" ]; then
     timeout 240 rclone copy "$OUT/cameras" "$REMOTE/cameras" --s3-no-check-bucket \
-      --transfers 16 --checkers 32 \
+      --size-only --transfers 16 --checkers 32 \
       --header-upload "Cache-Control: public, max-age=900" || true
   fi
   # Per-state stats pages (only files that changed are rewritten)
   if [ -d "$OUT/states" ]; then
     timeout 120 rclone copy "$OUT/states" "$REMOTE/states" --s3-no-check-bucket \
-      --header-upload "Cache-Control: public, max-age=300" || true
+      --size-only --header-upload "Cache-Control: public, max-age=300" || true
   fi
   # Past days first, so latest.json never gets ahead of them
   timeout 120 rclone copy "$OUT/days" "$REMOTE/days" --s3-no-check-bucket \
-    --header-upload "Cache-Control: public, max-age=300" || return 1
+    --size-only --header-upload "Cache-Control: public, max-age=300" || return 1
   if [ -f "$OUT/stats.json" ]; then
     timeout 120 rclone copyto "$OUT/stats.json" "$REMOTE/stats.json" --s3-no-check-bucket \
       --header-upload "Cache-Control: public, max-age=300" || true   # never hold back latest.json
