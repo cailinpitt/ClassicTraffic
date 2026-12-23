@@ -12,6 +12,10 @@ set -uo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 REMOTE="${RCLONE_REMOTE:-r2classictraffic:classictraffic-data}"
+# rclone binary: prefer RCLONE_BIN, then the upstream build in ~/bin (see
+# run-push-web-data.sh for why), then rclone on PATH.
+RCLONE="${RCLONE_BIN:-$HOME/bin/rclone}"
+[ -x "$RCLONE" ] || RCLONE=rclone
 LOG_DIR="$DIR/cron"
 LOG_FILE="$LOG_DIR/full-sync-$(date +%Y-%m-%d).log"
 OUT="$LOG_DIR/web-data"
@@ -23,7 +27,7 @@ flock -n 9 || exit 0
 sync_tree() {
   local sub="$1" ttl="$2"
   [ -d "$OUT/$sub" ] || return 0
-  timeout 600 rclone copy "$OUT/$sub" "$REMOTE/$sub" --s3-no-check-bucket \
+  timeout 600 "$RCLONE" copy "$OUT/$sub" "$REMOTE/$sub" --s3-no-check-bucket \
     --header-upload "Cache-Control: public, max-age=$ttl" || return 1
 }
 
